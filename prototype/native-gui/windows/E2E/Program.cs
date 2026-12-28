@@ -105,7 +105,9 @@ void WithApp(string? input, Action<UIA3Automation, Window> action, string? data 
         start.Environment["COLOPRESSO_E2E_DROP"] = drop;
     }
 
-    using var automation = new UIA3Automation();
+    // The default is too short for the first start on a busy runner.
+    var timeout = TimeSpan.FromSeconds(60);
+    using var automation = new UIA3Automation { ConnectionTimeout = timeout, TransactionTimeout = timeout };
     using var app = Application.Launch(start);
     try
     {

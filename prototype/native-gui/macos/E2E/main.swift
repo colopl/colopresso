@@ -61,6 +61,8 @@ setvbuf(stdout, nil, _IOLBF, 0)
 NSApplication.shared.setActivationPolicy(.prohibited)
 guard AXIsProcessTrusted() else { stop("the permission for accessibility is missing") }
 guard CGPreflightScreenCaptureAccess() else { stop("the permission for screen recording is missing") }
+// The default is too short for a panel or the first start on a busy runner. The value applies to every app.
+AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 60)
 try FileManager.default.createDirectory(at: shots, withIntermediateDirectories: true)
 
 run("webp") { try convertFolder("webp", format: "WebP") }

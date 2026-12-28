@@ -57,7 +57,7 @@ struct Element {
         var value: CFTypeRef?
 
         AXUIElementCopyAttributeValue(reference, attribute as CFString, &value)
-        return value as? T
+        return value.flatMap { $0 as? T }
     }
 
     private func nonempty(_ attribute: String) -> String? {
@@ -85,7 +85,12 @@ struct Element {
     }
 
     func perform(_ action: String) throws {
-        try check(AXUIElementPerformAction(reference, action as CFString), "perform \(action) on")
+        let result = AXUIElementPerformAction(reference, action as CFString)
+
+        // A button that closes its own window is gone before it can answer. The scenarios check what it did.
+        if !role.isEmpty {
+            try check(result, "perform \(action) on")
+        }
     }
 
     private func check(_ result: AXError, _ operation: String) throws {
