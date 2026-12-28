@@ -108,3 +108,10 @@ test('non-numeric strings fall back to the default instead of failing', async ()
 
   assert.equal(fallback[PNG_IHDR_COLOR_TYPE_OFFSET], palette[PNG_IHDR_COLOR_TYPE_OFFSET]);
 });
+
+test('dither levels up to 1 are fractions, so the GUI can pass 1% as 0.01', async () => {
+  const [onePercent, fractionOne, hundredPercent] = await Promise.all([0.01, 1, 100].map((level) => convertPngx({ pngx_lossy_type: 2, pngx_lossy_dither_level: level })));
+
+  assert.ok(fractionOne.equals(hundredPercent));
+  assert.ok(!onePercent.equals(fractionOne));
+});
