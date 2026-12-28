@@ -15,6 +15,8 @@ import XCTest
 /// Drives the real app through accessibility. E2E_DIR holds one prepared input folder per scenario;
 /// the converted files are validated afterwards by e2e/check_outputs.py.
 final class ColopressoUITests: XCTestCase {
+    private static let pngModes = ["256 色パレット", "Limited RGBA4444", "Reduced RGBA32"]
+
     private var root: String { ProcessInfo.processInfo.environment["E2E_DIR"] ?? "" }
 
     override func setUp() {
@@ -33,9 +35,8 @@ final class ColopressoUITests: XCTestCase {
         let app = launch(input: nil)
 
         window(app).buttons["selectFolder"].firstMatch.click()
-        // macOS 27 reports the panel as a window, older versions as a dialog.
-        let panel = app.children(matching: .any)["open-panel"].firstMatch
-        XCTAssertTrue(panel.waitForExistence(timeout: 30), "the open panel did not appear")
+        let panel = openPanel(app)
+        XCTAssertTrue(panel.waitForExistence(timeout: 120), "the open panel did not appear")
         app.typeKey("g", modifierFlags: [.command, .shift])
         Thread.sleep(forTimeInterval: 2)
         app.typeText(root + "/dialog")
@@ -85,6 +86,14 @@ final class ColopressoUITests: XCTestCase {
         app.windows.matching(NSPredicate(format: "identifier BEGINSWITH 'main'")).firstMatch
     }
 
+    /// macOS 27 reports the panel as a window, older versions as a dialog.
+    private func openPanel(_ app: XCUIApplication) -> XCUIElement {
+        if #available(macOS 27, *) {
+            return app.windows["open-panel"].firstMatch
+        }
+        return app.dialogs["open-panel"].firstMatch
+    }
+
     private func launch(input: String?) -> XCUIApplication {
         let app = XCUIApplication()
         if let input {
@@ -104,8 +113,13 @@ final class ColopressoUITests: XCTestCase {
         if let mode {
             let popUp = window(app).popUpButtons["pngMode"].firstMatch
             XCTAssertTrue(popUp.waitForExistence(timeout: 10), "the PNG mode did not appear")
+            // The keys avoid a query for the menu items, which opens the menus of the menu bar as well.
             popUp.click()
-            popUp.menuItems[mode].firstMatch.click()
+            for _ in 0..<(Self.pngModes.firstIndex(of: mode) ?? 0) {
+                app.typeKey(.downArrow, modifierFlags: [])
+            }
+            app.typeKey(.return, modifierFlags: [])
+            XCTAssertEqual(popUp.value as? String, mode)
         }
         window(app).buttons["selectFolder"].firstMatch.click()
         waitForStatus(app, "完了: 4 件", timeout: 600)

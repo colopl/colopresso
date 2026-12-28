@@ -176,6 +176,8 @@ jobs:
         shell: pwsh
         run: |
           reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f
+          # Without this, the folder dialog starts wsl.exe for its Linux entry, which asks to update WSL for a minute.
+          reg add "HKCU\Software\Classes\CLSID\{B2B4A4D1-2754-4140-A2EB-9A76D9D7CDC6}" /v System.IsPinnedToNameSpaceTree /t REG_DWORD /d 0 /f
           Get-Process | Where-Object { $_.MainWindowTitle } | Format-Table Id, ProcessName, MainWindowTitle
           Get-Process -Name WWAHost, CloudExperienceHostBroker, UserOOBEBroker, StartMenuExperienceHost -ErrorAction SilentlyContinue | ForEach-Object {
             Write-Host "Stopping $($_.ProcessName) ($($_.Id))"

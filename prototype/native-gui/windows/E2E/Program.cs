@@ -135,7 +135,8 @@ void RealFolderDialog() => WithApp(null, (automation, window) =>
     var dialog = Retry.WhileNull(
         () => window.FindFirstDescendant(cf => cf.ByClassName("#32770")) ?? automation.GetDesktop().FindFirstChild(cf => cf.ByClassName("#32770")),
         TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(250)).Result ?? throw new InvalidOperationException("the folder dialog did not appear");
-    var edit = Retry.WhileNull(() => dialog.FindFirstDescendant(cf => cf.ByAutomationId("1152")), TimeSpan.FromSeconds(10)).Result
+    // The dialog stays empty while it looks for the folders of WSL, which can take a minute.
+    var edit = Retry.WhileNull(() => dialog.FindFirstDescendant(cf => cf.ByAutomationId("1152")), TimeSpan.FromSeconds(90)).Result
         ?? throw new InvalidOperationException("no folder name box");
 
     edit.AsTextBox().Text = Path.Combine(root, "dialog");
