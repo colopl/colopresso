@@ -20,6 +20,9 @@ Security fixes are listed first in each release and marked **[SECURITY]**.
 - **Fixed:** PNG profiles that store the dither level in the older 0.0-1.0 form were shown as 0% or 1% in
   the advanced settings, and applying them could change the level to 100%. They are shown and applied
   with their original level now.
+- **Changed:** The default AVIF speed is 6 instead of 5, the same as in the library, the CLI and Python.
+  Encoding is faster, and the output differs from before. AVIF settings that were already applied, and
+  saved profiles, keep their speed.
 
 ## [15.0.2] - 2026-11-25
 

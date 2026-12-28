@@ -10,6 +10,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { createServer } from 'vite';
@@ -27,6 +28,7 @@ after(() => server.close());
 
 const { switchMaxColorsLossyType } = await server.ssrLoadModule('/core/advancedSettingsModal.ts');
 const { ditherLevelToPercent, percentToDitherLevel, pngxFormat } = await server.ssrLoadModule('/formats/pngx.ts');
+const { avifFormat } = await server.ssrLoadModule('/formats/avif.ts');
 
 const PALETTE256 = '0';
 const LIMITED_RGBA4444 = '1';
@@ -116,4 +118,15 @@ test('automatic dithering of Limited RGBA4444 is still stored as -1', () => {
 
   assert.equal(normalized.pngx_lossy_dither_auto, true);
   assert.equal(normalized.pngx_lossy_dither_level, -1);
+});
+
+test('AVIF defaults match the macros of the library', () => {
+  const header = readFileSync(path.resolve(import.meta.dirname, '../../../library/include/colopresso.h'), 'utf8');
+
+  for (const [id, value] of Object.entries(avifFormat.getDefaultOptions())) {
+    const macro = header.match(new RegExp(`#define COLOPRESSO_AVIF_DEFAULT_${id.toUpperCase()}\\s+(\\S+)`))?.[1];
+
+    assert.ok(macro, `no macro for ${id}`);
+    assert.equal(value, typeof value === 'boolean' ? macro === 'true' : Number.parseFloat(macro), id);
+  }
 });
