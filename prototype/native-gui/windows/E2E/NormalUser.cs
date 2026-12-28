@@ -19,9 +19,9 @@ using System.Runtime.InteropServices;
 /// </summary>
 internal static partial class NormalUser
 {
-    private const uint ScopeUser = 2;
-    private const uint LevelNormalUser = 0x20000;
-    private const uint LevelOpen = 1;
+    private const uint TokenAllAccess = 0xF01FF;
+    // The kind of token that UAC gives to an administrator who did not ask for elevation.
+    private const uint LuaToken = 4;
     private const int TokenElevation = 20;
     private const int TokenIntegrityLevel = 25;
     private const uint GroupIntegrity = 0x20;
@@ -29,12 +29,12 @@ internal static partial class NormalUser
 
     public static Process Start(ProcessStartInfo start)
     {
-        nint level = 0, token = 0, sid = 0, environment = 0;
+        nint own = 0, token = 0, sid = 0, environment = 0;
 
         try
         {
-            Check(SaferCreateLevel(ScopeUser, LevelNormalUser, LevelOpen, out level, 0));
-            Check(SaferComputeTokenFromLevel(level, 0, out token, 0, 0));
+            Check(OpenProcessToken(Process.GetCurrentProcess().Handle, TokenAllAccess, out own));
+            Check(CreateRestrictedToken(own, LuaToken, 0, 0, 0, 0, 0, 0, out token));
             // The administrators group is off now, but the integrity level is still the one of an administrator.
             Check(ConvertStringSidToSid("S-1-16-8192", out sid));
             var label = new MandatoryLabel { Sid = sid, Attributes = GroupIntegrity };
@@ -61,7 +61,7 @@ internal static partial class NormalUser
             Marshal.FreeHGlobal(environment);
             LocalFree(sid);
             CloseHandle(token);
-            SaferCloseLevel(level);
+            CloseHandle(own);
         }
     }
 
@@ -75,15 +75,12 @@ internal static partial class NormalUser
 
     [LibraryImport("advapi32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool SaferCreateLevel(uint scope, uint level, uint flags, out nint handle, nint reserved);
+    private static partial bool OpenProcessToken(nint process, uint access, out nint token);
 
     [LibraryImport("advapi32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool SaferComputeTokenFromLevel(nint level, nint source, out nint token, uint flags, nint reserved);
-
-    [LibraryImport("advapi32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool SaferCloseLevel(nint level);
+    private static partial bool CreateRestrictedToken(
+        nint token, uint flags, uint disabledCount, nint disabled, uint deletedCount, nint deleted, uint restrictedCount, nint restricted, out nint result);
 
     [LibraryImport("advapi32.dll", EntryPoint = "ConvertStringSidToSidW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     [return: MarshalAs(UnmanagedType.Bool)]
