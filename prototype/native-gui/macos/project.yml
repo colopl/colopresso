@@ -1,0 +1,58 @@
+# XcodeGen project. CORE_DIR must point to the directory with libcolopresso_gui_core.dylib.
+name: ColopressoPrototype
+options:
+  deploymentTarget:
+    macOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    ENABLE_HARDENED_RUNTIME: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  ColopressoPrototype:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+      - path: ../../../resources/icon.png
+        buildPhase: resources
+      - path: ../../../app/electron/colopresso.icns
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.colopl.colopresso.prototype
+        INFOPLIST_KEY_CFBundleDisplayName: colopresso
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        SWIFT_INCLUDE_PATHS: "$(SRCROOT)/../core"
+        LIBRARY_SEARCH_PATHS: "$(CORE_DIR)"
+        OTHER_LDFLAGS: "-lcolopresso_gui_core"
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+    postCompileScripts:
+      - name: Embed conversion core
+        basedOnDependencyAnalysis: false
+        script: |
+          mkdir -p "${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}"
+          cp "${CORE_DIR}/libcolopresso_gui_core.dylib" "${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/"
+          codesign --force --sign - "${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/libcolopresso_gui_core.dylib"
+  ColopressoUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: ColopressoPrototype
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: jp.colopl.colopresso.prototype.uitests
+schemes:
+  ColopressoPrototype:
+    build:
+      targets:
+        ColopressoPrototype: all
+        ColopressoUITests: [test]
+    test:
+      targets:
+        - ColopressoUITests

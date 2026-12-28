@@ -227,6 +227,11 @@ if(COLOPRESSO_USE_CLI)
   add_subdirectory(cli)
 endif()
 
+# Native GUI prototypes (SwiftUI / WinUI)
+if(COLOPRESSO_NATIVE_GUI_CORE)
+  add_subdirectory(prototype/native-gui/core)
+endif()
+
 # Tests
 if(COLOPRESSO_USE_TESTS)
   include(cmake/testing.cmake)

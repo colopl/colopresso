@@ -1,0 +1,126 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * This file is part of colopresso
+ *
+ * Copyright (C) 2025-2026 COLOPL, Inc.
+ *
+ * Author: Go Kudo <g-kudo@colopl.co.jp>
+ * Developed with AI (LLM) code assistance. See `NOTICE` for details.
+ */
+
+import AppKit
+import XCTest
+
+/// Drives the real app through accessibility. E2E_DIR holds one prepared input folder per scenario;
+/// the converted files are validated afterwards by e2e/check_outputs.py.
+final class ColopressoUITests: XCTestCase {
+    private var root: String { ProcessInfo.processInfo.environment["E2E_DIR"] ?? "" }
+
+    override func setUp() {
+        continueAfterFailure = false
+        XCTAssertFalse(root.isEmpty, "E2E_DIR is not set")
+    }
+
+    func testWebP() { convertFolder("webp", format: "WebP") }
+    func testAVIF() { convertFolder("avif", format: "AVIF") }
+    func testPngPalette256() { convertFolder("pngx-palette256", format: "PNG", mode: "256 色パレット") }
+    func testPngLimited() { convertFolder("pngx-limited", format: "PNG", mode: "Limited RGBA4444") }
+    func testPngReduced() { convertFolder("pngx-reduced", format: "PNG", mode: "Reduced RGBA32") }
+
+    /// Selects the folder in the real NSOpenPanel instead of using the test hook.
+    func testRealFolderDialog() {
+        let app = launch(input: nil)
+
+        app.buttons["selectFolder"].firstMatch.click()
+        let panel = app.dialogs.firstMatch
+        XCTAssertTrue(panel.waitForExistence(timeout: 30), "the open panel did not appear")
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        Thread.sleep(forTimeInterval: 2)
+        app.typeText(root + "/dialog")
+        Thread.sleep(forTimeInterval: 1)
+        attach(XCUIScreen.main.screenshot(), "dialog")
+        app.typeKey(.return, modifierFlags: [])
+        Thread.sleep(forTimeInterval: 2)
+        app.typeKey(.return, modifierFlags: [])
+        waitForStatus(app, "完了: 1 件", timeout: 120)
+    }
+
+    func testThemeSwitch() throws {
+        let app = launch(input: nil)
+        let button = app.buttons["themeButton"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 30))
+
+        let before = try brightness(app)
+        button.click()
+        Thread.sleep(forTimeInterval: 1)
+        let after = try brightness(app)
+        attach(app.windows.firstMatch.screenshot(), "theme-switched")
+        XCTAssertGreaterThan(abs(before - after), 0.3, "brightness \(before) -> \(after)")
+    }
+
+    private func launch(input: String?) -> XCUIApplication {
+        let app = XCUIApplication()
+        if let input {
+            app.launchEnvironment["COLOPRESSO_E2E_INPUT"] = input
+        }
+        app.launchArguments = ["-ApplePersistenceIgnoreState", "YES"]
+        app.launch()
+        app.activate()
+        XCTAssertTrue(app.buttons["selectFolder"].firstMatch.waitForExistence(timeout: 60))
+        return app
+    }
+
+    private func convertFolder(_ scenario: String, format: String, mode: String? = nil) {
+        let app = launch(input: root + "/" + scenario)
+
+        app.staticTexts["format-" + format].firstMatch.click()
+        if let mode {
+            let popUp = app.popUpButtons["pngMode"].firstMatch
+            XCTAssertTrue(popUp.waitForExistence(timeout: 10), "the PNG mode did not appear")
+            popUp.click()
+            app.menuItems[mode].firstMatch.click()
+        }
+        app.buttons["selectFolder"].firstMatch.click()
+        waitForStatus(app, "完了: 4 件", timeout: 600)
+        attach(app.windows.firstMatch.screenshot(), scenario)
+    }
+
+    private func waitForStatus(_ app: XCUIApplication, _ expected: String, timeout: TimeInterval) {
+        let element = app.staticTexts["statusText"].firstMatch
+        let deadline = Date().addingTimeInterval(timeout)
+        var text = ""
+
+        while Date() < deadline {
+            text = element.exists ? ((element.value as? String).flatMap { $0.isEmpty ? nil : $0 } ?? element.label) : ""
+            if text == expected {
+                return
+            }
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        attach(XCUIScreen.main.screenshot(), "timeout")
+        XCTFail("status is \"\(text)\", expected \"\(expected)\"")
+    }
+
+    private func brightness(_ app: XCUIApplication) throws -> Double {
+        let bitmap = try XCTUnwrap(NSBitmapImageRep(data: app.windows.firstMatch.screenshot().pngRepresentation))
+        var total = 0.0
+        var count = 0.0
+
+        for y in stride(from: 0, to: bitmap.pixelsHigh, by: 20) {
+            for x in stride(from: 0, to: bitmap.pixelsWide, by: 20) {
+                guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
+                total += (color.redComponent + color.greenComponent + color.blueComponent) / 3
+                count += 1
+            }
+        }
+        return total / max(count, 1)
+    }
+
+    private func attach(_ screenshot: XCUIScreenshot, _ name: String) {
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

@@ -1,0 +1,178 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * This file is part of colopresso
+ *
+ * Copyright (C) 2025-2026 COLOPL, Inc.
+ *
+ * Author: Go Kudo <g-kudo@colopl.co.jp>
+ * Developed with AI (LLM) code assistance. See `NOTICE` for details.
+ */
+
+// Drives the real app through UI Automation. Usage: ColopressoE2E <app.exe> <input root> <screenshot dir>
+// The input root holds one prepared folder per scenario; e2e/check_outputs.py validates the results.
+
+using System.Diagnostics;
+using System.Drawing;
+using FlaUI.Core;
+using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Capturing;
+using FlaUI.Core.Input;
+using FlaUI.Core.Tools;
+using FlaUI.UIA3;
+
+var (exe, root, shots) = (Path.GetFullPath(args[0]), Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
+var failures = 0;
+
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+Directory.CreateDirectory(shots);
+
+Run("webp", () => ConvertFolder("webp", "WebP", null));
+Run("avif", () => ConvertFolder("avif", "AVIF", null));
+Run("pngx-palette256", () => ConvertFolder("pngx-palette256", "PNG", 0));
+Run("pngx-limited", () => ConvertFolder("pngx-limited", "PNG", 1));
+Run("pngx-reduced", () => ConvertFolder("pngx-reduced", "PNG", 2));
+Run("real-folder-dialog", RealFolderDialog);
+Run("theme-switch", ThemeSwitch);
+
+Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} scenario(s) failed");
+return failures == 0 ? 0 : 1;
+
+void Run(string name, Action scenario)
+{
+    var watch = Stopwatch.StartNew();
+
+    try
+    {
+        scenario();
+        Console.WriteLine($"PASS {name} ({watch.Elapsed.TotalSeconds:0.0}s)");
+    }
+    catch (Exception error)
+    {
+        ++failures;
+        Console.WriteLine($"FAIL {name} ({watch.Elapsed.TotalSeconds:0.0}s): {error}");
+        try
+        {
+            using var screen = Capture.Screen();
+            screen.ToFile(Path.Combine(shots, $"FAILED-{name}.png"));
+        }
+        catch (Exception captureError)
+        {
+            Console.WriteLine($"  screenshot failed: {captureError.Message}");
+        }
+    }
+}
+
+void WithApp(string? input, Action<UIA3Automation, Window> action)
+{
+    var start = new ProcessStartInfo(exe) { UseShellExecute = false };
+
+    if (input is not null)
+    {
+        start.Environment["COLOPRESSO_E2E_INPUT"] = input;
+    }
+
+    using var automation = new UIA3Automation();
+    using var app = Application.Launch(start);
+    try
+    {
+        var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(60)) ?? throw new InvalidOperationException("no main window");
+        Find(window, "selectFolder");
+        window.SetForeground();
+        action(automation, window);
+    }
+    finally
+    {
+        app.Kill();
+    }
+}
+
+void ConvertFolder(string scenario, string format, int? mode) => WithApp(Path.Combine(root, scenario), (_, window) =>
+{
+    Find(window, "format-" + format).Click();
+    if (mode is { } index)
+    {
+        Find(window, "pngMode").AsComboBox().Select(index);
+    }
+    Find(window, "selectFolder").Click();
+    WaitForStatus(window, "完了: 4 件", TimeSpan.FromMinutes(10));
+    Shoot(window, scenario);
+});
+
+// Types the path into the real system folder dialog instead of using the test hook.
+void RealFolderDialog() => WithApp(null, (automation, window) =>
+{
+    Find(window, "selectFolder").Click();
+    var dialog = Retry.WhileNull(
+        () => window.FindFirstDescendant(cf => cf.ByClassName("#32770")) ?? automation.GetDesktop().FindFirstChild(cf => cf.ByClassName("#32770")),
+        TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(250)).Result ?? throw new InvalidOperationException("the folder dialog did not appear");
+    var edit = Retry.WhileNull(() => dialog.FindFirstDescendant(cf => cf.ByAutomationId("1152")), TimeSpan.FromSeconds(10)).Result
+        ?? throw new InvalidOperationException("no folder name box");
+
+    edit.AsTextBox().Text = Path.Combine(root, "dialog");
+    Thread.Sleep(500);
+    using (var screen = Capture.Screen())
+    {
+        screen.ToFile(Path.Combine(shots, "dialog.png"));
+    }
+    (dialog.FindFirstChild(cf => cf.ByAutomationId("1")) ?? throw new InvalidOperationException("no confirm button")).AsButton().Invoke();
+    WaitForStatus(window, "完了: 1 件", TimeSpan.FromMinutes(2));
+});
+
+void ThemeSwitch() => WithApp(null, (_, window) =>
+{
+    var before = Brightness(window);
+
+    Find(window, "themeButton").Click();
+    Thread.Sleep(1000);
+    var after = Brightness(window);
+    Shoot(window, "theme-switched");
+    if (Math.Abs(before - after) < 0.3)
+    {
+        throw new InvalidOperationException($"brightness {before:0.00} -> {after:0.00}");
+    }
+});
+
+AutomationElement Find(Window window, string id) =>
+    Retry.WhileNull(() => window.FindFirstDescendant(cf => cf.ByAutomationId(id)), TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(200)).Result
+        ?? throw new InvalidOperationException($"element {id} not found");
+
+void WaitForStatus(Window window, string expected, TimeSpan timeout)
+{
+    var status = Find(window, "statusText");
+    var watch = Stopwatch.StartNew();
+
+    while (watch.Elapsed < timeout)
+    {
+        if (status.Name == expected)
+        {
+            return;
+        }
+        Thread.Sleep(300);
+    }
+    throw new TimeoutException($"status is \"{status.Name}\", expected \"{expected}\"");
+}
+
+void Shoot(Window window, string name)
+{
+    Mouse.MoveTo(new Point(window.BoundingRectangle.Right - 5, window.BoundingRectangle.Top + 60));
+    Thread.Sleep(500);
+    using var image = Capture.Element(window);
+    image.ToFile(Path.Combine(shots, name + ".png"));
+}
+
+double Brightness(Window window)
+{
+    using var image = Capture.Element(window);
+    var (total, count) = (0.0, 0);
+
+    for (var y = 0; y < image.Bitmap.Height; y += 20)
+    {
+        for (var x = 0; x < image.Bitmap.Width; x += 20)
+        {
+            total += image.Bitmap.GetPixel(x, y).GetBrightness();
+            ++count;
+        }
+    }
+    return total / count;
+}

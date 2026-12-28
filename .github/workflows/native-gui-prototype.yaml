@@ -1,0 +1,163 @@
+# Temporary: checks whether the SwiftUI and WinUI prototypes can be built and driven end to end on
+# GitHub-hosted runners. Runs only on the prototype branch.
+name: Native GUI prototype
+
+on:
+  push:
+    branches:
+      - claude/zealous-ritchie-09bcec
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macOS:
+    name: macOS SwiftUI (${{ matrix.arch.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - name: Apple Silicon
+            slug: apple-silicon
+            runs-on: macos-26
+          - name: Intel
+            slug: intel
+            runs-on: macos-26-intel
+    runs-on: ${{ matrix.arch.runs-on }}
+    timeout-minutes: 60
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '15.0'
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Resolve conversion core key
+        id: core_key
+        run: echo "key=gui-core-${{ runner.os }}-${{ matrix.arch.slug }}-$(git rev-parse HEAD:library HEAD:third_party HEAD:cmake HEAD:CMakeLists.txt HEAD:prototype/native-gui/core | git hash-object --stdin)" >> "${GITHUB_OUTPUT}"
+      - name: Restore conversion core
+        id: core
+        uses: actions/cache/restore@v6
+        with:
+          path: build/gui-core
+          key: ${{ steps.core_key.outputs.key }}
+      - name: Restore libaom source
+        if: steps.core.outputs.cache-hit != 'true'
+        uses: ./.github/actions/libaom-source
+      - name: Build conversion core
+        if: steps.core.outputs.cache-hit != 'true'
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCOLOPRESSO_NATIVE_GUI_CORE=ON ${{ matrix.arch.slug == 'intel' && '-DAOM_TARGET_CPU=generic' || '' }}
+          cmake --build build --config Release --target colopresso_gui_core --parallel
+      - name: Save conversion core
+        if: steps.core.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: build/gui-core
+          key: ${{ steps.core.outputs.cache-primary-key }}
+      - name: Generate Xcode project
+        run: |
+          brew install --quiet xcodegen
+          xcodebuild -version
+          cd prototype/native-gui/macos && xcodegen generate
+      - name: Build app and UI tests
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -quiet -project prototype/native-gui/macos/ColopressoPrototype.xcodeproj -scheme ColopressoPrototype \
+            -configuration Release -derivedDataPath build/xcode -destination "platform=macOS" CORE_DIR="${PWD}/build/gui-core"
+      - name: E2E
+        timeout-minutes: 30
+        env:
+          TEST_RUNNER_E2E_DIR: ${{ runner.temp }}/e2e
+        run: |
+          prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
+          status=0
+          xcodebuild test-without-building -project prototype/native-gui/macos/ColopressoPrototype.xcodeproj -scheme ColopressoPrototype \
+            -configuration Release -derivedDataPath build/xcode -destination "platform=macOS" -resultBundlePath "${RUNNER_TEMP}/result.xcresult" \
+            CORE_DIR="${PWD}/build/gui-core" || status=$?
+          python3 -I prototype/native-gui/e2e/check_outputs.py "${RUNNER_TEMP}/e2e" || status=$?
+          exit "${status}"
+      - name: Export screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path "${RUNNER_TEMP}/result.xcresult" --output-path "${RUNNER_TEMP}/shots" || true
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-gui-macos-${{ matrix.arch.slug }}
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+  Windows:
+    name: Windows WinUI 3 (${{ matrix.arch.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - name: x64
+            platform: x64
+            runs-on: windows-latest
+          - name: arm64
+            platform: ARM64
+            runs-on: windows-11-arm
+    runs-on: ${{ matrix.arch.runs-on }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Resolve conversion core key
+        id: core_key
+        run: echo "key=gui-core-${{ runner.os }}-${{ matrix.arch.name }}-$(git rev-parse HEAD:library HEAD:third_party HEAD:cmake HEAD:CMakeLists.txt HEAD:prototype/native-gui/core | git hash-object --stdin)" >> "${GITHUB_OUTPUT}"
+      - name: Restore conversion core
+        id: core
+        uses: actions/cache/restore@v6
+        with:
+          path: build/gui-core
+          key: ${{ steps.core_key.outputs.key }}
+      - name: Restore libaom source
+        if: steps.core.outputs.cache-hit != 'true'
+        uses: ./.github/actions/libaom-source
+      - name: Build conversion core
+        if: steps.core.outputs.cache-hit != 'true'
+        run: |
+          cmake -B build -A "${{ matrix.arch.platform }}" -DCOLOPRESSO_NATIVE_GUI_CORE=ON
+          cmake --build build --config Release --target colopresso_gui_core --parallel
+      - name: Save conversion core
+        if: steps.core.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: build/gui-core
+          key: ${{ steps.core.outputs.cache-primary-key }}
+      - name: Build app and E2E driver
+        run: |
+          dotnet build prototype/native-gui/windows/App/ColopressoPrototype.csproj -c Release -r "win-${{ matrix.arch.name }}" \
+            -p:Platform="${{ matrix.arch.platform }}" -p:CoreDir="$(cygpath -w "${PWD}/build/gui-core/Release")" -o build/winui
+          dotnet build prototype/native-gui/windows/E2E/ColopressoE2E.csproj -c Release -o build/winui-e2e
+      - name: E2E
+        timeout-minutes: 30
+        run: |
+          prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
+          status=0
+          build/winui-e2e/ColopressoE2E.exe build/winui/ColopressoPrototype.exe "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" || status=$?
+          python -I prototype/native-gui/e2e/check_outputs.py "${RUNNER_TEMP}/e2e" || status=$?
+          exit "${status}"
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-gui-windows-${{ matrix.arch.name }}
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore

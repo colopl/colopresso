@@ -1,0 +1,4 @@
+module ColopressoCore {
+    header "colopresso_gui_core.h"
+    export *
+}
