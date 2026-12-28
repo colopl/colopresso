@@ -197,9 +197,7 @@ jobs:
         shell: pwsh
         run: |
           reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f
-          # Windows starts wsl.exe by itself, for the Linux entry of the folder dialog and at other times. It asks to
-          # update WSL for a minute, in a window on top of the app. systray.exe, which runs instead, ends at once.
-          reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe" /v Debugger /t REG_SZ /d "C:\Windows\System32\systray.exe" /f
+          # Without this, the folder dialog starts wsl.exe for its Linux entry, which asks to update WSL for a minute.
           reg add "HKCU\Software\Classes\CLSID\{B2B4A4D1-2754-4140-A2EB-9A76D9D7CDC6}" /v System.IsPinnedToNameSpaceTree /t REG_DWORD /d 0 /f
           Get-Process | Where-Object { $_.MainWindowTitle } | Format-Table Id, ProcessName, MainWindowTitle
           Get-Process -Name WWAHost, CloudExperienceHostBroker, UserOOBEBroker, StartMenuExperienceHost -ErrorAction SilentlyContinue | ForEach-Object {
@@ -214,7 +212,9 @@ jobs:
         run: |
           prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
           node prototype/native-gui/e2e/serve_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" &
-          trap "kill $!" EXIT
+          # Windows also starts wsl.exe at other times, and its question covers the app.
+          while true; do taskkill //F //IM wsl.exe > /dev/null 2>&1 || true; sleep 1; done &
+          trap 'kill $(jobs -p)' EXIT
           status=0
           build/winui-e2e/ColopressoE2E.exe build/winui/ColopressoPrototype.exe "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" || status=$?
           python -I prototype/native-gui/e2e/check_outputs.py "${RUNNER_TEMP}/e2e" || status=$?
