@@ -33,9 +33,10 @@ jobs:
           - name: Apple Silicon
             slug: apple-silicon
             runs-on: macos-26
+          # On macos-26-intel Metal fails in the virtual machine and the accessibility queries time out.
           - name: Intel
             slug: intel
-            runs-on: macos-26-intel
+            runs-on: macos-15-intel
     runs-on: ${{ matrix.arch.runs-on }}
     timeout-minutes: 60
     env:
@@ -91,10 +92,6 @@ jobs:
           cd build/xcode/Build/Products/Release
           du -sk ColopressoPrototype.app
           ditto -c -k --keepParent ColopressoPrototype.app "${RUNNER_TEMP}/size.zip" && ls -l "${RUNNER_TEMP}/size.zip"
-      # Metal fails in the virtual machine of the Intel runner, so the Dock hangs and blocks every accessibility query.
-      - name: Stop the Dock
-        if: matrix.arch.slug == 'intel'
-        run: launchctl bootout "gui/$(id -u)/com.apple.Dock.agent" || killall Dock || true
       - name: E2E
         timeout-minutes: 30
         env:
