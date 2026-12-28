@@ -10,7 +10,7 @@
  */
 
 // Drives the real app through UI Automation. Every action addresses an element of the app instead of a place on the
-// screen, so other windows on top, the mouse and the focus do not matter. Only the drop needs the mouse. Usage: ColopressoE2E <app.exe> <input root> <screenshot dir>
+// screen, so other windows on top, the mouse and the focus do not matter. Real clicks and drags are not covered. Usage: ColopressoE2E <app.exe> <input root> <screenshot dir>
 // The input root holds one prepared folder per scenario; e2e/check_outputs.py validates the results.
 // E2E_FEED is the address of the appcast that e2e/prepare_update.mjs wrote.
 
@@ -20,15 +20,8 @@ using System.Runtime.InteropServices;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
-using FlaUI.Core.Input;
 using FlaUI.Core.Tools;
 using FlaUI.UIA3;
-
-if (args[0] == "--source")
-{
-    DragSource.Run(args[1], int.Parse(args[2]), int.Parse(args[3]), args[4..]);
-    return 0;
-}
 
 var (exe, root, shots) = (Path.GetFullPath(args[0]), Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
 var failures = 0;
@@ -37,20 +30,23 @@ var current = "";
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 Directory.CreateDirectory(shots);
 
-Console.WriteLine("EnableLUA = " + Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "EnableLUA", "?"));
-// The shell of the runner has administrator rights, unlike that of a normal PC.
-Microsoft.Win32.Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon", "AutoRestartShell", 0);
-foreach (var shell in Process.GetProcessesByName("explorer"))
-{
-    shell.Kill();
-    shell.WaitForExit(5000);
-}
-NormalUser.Start(new ProcessStartInfo(@"C:\Windows\explorer.exe") { UseShellExecute = false });
-Thread.Sleep(8000);
-Run("explorer-to-user-xaml", () => FromExplorer("xaml", true));
-Run("explorer-to-admin-xaml", () => FromExplorer("xaml", false));
-Run("explorer-to-admin-top", () => FromExplorer("top", false));
-Run("explorer-to-user-xaml-2", () => FromExplorer("xaml", true));
+Run("webp", () => ConvertFolder("webp", "WebP", null));
+Run("avif", () => ConvertFolder("avif", "AVIF", null));
+Run("pngx-palette256", () => ConvertFolder("pngx-palette256", "PNG", 0));
+Run("pngx-limited", () => ConvertFolder("pngx-limited", "PNG", 1));
+Run("pngx-reduced", () => ConvertFolder("pngx-reduced", "PNG", 2));
+Run("real-folder-dialog", RealFolderDialog);
+Run("theme-switch", ThemeSwitch);
+Run("advanced-settings", AdvancedSettings);
+Run("profiles", Profiles);
+Run("settings-persistence", SettingsPersistence);
+Run("electron-settings", ElectronSettings);
+Run("update-notes", UpdateNotes);
+Run("output-folder", OutputFolder);
+Run("delete-originals", DeleteOriginals);
+Run("zip", Zip);
+Run("copy-error", CopyError);
+Run("drop", Drop);
 
 Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} scenario(s) failed");
 return failures == 0 ? 0 : 1;
@@ -90,17 +86,12 @@ string Describe(AutomationElement element) => string.Join(' ',
     $"id={element.Properties.AutomationId.ValueOrDefault}", $"\"{element.Properties.Name.ValueOrDefault}\"");
 
 // Every start gets settings of its own, unless a scenario passes a folder.
-void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null, string? feed = null, string? archive = null, string? probe = null, bool isUser = false)
+void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null, string? feed = null, string? archive = null, string? drop = null)
 {
     var start = new ProcessStartInfo(exe) { UseShellExecute = false };
 
     start.Environment["COLOPRESSO_E2E_DATA_DIR"] = data ?? Path.Combine(root, "data-" + Guid.NewGuid());
     start.Environment[feed is null ? "COLOPRESSO_DISABLE_UPDATER" : "COLOPRESSO_E2E_FEED"] = feed ?? "1";
-    if (probe is not null)
-    {
-        start.Environment["COLOPRESSO_DROP_PROBE"] = probe;
-        start.Environment["COLOPRESSO_DROP_LOG"] = Path.Combine(shots, current + ".log");
-    }
     if (input is not null)
     {
         start.Environment["COLOPRESSO_E2E_INPUT"] = input;
@@ -109,9 +100,15 @@ void WithApp(string? input, Action<UIA3Automation, Window> action, string? data 
     {
         start.Environment["COLOPRESSO_E2E_ZIP"] = archive;
     }
+    if (drop is not null)
+    {
+        start.Environment["COLOPRESSO_E2E_DROP"] = drop;
+    }
 
-    using var automation = new UIA3Automation { ConnectionTimeout = TimeSpan.FromSeconds(60), TransactionTimeout = TimeSpan.FromSeconds(60) };
-    using var app = isUser ? Application.Attach(NormalUser.Start(start)) : Application.Launch(start);
+    // The default is too short for the first start on a busy runner.
+    var timeout = TimeSpan.FromSeconds(60);
+    using var automation = new UIA3Automation { ConnectionTimeout = timeout, TransactionTimeout = timeout };
+    using var app = Application.Launch(start);
     try
     {
         var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(60)) ?? throw new InvalidOperationException("no main window");
@@ -284,160 +281,22 @@ void CopyError() => WithApp(Path.Combine(root, "copy-error"), (_, window) =>
     WaitForStatus(window, "エラーメッセージをクリップボードにコピーしました", TimeSpan.FromSeconds(10));
 });
 
-// Windows has no way to hand files to the drop handling of another process, so this is a real drag from a small window
-// of the driver. Both windows stay on top of all others meanwhile.
-void Drop(string mode, bool isPosted, bool isUserSource, bool isUserApp) => WithApp(null, (_, window) =>
+// The app gets the data that Windows passes to it with a drop. A real drag needs the mouse, and WinUI refuses it if the
+// app or the source runs as an administrator, as everything does on the runners.
+void Drop()
 {
     var folder = Path.Combine(root, "drop");
-    foreach (var old in Directory.GetFiles(folder, "*.webp", SearchOption.AllDirectories))
-    {
-        File.Delete(old);
-    }
-    Thread.Sleep(3000);
     string[] results = [Path.Combine(folder, "128x128.webp"), Path.Combine(folder, "folder", "128x128.webp")];
 
-    if (isPosted)
+    WithApp(null, (_, window) =>
     {
-        PostFiles(window.Properties.NativeWindowHandle.Value, [Path.Combine(folder, "128x128.png"), Path.Combine(folder, "folder")]);
-        WaitForStatus(window, "完了: 2 件", TimeSpan.FromSeconds(10));
-        return;
-    }
-    window.Move(0, 0);
-
-    // The point is in the drop zone, above its button.
-    var button = Find(window, "selectFolder").BoundingRectangle;
-    var target = new Point(button.Left + (button.Width / 2), button.Top - 50);
-    var start = new Point(window.BoundingRectangle.Left + 60, window.BoundingRectangle.Bottom - 160);
-    var log = Path.Combine(shots, current + "-source.log");
-    var source = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
-    foreach (var argument in new[] { "--source", log, $"{start.X}", $"{start.Y}", Path.Combine(folder, "128x128.png"), Path.Combine(folder, "folder") })
-    {
-        source.ArgumentList.Add(argument);
-    }
-    using var sender = isUserSource ? NormalUser.Start(source) : Process.Start(source)!;
-    string Log() => File.Exists(log) ? File.ReadAllText(log).ReplaceLineEndings(", ") : "no log";
-    if (!Retry.WhileFalse(() => Log().Contains("shown"), TimeSpan.FromSeconds(20)).Success)
-    {
-        throw new InvalidOperationException("the source did not appear: " + Log());
-    }
-    Thread.Sleep(500);
-
-    Mouse.Position = start;
-    Mouse.Down(MouseButton.Left);
-    try
-    {
-        // The target decides while the mouse moves, and answers from another process.
-        for (var step = 1; step <= 20; ++step)
-        {
-            Mouse.Position = new Point(start.X + ((target.X - start.X) * step / 20), start.Y + ((target.Y - start.Y) * step / 20));
-            Thread.Sleep(50);
-        }
-        for (var step = 0; step < 10; ++step)
-        {
-            Mouse.Position = new Point(target.X + (step % 2), target.Y);
-            Thread.Sleep(50);
-        }
-        using var over = Capture.Screen();
-        over.ToFile(Path.Combine(shots, current + "-over.png"));
-    }
-    finally
-    {
-        Mouse.Up(MouseButton.Left);
-        Thread.Sleep(1500);
-        sender.Kill();
-    }
-
-    try
-    {
-        WaitForStatus(window, "完了: 2 件", TimeSpan.FromSeconds(10));
-    }
-    catch (TimeoutException error)
-    {
-        throw new TimeoutException($"{error.Message}; {Log()}", error);
-    }
-    Console.WriteLine("  " + Log());
-    Shoot(window, current);
+        Press(window, "selectFolder");
+        WaitForStatus(window, "完了: 2 件", TimeSpan.FromMinutes(1));
+        Shoot(window, "drop");
+    }, drop: $"{Path.Combine(folder, "128x128.png")}\n{Path.Combine(folder, "folder")}");
     if (results.FirstOrDefault(path => !File.Exists(path)) is { } missing)
     {
         throw new InvalidOperationException($"{missing} is missing");
-    }
-}, probe: mode, isUser: isUserApp);
-
-// Drags a folder from a real window of Explorer that covers the lower part of the app.
-void FromExplorer(string mode, bool isUserApp) => WithApp(null, (automation, window) =>
-{
-    var folder = Path.Combine(root, "drop");
-    foreach (var old in Directory.GetFiles(folder, "*.webp", SearchOption.AllDirectories))
-    {
-        File.Delete(old);
-    }
-    Thread.Sleep(3000);
-    window.Move(0, 0);
-
-    NormalUser.Start(new ProcessStartInfo(@"C:\Windows\explorer.exe") { UseShellExecute = false, ArgumentList = { folder } });
-    Console.WriteLine("  shells: " + string.Join(", ", Process.GetProcessesByName("explorer").Select(shell => $"{shell.Id} elevated={NormalUser.IsElevated(shell.Id)}")));
-    var explorer = Retry.WhileNull(() => automation.GetDesktop().FindFirstChild(cf => cf.ByClassName("CabinetWClass")), TimeSpan.FromSeconds(40), TimeSpan.FromMilliseconds(500)).Result
-        ?? throw new InvalidOperationException("Explorer did not open");
-    try
-    {
-        var handle = explorer.Properties.NativeWindowHandle.Value;
-        Thread.Sleep(3000);
-        SetWindowPos(handle, -1, 0, 330, 980, 410, 0x10);
-        Thread.Sleep(1500);
-        var item = Retry.WhileNull(() => explorer.FindFirstDescendant(cf => cf.ByName("folder").And(cf.ByControlType(FlaUI.Core.Definitions.ControlType.ListItem))), TimeSpan.FromSeconds(20)).Result
-            ?? throw new InvalidOperationException("the folder is not listed");
-        var bounds = item.BoundingRectangle;
-        Console.WriteLine($"  Explorer is elevated: {NormalUser.IsElevated(explorer.Properties.ProcessId.Value)}, item at {bounds}");
-        var start = new Point(bounds.Left + Math.Min(40, bounds.Width / 2), bounds.Top + (bounds.Height / 2));
-        var button = Find(window, "selectFolder").BoundingRectangle;
-        var target = new Point(button.Left + (button.Width / 2), button.Top - 50);
-
-        Mouse.Position = start;
-        Thread.Sleep(300);
-        Mouse.Down(MouseButton.Left);
-        try
-        {
-            for (var step = 1; step <= 30; ++step)
-            {
-                Mouse.Position = new Point(start.X + ((target.X - start.X) * step / 30), start.Y + ((target.Y - start.Y) * step / 30));
-                Thread.Sleep(50);
-            }
-            for (var step = 0; step < 20; ++step)
-            {
-                Mouse.Position = new Point(target.X + (step % 2), target.Y);
-                Thread.Sleep(50);
-            }
-            using var over = Capture.Screen();
-            over.ToFile(Path.Combine(shots, current + "-over.png"));
-        }
-        finally
-        {
-            Mouse.Up(MouseButton.Left);
-        }
-        WaitForStatus(window, "完了: 1 件", TimeSpan.FromSeconds(10));
-        Shoot(window, current);
-    }
-    finally
-    {
-        explorer.AsWindow().Close();
-    }
-}, probe: mode, isUser: isUserApp);
-
-// Hands files to the window as Explorer does for old programs. Windows copies the memory to the other process.
-void PostFiles(nint window, string[] paths)
-{
-    // DROPFILES: the offset of the names, a point, whether the point is outside the client area, and Unicode names
-    var names = System.Text.Encoding.Unicode.GetBytes(string.Concat(paths.Select(path => path + "\0")) + "\0");
-    var memory = GlobalAlloc(0x42, (nuint)(20 + names.Length));
-    var pointer = GlobalLock(memory);
-
-    Marshal.WriteInt32(pointer, 20);
-    Marshal.WriteInt32(pointer, 16, 1);
-    Marshal.Copy(names, 0, pointer + 20, names.Length);
-    GlobalUnlock(memory);
-    if (!PostMessage(window, 0x233, memory, 0))
-    {
-        throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError());
     }
 }
 
@@ -576,70 +435,7 @@ double Brightness(Window window)
 
 internal static partial class Program
 {
-    [LibraryImport("kernel32.dll")]
-    private static partial nint GlobalAlloc(uint flags, nuint size);
-
-    [LibraryImport("kernel32.dll")]
-    private static partial nint GlobalLock(nint memory);
-
-    [LibraryImport("kernel32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GlobalUnlock(nint memory);
-
-    [LibraryImport("user32.dll", EntryPoint = "PostMessageW", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool PostMessage(nint window, uint message, nint wordParameter, nint longParameter);
-
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool PrintWindow(nint window, nint context, uint flags);
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool SetWindowPos(nint window, nint insertAfter, int x, int y, int width, int height, uint flags);
-
-    private const nint HwndTopmost = -1;
-    // SWP_NOSIZE, SWP_NOMOVE and SWP_NOACTIVATE
-    private const uint KeepPositionAndSize = 0x13;
-}
-
-/// <summary>A small window that starts a drag with files, like Explorer, when the mouse is pressed on it.</summary>
-internal static class DragSource
-{
-    public static void Run(string log, int x, int y, string[] paths)
-    {
-        var last = "";
-        void Add(string text)
-        {
-            if (text != last)
-            {
-                last = text;
-                File.AppendAllText(log, text + "\n");
-            }
-        }
-
-        var thread = new Thread(() =>
-        {
-            var form = new System.Windows.Forms.Form
-            {
-                FormBorderStyle = System.Windows.Forms.FormBorderStyle.None,
-                StartPosition = System.Windows.Forms.FormStartPosition.Manual,
-                ShowInTaskbar = false,
-                TopMost = true,
-                BackColor = Color.Orange,
-                Bounds = new Rectangle(x - 30, y - 30, 60, 60),
-            };
-            form.Shown += (_, _) => Add($"shown elevated={Environment.IsPrivilegedProcess}");
-            form.GiveFeedback += (_, args) => Add($"target answers {args.Effect}");
-            form.MouseDown += (_, _) =>
-            {
-                Add("pressed");
-                Add($"ended with {form.DoDragDrop(new System.Windows.Forms.DataObject(System.Windows.Forms.DataFormats.FileDrop, paths), System.Windows.Forms.DragDropEffects.Copy)}");
-            };
-            System.Windows.Forms.Application.Run(form);
-        });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-    }
 }
