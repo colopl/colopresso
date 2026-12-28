@@ -97,7 +97,7 @@
           "type": "select",
           "label": "減色タイプ",
           "options": [
-            { "value": 0, "label": "256 色パレット", "sets": { "pngx_lossy_max_colors": null } },
+            { "value": 0, "label": "256 色パレット" },
             { "value": 1, "label": "Limited RGBA4444", "sets": { "pngx_lossy_dither_auto": 1 } },
             { "value": 2, "label": "Reduced RGBA32", "sets": { "pngx_lossy_max_colors": 1 } }
           ],

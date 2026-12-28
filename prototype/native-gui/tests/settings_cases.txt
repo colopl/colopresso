@@ -13,6 +13,9 @@ pngx pngx_lossy_dither_level 5
 pngx !pngx_lossy_dither_auto
 pngx @lossless 1
 pngx !pngx_lossy_type
+pngx pngx_lossy_type 2
+pngx pngx_lossy_type 1
+pngx pngx_lossy_type 0
 pngx @lossless 0
 pngx @quality 40.5
 pngx @quality 5

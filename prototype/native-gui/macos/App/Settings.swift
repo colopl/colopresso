@@ -104,8 +104,8 @@ struct SettingVariant: Decodable {
 struct SettingOption: Decodable {
     let value: Double
     let label: String
-    /// Other settings to change when the user selects this option. null means the library default.
-    let sets: [String: Double?]?
+    /// Other settings to change while this option is selected. The values before come back afterwards.
+    let sets: [String: Double]?
 }
 
 struct SettingField: Decodable, Identifiable {
@@ -184,6 +184,8 @@ struct FormatSettings: Equatable {
     let format: OutputFormat
     private(set) var values: [String: Double]
     var protectedColors: [ProtectedColor] = []
+    /// The values that the selected options replaced.
+    private var replaced: [String: Double] = [:]
 
     init(format: OutputFormat) {
         self.format = format
@@ -302,10 +304,10 @@ struct FormatSettings: Equatable {
     subscript(id: String) -> Double {
         get { values[id] ?? 0 }
         set {
-            let changed = values[id] != newValue
+            let previous = values[id]
             values[id] = newValue
-            if changed {
-                applySideEffects(of: id, newValue)
+            if let previous, previous != newValue {
+                applySideEffects(of: id, from: previous, to: newValue)
             }
         }
     }
@@ -345,7 +347,7 @@ struct FormatSettings: Equatable {
     func baseline(_ field: SettingField) -> Double {
         for other in Self.fields(format) {
             let selected = other.options?.first { $0.value == values[other.id] }
-            if let implied = selected?.sets?[field.id], let implied {
+            if let implied = selected?.sets?[field.id] {
                 return implied
             }
         }
@@ -392,14 +394,20 @@ struct FormatSettings: Equatable {
         field.variants?.first { holds($0.when) }
     }
 
-    private mutating func applySideEffects(of id: String, _ value: Double) {
-        guard let field = Self.fields(format).first(where: { $0.id == id }),
-            let sets = field.options?.first(where: { $0.value == value })?.sets
-        else { return }
+    private mutating func applySideEffects(of id: String, from previous: Double, to value: Double) {
+        let options = Self.fields(format).first { $0.id == id }?.options ?? []
+        let left = options.first { $0.value == previous }?.sets ?? [:]
+        let sets = options.first { $0.value == value }?.sets ?? [:]
 
         for target in Self.fields(format) {
             if let implied = sets[target.id] {
-                self[target.id] = implied ?? Self.libraryDefault(format, target)
+                if left[target.id] == nil {
+                    replaced[target.id] = self[target.id]
+                }
+                self[target.id] = implied
+            } else if left[target.id] != nil {
+                // Settings that were stored with the option do not contain the earlier value.
+                self[target.id] = replaced.removeValue(forKey: target.id) ?? Self.libraryDefault(format, target)
             }
         }
     }

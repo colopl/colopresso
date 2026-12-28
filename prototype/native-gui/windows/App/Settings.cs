@@ -34,8 +34,8 @@ public sealed record SettingCondition(string Id, [property: JsonPropertyName("in
 
 public sealed record SettingVariant(SettingCondition When, double? Min, double? Max, string? Note, SettingCondition? EnabledWhen);
 
-/// <param name="Sets">Other settings to change when the user selects this option. null means the library default.</param>
-public sealed record SettingOption(double Value, string Label, Dictionary<string, double?>? Sets);
+/// <param name="Sets">Other settings to change while this option is selected. The values before come back afterwards.</param>
+public sealed record SettingOption(double Value, string Label, Dictionary<string, double>? Sets);
 
 public sealed record SettingField(
     string Id,
@@ -133,6 +133,8 @@ public sealed class FormatSettings
     private const string DitherAuto = "pngx_lossy_dither_auto";
 
     private readonly Dictionary<string, double> _values;
+    // The values that the selected options replaced.
+    private readonly Dictionary<string, double> _replaced = [];
 
     public FormatSettings(byte format)
     {
@@ -173,6 +175,7 @@ public sealed class FormatSettings
     {
         Format = other.Format;
         _values = new(other._values);
+        _replaced = new(other._replaced);
         ProtectedColors = [.. other.ProtectedColors];
     }
 
@@ -220,13 +223,14 @@ public sealed class FormatSettings
         get => _values[id];
         set
         {
-            if (_values[id] == value)
+            var previous = _values[id];
+            if (previous == value)
             {
                 return;
             }
 
             _values[id] = value;
-            ApplySideEffects(id, value);
+            ApplySideEffects(id, previous, value);
         }
     }
 
@@ -265,9 +269,9 @@ public sealed class FormatSettings
         {
             var selected = other.Options?.FirstOrDefault(option => option.Value == _values[other.Id]);
 
-            if (selected?.Sets is { } sets && sets.TryGetValue(field.Id, out var implied) && implied is { } value)
+            if (selected?.Sets is { } sets && sets.TryGetValue(field.Id, out var implied))
             {
-                return value;
+                return implied;
             }
         }
         return LibraryDefault(field);
@@ -341,18 +345,29 @@ public sealed class FormatSettings
 
     private SettingVariant? Variant(SettingField field) => field.Variants?.FirstOrDefault(variant => Holds(variant.When));
 
-    private void ApplySideEffects(string id, double value)
+    private void ApplySideEffects(string id, double previous, double value)
     {
-        var sets = Fields.First(field => field.Id == id).Options?.FirstOrDefault(option => option.Value == value)?.Sets;
+        var options = Fields.First(field => field.Id == id).Options;
+        var left = options?.FirstOrDefault(option => option.Value == previous)?.Sets;
+        var sets = options?.FirstOrDefault(option => option.Value == value)?.Sets;
 
-        if (sets is null)
+        foreach (var target in Fields)
         {
-            return;
-        }
+            var wasSet = left?.ContainsKey(target.Id) == true;
 
-        foreach (var target in Fields.Where(field => sets.ContainsKey(field.Id)))
-        {
-            this[target.Id] = sets[target.Id] ?? LibraryDefault(target);
+            if (sets is not null && sets.TryGetValue(target.Id, out var implied))
+            {
+                if (!wasSet)
+                {
+                    _replaced[target.Id] = _values[target.Id];
+                }
+                this[target.Id] = implied;
+            }
+            else if (wasSet)
+            {
+                // Settings that were stored with the option do not contain the earlier value.
+                this[target.Id] = _replaced.Remove(target.Id, out var earlier) ? earlier : LibraryDefault(target);
+            }
         }
     }
 }
