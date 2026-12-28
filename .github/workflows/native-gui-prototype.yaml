@@ -15,6 +15,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  Consistency:
+    name: Consistency between the apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Check shared definitions, texts, automation ids and scenarios
+        run: python3 -I prototype/native-gui/tests/check_consistency.py
   macOS:
     name: macOS SwiftUI (${{ matrix.arch.name }})
     strategy:
@@ -60,6 +69,8 @@ jobs:
         with:
           path: build/gui-core
           key: ${{ steps.core.outputs.cache-primary-key }}
+      - name: Compare settings behaviour
+        run: prototype/native-gui/tests/check_settings_macos.sh build/gui-core
       - name: Generate Xcode project
         run: |
           brew install --quiet xcodegen
@@ -141,6 +152,11 @@ jobs:
         with:
           path: build/gui-core
           key: ${{ steps.core.outputs.cache-primary-key }}
+      - name: Compare settings behaviour
+        run: |
+          dotnet build prototype/native-gui/windows/SettingsDump/SettingsDump.csproj -c Release -o build/settings-dump \
+            -p:CoreFile="$(cygpath -w "${PWD}/build/gui-core/Release/colopresso_gui_core.dll")"
+          build/settings-dump/SettingsDump.exe prototype/native-gui/tests/settings_cases.txt | diff --strip-trailing-cr prototype/native-gui/tests/settings_expected.txt -
       - name: Build app and E2E driver
         run: |
           dotnet build prototype/native-gui/windows/App/ColopressoPrototype.csproj -c Release -r "win-${{ matrix.arch.name }}" \

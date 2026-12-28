@@ -1,0 +1,29 @@
+# Steps for the SettingsDump tools. The output must equal settings_expected.txt on every platform.
+# <format> <setting> <value>  sets a value, as the advanced settings do
+# <format> !<setting>         resets it to its default
+# <format> @quality <value>   moves the quality slider of the main window
+# <format> @lossless <0|1>    switches the lossless mode of the main window
+png pngx_lossy_type 2
+png pngx_lossy_max_colors 500
+png pngx_lossy_type 0
+png pngx_lossy_max_colors 16
+png pngx_lossy_type 1
+png pngx_lossy_dither_auto 0
+png pngx_lossy_dither_level 5
+png !pngx_lossy_dither_auto
+png @lossless 1
+png !pngx_lossy_type
+png @lossless 0
+png @quality 40.5
+png @quality 5
+png pngx_postprocess_smooth_importance_cutoff -1
+png pngx_palette256_gradient_dither_floor 0.5
+png !pngx_palette256_gradient_dither_floor
+webp @quality 10
+webp target_psnr 42.5
+webp filter_type 0
+webp !filter_type
+webp @lossless 1
+avif speed 0
+avif @lossless 1
+avif !speed
