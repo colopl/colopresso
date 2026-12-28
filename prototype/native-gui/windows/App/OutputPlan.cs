@@ -106,7 +106,7 @@ public sealed class OutputPlan
     public OutputPlan(IReadOnlyList<SourceFile> files, FormatDefinition format, ConversionOptions options)
     {
         var folder = options.OutputFolder;
-        var sources = files.Select(file => file.FilePath.ToLowerInvariant()).ToHashSet();
+        var sources = files.Select(file => Identity(file.FilePath)).ToHashSet();
 
         IsArchive = folder is null && options.CreatesZip && files.Count > 1 && !files.Any(file => file.IsFromFolder);
         Entries = [.. files.Select(file =>
@@ -122,7 +122,7 @@ public sealed class OutputPlan
             {
                 var path = Path.Combine(folder, relativeStem);
                 // The folder can be the one with the originals, which must not be overwritten.
-                var isSource = sources.Contains((path + format.FileExtension).ToLowerInvariant());
+                var isSource = sources.Contains(Identity(path + format.FileExtension));
                 return new OutputEntry(file, Unique(path, isSource ? format.Suffix : format.FileExtension), false);
             }
 
@@ -130,7 +130,7 @@ public sealed class OutputPlan
             var deletesOriginal = options.DeletesOriginals && file.IsFromFolder;
             var target = stem + (deletesOriginal ? format.FileExtension : format.Suffix);
             // Both can be the same file although one ends with .PNG, and deleting the original would delete the result.
-            var isOriginal = target.ToLowerInvariant() == file.FilePath.ToLowerInvariant();
+            var isOriginal = Identity(target) == Identity(file.FilePath);
             return new OutputEntry(file, isOriginal ? file.FilePath : target, deletesOriginal && !isOriginal);
         })];
     }
@@ -138,6 +138,9 @@ public sealed class OutputPlan
     public IReadOnlyList<OutputEntry> Entries { get; }
 
     public bool IsArchive { get; }
+
+    /// <summary>The same file can be written with other separators, or in capital letters.</summary>
+    private static string Identity(string path) => Path.GetFullPath(path).ToLowerInvariant();
 
     /// <summary>Files with the same name can come from different folders.</summary>
     private string Unique(string stem, string extension)

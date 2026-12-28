@@ -1706,6 +1706,25 @@ stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,dele
   file and folder pngx: /in/a_optimized.png | /in/b.png
   with a folder: 出力先: /new delete=0 zip=0
   without it: 元のファイルと同じ場所に出力
+options: output folder with the originals in another form | 出力先: /x/../IN/ | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /x/../IN/a.webp | /x/../IN/sub/b.webp
+  folder avif: /x/../IN/a.avif | /x/../IN/sub/b.avif
+  folder pngx: /x/../IN/a_optimized.png | /x/../IN/sub/b_optimized.png
+  one file webp: /x/../IN/a.webp
+  one file avif: /x/../IN/a.avif
+  one file pngx: /x/../IN/a_optimized.png
+  files webp: /x/../IN/a.webp | /x/../IN/c.d.webp
+  files avif: /x/../IN/a.avif | /x/../IN/c.d.avif
+  files pngx: /x/../IN/a_optimized.png | /x/../IN/c.d_optimized.png
+  same names webp: /x/../IN/a.webp | /x/../IN/A (2).webp | /x/../IN/a (3).webp
+  same names avif: /x/../IN/a.avif | /x/../IN/A (2).avif | /x/../IN/a (3).avif
+  same names pngx: /x/../IN/a_optimized.png | /x/../IN/A (2)_optimized.png | /x/../IN/a (3)_optimized.png
+  file and folder webp: /x/../IN/a.webp | /x/../IN/b.webp
+  file and folder avif: /x/../IN/a.avif | /x/../IN/b.avif
+  file and folder pngx: /x/../IN/a_optimized.png | /x/../IN/b.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
 options: values of another type | 元のファイルと同じ場所に出力 | threads=0,0,0
 stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
   folder webp: /in/a.webp | /in/sub/b.webp

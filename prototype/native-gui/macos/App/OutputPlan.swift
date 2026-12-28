@@ -103,7 +103,7 @@ struct OutputPlan: Sendable {
 
     init(_ files: [SourceFile], _ format: FormatDefinition, _ options: ConversionOptions) {
         let folder = options.outputFolder
-        let sources = Set(files.map { $0.path.lowercased() })
+        let sources = Set(files.map { Self.identity($0.path) })
         let isArchive = folder == nil && options.createsZip && files.count > 1 && !files.contains(where: \.isFromFolder)
         var used = Set<String>()
 
@@ -130,7 +130,7 @@ struct OutputPlan: Sendable {
             if let folder {
                 let target = (folder as NSString).appendingPathComponent(relativeStem)
                 // The folder can be the one with the originals, which must not be overwritten.
-                let isOriginal = sources.contains((target + format.fileExtension).lowercased())
+                let isOriginal = sources.contains(Self.identity(target + format.fileExtension))
                 return Entry(
                     source: file, target: unique(target, isOriginal ? format.suffix : format.fileExtension), deletesOriginal: false)
             }
@@ -138,9 +138,14 @@ struct OutputPlan: Sendable {
             let deletesOriginal = options.deletesOriginals && file.isFromFolder
             let target = stem + (deletesOriginal ? format.fileExtension : format.suffix)
             // Both can be the same file although one ends with .PNG, and deleting the original would delete the result.
-            let isOriginal = target.lowercased() == file.path.lowercased()
+            let isOriginal = Self.identity(target) == Self.identity(file.path)
             return Entry(source: file, target: isOriginal ? file.path : target, deletesOriginal: deletesOriginal && !isOriginal)
         }
         self.isArchive = isArchive
+    }
+
+    /// The same file can be written with parts such as "..", or in capital letters.
+    private static func identity(_ path: String) -> String {
+        (path as NSString).standardizingPath.lowercased()
     }
 }

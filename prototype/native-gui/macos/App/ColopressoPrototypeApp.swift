@@ -201,7 +201,8 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var files: some View {
-        Section(Strings.text("filesSection")) {
+        // The rows cannot have an identifier, because it would replace those of their buttons.
+        Section {
             if model.items.isEmpty {
                 Text(Strings.text("noFiles"))
                     .foregroundStyle(.secondary)
@@ -210,8 +211,9 @@ struct ContentView: View {
                 ForEach(model.items) { item in
                     FileRow(item: item, onCopyError: model.copyError)
                 }
-                .accessibilityIdentifier("files")
             }
+        } header: {
+            Text(Strings.text("filesSection")).accessibilityIdentifier("files")
         }
     }
 
