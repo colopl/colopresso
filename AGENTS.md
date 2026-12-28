@@ -141,7 +141,7 @@ macOS 版と Windows 版は、同じ機能, 同じ文言, 同じ変換結果に�
 2. macOS 版と Windows 版は同じ Pull Request で変えます。片方しか実装できない場合は、 `FEATURES_ja.md` に「未対応」と理由を書き、 Pull Request の説明にも書いてください
 3. 機能の追加, 削除, 対応状況の変化は、同じ変更の中で `FEATURES_ja.md` に反映します
 4. 操作できる部品には、両アプリで同じ ID を付けます (`accessibilityIdentifier` / `AutomationId`)
-5. E2E のシナリオは両アプリに同じ名前で追加します (`Run("theme-switch", ...)` と `testThemeSwitch`)
+5. E2E のシナリオは両アプリに同じ名前で追加します (`Run("theme-switch", ...)` と `testThemeSwitch`)。 Windows では、マウスやキーボードを使わず UI Automation で部品を直接操作し (`Press` など)、画像はウィンドウ自体から取ります。ランナーでは、ほかのウィンドウがアプリに重なることがあるためです
 6. 設定の状態の計算を変えたら、 `tests/settings_cases.txt` にその操作を足し、期待値を更新します。期待値の差分は、意図した変化だけであることを確かめてください
 7. Electron 版を配布している間は、設定項目と範囲を `app/shared/formats/*.ts` とも一致させます
 

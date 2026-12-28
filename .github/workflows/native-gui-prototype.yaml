@@ -212,9 +212,7 @@ jobs:
         run: |
           prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
           node prototype/native-gui/e2e/serve_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" &
-          # Windows also starts wsl.exe at other times, and its question covers the app.
-          while true; do taskkill //F //IM wsl.exe > /dev/null 2>&1 || true; sleep 1; done &
-          trap 'kill $(jobs -p)' EXIT
+          trap "kill $!" EXIT
           status=0
           build/winui-e2e/ColopressoE2E.exe build/winui/ColopressoPrototype.exe "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" || status=$?
           python -I prototype/native-gui/e2e/check_outputs.py "${RUNNER_TEMP}/e2e" || status=$?

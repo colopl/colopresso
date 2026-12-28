@@ -9,18 +9,18 @@
  * Developed with AI (LLM) code assistance. See `NOTICE` for details.
  */
 
-// Drives the real app through UI Automation. Usage: ColopressoE2E <app.exe> <input root> <screenshot dir>
+// Drives the real app through UI Automation. Every action addresses an element of the app instead of a place on the
+// screen, so other windows on top, the mouse and the focus do not matter. Real clicks are not covered. Usage: ColopressoE2E <app.exe> <input root> <screenshot dir>
 // The input root holds one prepared folder per scenario; e2e/check_outputs.py validates the results.
 // E2E_FEED is the address of the appcast that e2e/prepare_update.mjs wrote.
 
 using System.Diagnostics;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
-using FlaUI.Core.Input;
 using FlaUI.Core.Tools;
-using FlaUI.Core.WindowsAPI;
 using FlaUI.UIA3;
 
 var (exe, root, shots) = (Path.GetFullPath(args[0]), Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
@@ -106,10 +106,6 @@ void WithApp(string? input, Action<UIA3Automation, Window> action, string? data 
     {
         var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(60)) ?? throw new InvalidOperationException("no main window");
         Find(window, "selectFolder");
-        // The runners have a small desktop, where the default position can put a part of the window off the screen.
-        window.Move(0, 0);
-        window.SetForeground();
-        ThrowIfCovered(automation, window, app.ProcessId);
         action(automation, window);
     }
     catch
@@ -124,38 +120,14 @@ void WithApp(string? input, Action<UIA3Automation, Window> action, string? data 
     }
 }
 
-// The scenarios use real clicks, which would go to any window on top, such as a first-run screen of Windows.
-void ThrowIfCovered(UIA3Automation automation, Window window, int processId)
-{
-    var covering = "";
-
-    if (Retry.WhileFalse(() =>
-    {
-        var top = automation.FromPoint(window.BoundingRectangle.Center());
-        if (top.Properties.ProcessId.Value == processId)
-        {
-            return true;
-        }
-        covering = $"\"{top.Properties.Name.ValueOrDefault}\" of {Process.GetProcessById(top.Properties.ProcessId.Value).ProcessName}";
-        // Closes the Start menu, which Windows opens after the first sign-in.
-        Keyboard.Type(VirtualKeyShort.ESCAPE);
-        window.SetForeground();
-        return false;
-    }, TimeSpan.FromSeconds(10)).Success)
-    {
-        return;
-    }
-    throw new InvalidOperationException($"the app is covered by {covering}");
-}
-
 void ConvertFolder(string scenario, string format, int? mode) => WithApp(Path.Combine(root, scenario), (_, window) =>
 {
-    Find(window, "format-" + format).Click();
+    Press(window, "format-" + format);
     if (mode is { } index)
     {
         Find(window, "pngMode").AsComboBox().Select(index);
     }
-    Find(window, "selectFolder").Click();
+    Press(window, "selectFolder");
     WaitForStatus(window, "完了: 4 件", TimeSpan.FromMinutes(10));
     Shoot(window, scenario);
 });
@@ -179,7 +151,7 @@ Tuple<AutomationElement, AutomationElement>? FindFolderDialog(UIA3Automation aut
 // Types the path into the real system folder dialog instead of using the test hook.
 void RealFolderDialog() => WithApp(null, (automation, window) =>
 {
-    Find(window, "selectFolder").Click();
+    Press(window, "selectFolder");
     var (dialog, edit) = Retry.WhileNull(
         () => FindFolderDialog(automation, window), TimeSpan.FromSeconds(90), TimeSpan.FromMilliseconds(250), ignoreException: true).Result
         ?? throw new InvalidOperationException("no folder dialog among: " + string.Join(", ", FindDialogs(automation, window).Select(Describe)));
@@ -198,7 +170,7 @@ void ThemeSwitch() => WithApp(null, (_, window) =>
 {
     var before = Brightness(window);
 
-    Find(window, "themeButton").Click();
+    Press(window, "themeButton");
     Thread.Sleep(1000);
     var after = Brightness(window);
     Shoot(window, "theme-switched");
@@ -210,22 +182,22 @@ void ThemeSwitch() => WithApp(null, (_, window) =>
 
 void Profiles() => WithApp(null, (_, window) =>
 {
-    Find(window, "format-PNG").Click();
-    Find(window, "advancedSettings").Click();
+    Press(window, "format-PNG");
+    Press(window, "advancedSettings");
     Find(window, "setting-pngx_level").Patterns.RangeValue.Pattern.SetValue(3);
-    Find(window, "profileSave").Click();
+    Press(window, "profileSave");
     Find(window, "profileNameInput").AsTextBox().Text = "fast";
-    Find(window, "profileNameSave").Click();
+    Press(window, "profileNameSave");
     WaitForText(window, "settingsMessage", "プロファイル \"fast\" を保存しました");
 
-    Find(window, "SecondaryButton").Click();
+    Press(window, "SecondaryButton");
     WaitForText(window, "settingsChanged", "すべて既定値");
     Find(window, "profiles").AsComboBox().Select(1);
     WaitForText(window, "settingsChanged", "1 項目を変更");
     Shoot(window, "profiles");
 
-    Find(window, "profileDelete").Click();
-    Find(window, "profileDeleteConfirm").Click();
+    Press(window, "profileDelete");
+    Press(window, "profileDeleteConfirm");
     WaitForText(window, "settingsMessage", "プロファイル \"fast\" を削除しました");
 });
 
@@ -235,7 +207,7 @@ void SettingsPersistence()
 
     WithApp(null, (_, window) =>
     {
-        Find(window, "format-PNG").Click();
+        Press(window, "format-PNG");
         Find(window, "lossless").Patterns.Toggle.Pattern.Toggle();
         WaitForText(window, "changedCount", "1 項目を変更");
         // The app saves a moment after the last change.
@@ -265,40 +237,40 @@ void ElectronSettings() => WithApp(null, (_, window) =>
 void OutputFolder() => WithApp(Path.Combine(root, "output-folder"), (_, window) =>
 {
     WaitForText(window, "optionsSummary", $"出力先: {root.Replace('\\', '/')}/output-folder-results");
-    Find(window, "selectFolder").Click();
+    Press(window, "selectFolder");
     WaitForStatus(window, "完了: 2 件", TimeSpan.FromMinutes(2));
 }, Path.Combine(root, "data-output-folder"));
 
 void DeleteOriginals() => WithApp(Path.Combine(root, "delete-originals"), (_, window) =>
 {
-    Find(window, "format-PNG").Click();
-    Find(window, "conversionOptions").Click();
+    Press(window, "format-PNG");
+    Press(window, "conversionOptions");
     Find(window, "deleteOriginals").Patterns.Toggle.Pattern.Toggle();
     Find(window, "specifyThreads").Patterns.Toggle.Pattern.Toggle();
     Find(window, "threadCount");
     Shoot(window, "conversion-options");
-    Find(window, "CloseButton").Click();
+    Press(window, "CloseButton");
     WaitForText(window, "optionsSummary", "元のファイルと同じ場所に出力 / 元の PNG を削除");
-    Find(window, "selectFolder").Click();
+    Press(window, "selectFolder");
     WaitForStatus(window, "完了: 2 件", TimeSpan.FromMinutes(2));
     Shoot(window, "delete-originals");
 });
 
 void Zip() => WithApp($"{Path.Combine(root, "zip", "128x128.png")}\n{Path.Combine(root, "zip", "example.png")}", (_, window) =>
 {
-    Find(window, "conversionOptions").Click();
+    Press(window, "conversionOptions");
     Find(window, "createZip").Patterns.Toggle.Pattern.Toggle();
-    Find(window, "CloseButton").Click();
-    Find(window, "selectFolder").Click();
+    Press(window, "CloseButton");
+    Press(window, "selectFolder");
     WaitForStatus(window, "ZIP ファイルを作成しました", TimeSpan.FromMinutes(2));
 }, archive: Path.Combine(root, "results.zip"));
 
 void CopyError() => WithApp(Path.Combine(root, "copy-error"), (_, window) =>
 {
-    Find(window, "selectFolder").Click();
+    Press(window, "selectFolder");
     WaitForStatus(window, "完了: 0 件 / 失敗: 1 件", TimeSpan.FromMinutes(1));
     Shoot(window, "copy-error");
-    Find(window, "copyError").Click();
+    Press(window, "copyError");
     WaitForStatus(window, "エラーメッセージをクリップボードにコピーしました", TimeSpan.FromSeconds(10));
 });
 
@@ -318,7 +290,7 @@ void UpdateNotes() => WithApp(null, (_, window) =>
     }
 
     // The archive is not an installer, but its signature is valid, so the app offers the restart.
-    Find(window, "PrimaryButton").Click();
+    Press(window, "PrimaryButton");
     WaitForText(window, "updateMessage", "バージョン 99.0.0 のインストールを完了するために再起動します。続行しますか？");
     Shoot(window, "update-ready");
 }, feed: Environment.GetEnvironmentVariable("E2E_FEED") ?? throw new InvalidOperationException("E2E_FEED is not set"));
@@ -335,8 +307,8 @@ void WaitForText(Window window, string id, string expected)
 
 void AdvancedSettings() => WithApp(null, (_, window) =>
 {
-    Find(window, "format-PNG").Click();
-    Find(window, "advancedSettings").Click();
+    Press(window, "format-PNG");
+    Press(window, "advancedSettings");
     var level = Find(window, "setting-pngx_level").Patterns.RangeValue.Pattern;
     Shoot(window, "advanced-settings");
     if (level.Minimum.Value != 0 || level.Maximum.Value != 6)
@@ -344,10 +316,30 @@ void AdvancedSettings() => WithApp(null, (_, window) =>
         throw new InvalidOperationException($"the level range is {level.Minimum.Value} to {level.Maximum.Value}");
     }
     level.SetValue(3);
-    Find(window, "PrimaryButton").Click();
+    Press(window, "PrimaryButton");
 
     WaitForText(window, "changedCount", "1 項目を変更");
 });
+
+// Selects an entry of the navigation or presses a button, as assistive technology does.
+void Press(Window window, string id)
+{
+    var element = Find(window, id);
+
+    if (!Retry.WhileFalse(() => element.IsEnabled, TimeSpan.FromSeconds(30)).Success)
+    {
+        throw new InvalidOperationException($"{id} is disabled");
+    }
+
+    if (element.Patterns.SelectionItem.TryGetPattern(out var selection))
+    {
+        selection.Select();
+    }
+    else
+    {
+        element.Patterns.Invoke.Pattern.Invoke();
+    }
+}
 
 AutomationElement Find(Window window, string id) =>
     Retry.WhileNull(() => window.FindFirstDescendant(cf => cf.ByAutomationId(id)), TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(200)).Result
@@ -371,24 +363,53 @@ void WaitForStatus(Window window, string expected, TimeSpan timeout)
 
 void Shoot(Window window, string name)
 {
-    Mouse.MoveTo(new Point(window.BoundingRectangle.Right - 5, window.BoundingRectangle.Top + 60));
     Thread.Sleep(500);
-    using var image = Capture.Element(window);
-    image.ToFile(Path.Combine(shots, name + ".png"));
+    using var image = CaptureWindow(window);
+    image.Save(Path.Combine(shots, name + ".png"));
+}
+
+// Asks the window to draw itself, so the picture is complete although other windows cover it.
+Bitmap CaptureWindow(Window window)
+{
+    const uint RenderFullContent = 2;
+    var bounds = window.BoundingRectangle;
+    var image = new Bitmap(bounds.Width, bounds.Height);
+    using var graphics = Graphics.FromImage(image);
+    var context = graphics.GetHdc();
+
+    try
+    {
+        if (!PrintWindow(window.Properties.NativeWindowHandle.Value, context, RenderFullContent))
+        {
+            throw new InvalidOperationException("the window could not be captured");
+        }
+    }
+    finally
+    {
+        graphics.ReleaseHdc(context);
+    }
+    return image;
 }
 
 double Brightness(Window window)
 {
-    using var image = Capture.Element(window);
+    using var image = CaptureWindow(window);
     var (total, count) = (0.0, 0);
 
-    for (var y = 0; y < image.Bitmap.Height; y += 20)
+    for (var y = 0; y < image.Height; y += 20)
     {
-        for (var x = 0; x < image.Bitmap.Width; x += 20)
+        for (var x = 0; x < image.Width; x += 20)
         {
-            total += image.Bitmap.GetPixel(x, y).GetBrightness();
+            total += image.GetPixel(x, y).GetBrightness();
             ++count;
         }
     }
     return total / count;
+}
+
+internal static partial class Program
+{
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool PrintWindow(nint window, nint context, uint flags);
 }
