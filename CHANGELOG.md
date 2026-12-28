@@ -14,7 +14,7 @@ Security fixes are listed first in each release and marked **[SECURITY]**.
 - **Added:** The app keeps a copy of its settings in `exported-settings.json` in its user data folder:
   the settings, the selected format, the theme, the language, and the advanced settings and profiles of
   each format. The storage of Chromium cannot be read by other apps, so this lets a later version that is
-  not based on Electron take the settings over. The file follows every change and a reset.
+  not based on Electron take the settings over. The file follows every change and a reset (#380).
 
 ## [15.0.2] - 2026-11-25
 
