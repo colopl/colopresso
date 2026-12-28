@@ -167,7 +167,7 @@ jobs:
         run: |
           dotnet build prototype/native-gui/windows/SettingsDump/SettingsDump.csproj -c Release -o build/settings-dump \
             -p:CoreFile="$(cygpath -w "${PWD}/build/gui-core/Release/colopresso_gui_core.dll")"
-          build/settings-dump/SettingsDump.exe prototype/native-gui/tests/settings_cases.txt | diff --strip-trailing-cr prototype/native-gui/tests/settings_expected.txt -
+          build/settings-dump/SettingsDump.exe prototype/native-gui/tests/settings_cases.txt prototype/native-gui/tests/config_cases.json | diff --strip-trailing-cr prototype/native-gui/tests/settings_expected.txt -
       - name: Build app and E2E driver
         run: |
           dotnet build prototype/native-gui/windows/App/ColopressoPrototype.csproj -c Release -r "win-${{ matrix.arch.name }}" \

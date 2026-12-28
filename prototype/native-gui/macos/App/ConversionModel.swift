@@ -16,7 +16,8 @@ import ImageIO
 import SwiftUI
 
 enum OutputFormat: String, CaseIterable, Identifiable {
-    case webp, avif, png
+    case webp, avif
+    case png = "pngx"
 
     var id: String { rawValue }
     var coreValue: UInt8 { UInt8(FormatDefinition.all.firstIndex { $0.id == rawValue }!) }
@@ -70,9 +71,11 @@ struct ConversionOutcome: Sendable {
 
 @MainActor
 final class ConversionModel: ObservableObject {
-    @Published var format: OutputFormat = .webp
-    @Published private var settings = Dictionary(
-        uniqueKeysWithValues: OutputFormat.allCases.map { ($0, FormatSettings(format: $0)) })
+    let store = SettingsStore()
+    @Published var format: OutputFormat {
+        didSet { store.selectedFormat = format }
+    }
+    @Published private var settings: [OutputFormat: FormatSettings]
     @Published private(set) var items: [FileItem] = []
     @Published private(set) var completed = 0
     @Published private(set) var isRunning = false
@@ -82,7 +85,15 @@ final class ConversionModel: ObservableObject {
 
     var current: FormatSettings {
         get { settings[format] ?? FormatSettings(format: format) }
-        set { settings[format] = newValue }
+        set {
+            settings[format] = newValue
+            store[format] = newValue
+        }
+    }
+
+    init() {
+        format = store.selectedFormat ?? .webp
+        settings = Dictionary(uniqueKeysWithValues: OutputFormat.allCases.map { [store] in ($0, store[$0]) })
     }
 
     func start(_ urls: [URL]) {

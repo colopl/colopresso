@@ -121,7 +121,7 @@ def check_settings():
     if [entry["id"] for entry in formats] != order:
         report("shared/formats.json", f"the formats must be in the order of CGUI_FORMAT: {order}")
 
-    for name, table, schema in (("webp", "WEBP", "webp"), ("avif", "AVIF", "avif"), ("png", "PNGX", "pngx")):
+    for name, table, schema in (("webp", "WEBP", "webp"), ("avif", "AVIF", "avif"), ("pngx", "PNGX", "pngx")):
         fields = {field["id"]: field for section in settings[name] for field in section["fields"]}
         plain = {key for key, field in fields.items() if field["type"] != "colors"}
         body = re.search(rf"{table}_OPTIONS\[\] = \{{(.*?)\n\}};", core, re.S)[1]

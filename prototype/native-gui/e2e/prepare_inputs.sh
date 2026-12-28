@@ -23,5 +23,8 @@ for scenario in webp avif pngx-palette256 pngx-limited pngx-reduced; do
     cp "${REPO_ROOT}/assets/${asset}" "${TARGET}/${scenario}/"
   done
 done
+# The app reads its settings from here in the electron-settings scenario.
+mkdir "${TARGET}/data-electron"
+cp "${REPO_ROOT}/prototype/native-gui/tests/exported-settings.json" "${TARGET}/data-electron/"
 mkdir "${TARGET}/dialog"
 cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/dialog/"

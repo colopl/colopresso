@@ -26,7 +26,7 @@ struct ColopressoPrototypeApp: App {
 
 struct ContentView: View {
     @StateObject private var model = ConversionModel()
-    @State private var isDark = NSApplication.shared.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+    @State private var isDark = false
     @State private var isTargeted = false
     @State private var showsAdvancedSettings = false
 
@@ -49,6 +49,13 @@ struct ContentView: View {
         }
         .preferredColorScheme(isDark ? .dark : .light)
         .tint(model.format.tint)
+        .onAppear {
+            let isSystemDark = NSApplication.shared.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            isDark = model.store.theme.map { $0 == "dark" } ?? isSystemDark
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            model.store.flush()
+        }
         .sheet(isPresented: $showsAdvancedSettings) {
             AdvancedSettingsView(settings: model.current) { model.current = $0 }
         }
@@ -104,6 +111,7 @@ struct ContentView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     isDark.toggle()
+                    model.store.theme = isDark ? "dark" : "light"
                 } label: {
                     Label(Strings.text("toggleTheme"), systemImage: isDark ? "sun.max" : "moon")
                 }

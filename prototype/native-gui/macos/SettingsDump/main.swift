@@ -11,7 +11,8 @@
 
 import Foundation
 
-// Prints the state of the settings after each step of tests/settings_cases.txt.
+// Prints the state of the settings after each step of tests/settings_cases.txt, and how the configs of
+// tests/config_cases.json are read and written.
 
 func flag(_ value: Bool) -> Int { value ? 1 : 0 }
 
@@ -50,6 +51,25 @@ for line in cases.split(whereSeparator: \.isNewline) where !line.hasPrefix("#") 
     }
     all[parts[0]] = settings
     dump(String(line), settings)
+}
+
+let configCases = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2])))
+for entry in configCases as! [[String: Any]] {
+    let settings = FormatSettings(format: OutputFormat(rawValue: entry["format"] as! String)!, config: entry["config"] as! [String: Any])
+    let config = settings.config
+
+    dump("config: \(entry["name"]!)", settings)
+    for field in FormatSettings.fields(settings.format) {
+        switch config[field.id] {
+        case let value as Bool where field.type == .toggle: print("\(field.id) => \(value)")
+        case let value as [[String: Int]]:
+            print("\(field.id) => \(value.map { "\($0["r"]!),\($0["g"]!),\($0["b"]!),\($0["a"]!)" }.joined(separator: " "))")
+        case let value as Double: print("\(field.id) => \(String(format: "%g", value))")
+        case let value: print("\(field.id) => ? \(String(describing: value))")
+        }
+    }
+    let again = FormatSettings(format: settings.format, config: config)
+    print("reads its own output: \(flag(again.values == settings.values && again.protectedColors == settings.protectedColors))")
 }
 
 for bytes in [0, 1, 1023, 1024, 18313, 1_217_261, 12_967_788, 5_000_000_000] {

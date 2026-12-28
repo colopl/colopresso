@@ -10,9 +10,11 @@
  */
 
 using System.Globalization;
+using System.Text.Json.Nodes;
 using Colopresso.Prototype;
 
-// Prints the state of the settings after each step of tests/settings_cases.txt.
+// Prints the state of the settings after each step of tests/settings_cases.txt, and how the configs of
+// tests/config_cases.json are read and written.
 
 Console.OutputEncoding = new System.Text.UTF8Encoding(false);
 Console.Out.NewLine = "\n";
@@ -46,6 +48,29 @@ foreach (var line in File.ReadLines(args[0]).Where(line => line.Length > 0 && li
             break;
     }
     Dump(line, settings);
+}
+
+foreach (var entry in JsonNode.Parse(File.ReadAllText(args[1]))!.AsArray())
+{
+    var format = (byte)Array.FindIndex(FormatDefinition.All, item => item.Id == entry!["format"]!.GetValue<string>());
+    var settings = new FormatSettings(format, entry!["config"]!.AsObject());
+    var config = settings.ToConfig();
+
+    Dump($"config: {entry["name"]}", settings);
+    foreach (var field in settings.Fields)
+    {
+        var value = config[field.Id]!;
+        var text = field.Type switch
+        {
+            SettingKind.Toggle => value.GetValue<bool>() ? "true" : "false",
+            SettingKind.Colors => string.Join(' ', value.AsArray().Select(color => $"{color!["r"]},{color["g"]},{color["b"]},{color["a"]}")),
+            _ => value.GetValue<double>().ToString("G6", CultureInfo.InvariantCulture),
+        };
+        Console.WriteLine($"{field.Id} => {text}");
+    }
+    var again = new FormatSettings(format, config);
+    var same = again.Values.All(item => settings.Values[item.Key] == item.Value) && again.ProtectedColors.SequenceEqual(settings.ProtectedColors);
+    Console.WriteLine($"reads its own output: {Flag(same)}");
 }
 
 foreach (var bytes in new[] { 0, 1, 1023, 1024, 18313, 1_217_261, 12_967_788, 5_000_000_000 })

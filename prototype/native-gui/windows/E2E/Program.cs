@@ -37,6 +37,8 @@ Run("pngx-reduced", () => ConvertFolder("pngx-reduced", "PNG", 2));
 Run("real-folder-dialog", RealFolderDialog);
 Run("theme-switch", ThemeSwitch);
 Run("advanced-settings", AdvancedSettings);
+Run("settings-persistence", SettingsPersistence);
+Run("electron-settings", ElectronSettings);
 
 Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} scenario(s) failed");
 return failures == 0 ? 0 : 1;
@@ -75,10 +77,12 @@ string Describe(AutomationElement element) => string.Join(' ',
     element.Properties.ControlType.ValueOrDefault, element.Properties.ClassName.ValueOrDefault,
     $"id={element.Properties.AutomationId.ValueOrDefault}", $"\"{element.Properties.Name.ValueOrDefault}\"");
 
-void WithApp(string? input, Action<UIA3Automation, Window> action)
+// Every start gets settings of its own, unless a scenario passes a folder.
+void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null)
 {
     var start = new ProcessStartInfo(exe) { UseShellExecute = false };
 
+    start.Environment["COLOPRESSO_E2E_DATA_DIR"] = data ?? Path.Combine(root, "data-" + Guid.NewGuid());
     if (input is not null)
     {
         start.Environment["COLOPRESSO_E2E_INPUT"] = input;
@@ -192,6 +196,48 @@ void ThemeSwitch() => WithApp(null, (_, window) =>
     }
 });
 
+void SettingsPersistence()
+{
+    var data = Path.Combine(root, "data-" + Guid.NewGuid());
+
+    WithApp(null, (_, window) =>
+    {
+        Find(window, "format-PNG").Click();
+        Find(window, "lossless").Patterns.Toggle.Pattern.Toggle();
+        WaitForText(window, "changedCount", "1 項目を変更");
+        // The app saves a moment after the last change.
+        Thread.Sleep(2000);
+    }, data);
+    WithApp(null, (_, window) =>
+    {
+        Find(window, "pngMode");
+        WaitForText(window, "changedCount", "1 項目を変更");
+    }, data);
+}
+
+// The first start takes over the settings that the Electron app exported.
+void ElectronSettings() => WithApp(null, (_, window) =>
+{
+    WaitForText(window, "changedCount", "2 項目を変更");
+    Shoot(window, "electron-settings");
+
+    var brightness = Brightness(window);
+    if (brightness >= 0.5)
+    {
+        throw new InvalidOperationException($"the dark theme was not taken over: {brightness:0.00}");
+    }
+}, Path.Combine(root, "data-electron"));
+
+void WaitForText(Window window, string id, string expected)
+{
+    var element = Find(window, id);
+
+    if (!Retry.WhileFalse(() => element.Name == expected, TimeSpan.FromSeconds(30)).Success)
+    {
+        throw new InvalidOperationException($"{id} is \"{element.Name}\", expected \"{expected}\"");
+    }
+}
+
 void AdvancedSettings() => WithApp(null, (_, window) =>
 {
     Find(window, "format-PNG").Click();
@@ -205,11 +251,7 @@ void AdvancedSettings() => WithApp(null, (_, window) =>
     level.SetValue(3);
     Find(window, "PrimaryButton").Click();
 
-    var changed = Find(window, "changedCount");
-    if (!Retry.WhileFalse(() => changed.Name == "1 項目を変更", TimeSpan.FromSeconds(10)).Success)
-    {
-        throw new InvalidOperationException($"the change was not applied: \"{changed.Name}\"");
-    }
+    WaitForText(window, "changedCount", "1 項目を変更");
 });
 
 AutomationElement Find(Window window, string id) =>

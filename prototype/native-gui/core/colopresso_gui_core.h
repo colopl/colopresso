@@ -26,7 +26,7 @@
 
 #define CGUI_FORMAT_WEBP 0
 #define CGUI_FORMAT_AVIF 1
-#define CGUI_FORMAT_PNG  2
+#define CGUI_FORMAT_PNGX 2
 
 #ifdef __cplusplus
 extern "C" {

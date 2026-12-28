@@ -175,6 +175,10 @@ struct ProtectedColor: Equatable, Identifiable {
 
 struct FormatSettings: Equatable {
     static let maxProtectedColors = 256
+    private static let reductionType = "pngx_lossy_type"
+    private static let limitedType = 1.0
+    private static let ditherLevel = "pngx_lossy_dither_level"
+    private static let ditherAuto = "pngx_lossy_dither_auto"
     private static let catalog: [String: [SettingSection]] = SharedResource.load("settings")
 
     let format: OutputFormat
@@ -186,6 +190,84 @@ struct FormatSettings: Equatable {
         values = [:]
         for field in Self.fields(format) where field.type != .colors {
             values[field.id] = Self.libraryDefault(format, field)
+        }
+    }
+
+    /// Reads the `config` of a stored setting or profile. Fields that are missing or invalid keep the default.
+    init(format: OutputFormat, config: [String: Any]) {
+        self.init(format: format)
+        // The reduction type comes first, because the ranges of other fields depend on it.
+        for field in Self.fields(format).sorted(by: { $0.type == .select && $1.type != .select }) {
+            switch field.type {
+            case .toggle:
+                if let value = config[field.id] as? Bool {
+                    values[field.id] = value ? 1 : 0
+                }
+            case .select:
+                if let value = Self.number(config[field.id]), field.options?.contains(where: { $0.value == value }) == true {
+                    values[field.id] = value
+                }
+            case .colors:
+                protectedColors = Self.colors(config[field.id])
+            case .slider, .number:
+                if field.id == Self.ditherLevel {
+                    readDither(config)
+                } else if let value = Self.number(config[field.id]) {
+                    let range = range(field)
+                    values[field.id] = min(max(value, range.lowerBound), range.upperBound)
+                }
+            }
+        }
+    }
+
+    /// The form in which the Electron app stores and exports the settings of a format.
+    var config: [String: Any] {
+        var config: [String: Any] = [:]
+
+        for field in Self.fields(format) {
+            switch field.type {
+            case .toggle: config[field.id] = self[field.id] != 0
+            case .colors:
+                config[field.id] = protectedColors.map {
+                    ["r": Int($0.red), "g": Int($0.green), "b": Int($0.blue), "a": Int($0.alpha)]
+                }
+            default: config[field.id] = self[field.id]
+            }
+        }
+        if values[Self.ditherLevel] != nil {
+            let isAutomatic = self[Self.reductionType] == Self.limitedType && self[Self.ditherAuto] != 0
+            let level = self[Self.ditherLevel]
+
+            // A stored 1 means 100%, because values up to 1 are fractions.
+            config[Self.ditherLevel] = isAutomatic ? -1.0 : level == 1 ? 0.01 : level
+            config[Self.ditherAuto] = isAutomatic
+        }
+        return config
+    }
+
+    private mutating func readDither(_ config: [String: Any]) {
+        guard let level = Self.number(config[Self.ditherLevel]) else { return }
+
+        let isLimited = values[Self.reductionType] == Self.limitedType
+        values[Self.ditherAuto] = isLimited && (level < 0 || config[Self.ditherAuto] as? Bool == true) ? 1 : 0
+        if level >= 0 {
+            values[Self.ditherLevel] = min((level <= 1 ? level * 100 : level).rounded(), 100)
+        }
+    }
+
+    private static func number(_ value: Any?) -> Double? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        return number.doubleValue
+    }
+
+    private static func colors(_ value: Any?) -> [ProtectedColor] {
+        let entries = (value as? [Any] ?? []).compactMap { $0 as? [String: Any] }
+
+        func byte(_ value: Any?, _ fallback: UInt8) -> UInt8 {
+            number(value).map { UInt8(min(max($0, 0), 255)) } ?? fallback
+        }
+        return entries.prefix(maxProtectedColors).map {
+            ProtectedColor(red: byte($0["r"], 0), green: byte($0["g"], 0), blue: byte($0["b"], 0), alpha: byte($0["a"], 255))
         }
     }
 

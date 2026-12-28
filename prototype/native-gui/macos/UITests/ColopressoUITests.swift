@@ -87,8 +87,41 @@ final class ColopressoUITests: XCTestCase {
         app.windows.matching(NSPredicate(format: "identifier BEGINSWITH 'main'")).firstMatch
     }
 
-    private func launch(input: String?) -> XCUIApplication {
+    func testSettingsPersistence() {
+        let data = root + "/data-" + UUID().uuidString
+        let app = launch(input: nil, data: data)
+
+        window(app).staticTexts["format-PNG"].firstMatch.click()
+        window(app).switches["lossless"].firstMatch.click()
+        waitForText(app, "changedCount", "1 項目を変更")
+        // The app saves a moment after the last change.
+        Thread.sleep(forTimeInterval: 2)
+        app.terminate()
+
+        let restarted = launch(input: nil, data: data)
+        XCTAssertTrue(window(restarted).popUpButtons["pngMode"].firstMatch.waitForExistence(timeout: 10), "PNG is not selected")
+        waitForText(restarted, "changedCount", "1 項目を変更")
+    }
+
+    /// The first start takes over the settings that the Electron app exported.
+    func testElectronSettings() throws {
+        let app = launch(input: nil, data: root + "/data-electron")
+
+        waitForText(app, "changedCount", "2 項目を変更")
+        XCTAssertLessThan(try brightness(app), 0.5, "the dark theme was not taken over")
+        attach(app.windows.firstMatch.screenshot(), "electron-settings")
+    }
+
+    private func waitForText(_ app: XCUIApplication, _ identifier: String, _ expected: String) {
+        let element = window(app).staticTexts[identifier].firstMatch
+        let matches = NSPredicate(format: "value == %@ OR label == %@", expected, expected)
+        wait(for: [expectation(for: matches, evaluatedWith: element)], timeout: 30)
+    }
+
+    /// Every start gets settings of its own, unless a test passes a folder.
+    private func launch(input: String?, data: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchEnvironment["COLOPRESSO_E2E_DATA_DIR"] = data ?? root + "/data-" + UUID().uuidString
         if let input {
             app.launchEnvironment["COLOPRESSO_E2E_INPUT"] = input
         }

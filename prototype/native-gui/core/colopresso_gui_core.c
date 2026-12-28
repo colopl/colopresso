@@ -143,7 +143,7 @@ static inline const option_def_t *find_option(uint8_t format, const char *id)
         defs = AVIF_OPTIONS;
         count = ARRAY_COUNT(AVIF_OPTIONS);
         break;
-    case CGUI_FORMAT_PNG:
+    case CGUI_FORMAT_PNGX:
         defs = PNGX_OPTIONS;
         count = ARRAY_COUNT(PNGX_OPTIONS);
         break;
@@ -287,7 +287,7 @@ cgui_convert(uint8_t format, const cgui_option_t *options, size_t option_count,
     case CGUI_FORMAT_AVIF:
         return (int32_t)cpres_encode_avif_memory(input, input_size, output, output_size,
                                                  &state.config);
-    case CGUI_FORMAT_PNG:
+    case CGUI_FORMAT_PNGX:
         return (int32_t)cpres_encode_pngx_memory(input, input_size, output, output_size,
                                                  &state.config);
     default:

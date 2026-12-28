@@ -30,13 +30,16 @@ public sealed partial class MainWindow : Window
     private static readonly string[] FormatGlyphs = ["\uE774", "\uE945", "\uE790"];
 
     private readonly ObservableCollection<FileItem> _items = [];
-    private readonly FormatSettings[] _settings = [.. FormatDefinition.All.Select((_, index) => new FormatSettings((byte)index))];
+    private readonly SettingsStore _store = new();
+    private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
+    private readonly FormatSettings[] _settings;
     private CancellationTokenSource? _cancellation;
     private int _format;
     private bool _refreshing = true;
 
     public MainWindow()
     {
+        _settings = [.. FormatDefinition.All.Select((_, index) => _store.Load((byte)index))];
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
@@ -58,7 +61,36 @@ public sealed partial class MainWindow : Window
             AutomationProperties.SetAutomationId(item, "format-" + name);
             Nav.MenuItems.Add(item);
         }
-        Nav.SelectedItem = Nav.MenuItems[1];
+        Nav.SelectedItem = Nav.MenuItems[1 + (_store.SelectedFormat ?? 0)];
+        if (_store.Theme is { } theme)
+        {
+            SetTheme(theme == "dark" ? ElementTheme.Dark : ElementTheme.Light);
+        }
+
+        _saveTimer.Tick += (_, _) =>
+        {
+            _saveTimer.Stop();
+            _store.Flush();
+        };
+        _store.Changed += () =>
+        {
+            _saveTimer.Stop();
+            _saveTimer.Start();
+        };
+        Closed += (_, _) => _store.Flush();
+    }
+
+    private void SaveSettings()
+    {
+        _store.Save(_settings[_format]);
+        ShowSettings();
+    }
+
+    private void SetTheme(ElementTheme theme)
+    {
+        Root.RequestedTheme = theme;
+        // The caption buttons belong to the system and do not follow the theme of the content.
+        AppWindow.TitleBar.PreferredTheme = theme == ElementTheme.Dark ? TitleBarTheme.Dark : TitleBarTheme.Light;
     }
 
     private void OnFormatChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
@@ -68,6 +100,10 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        if (_format != format)
+        {
+            _store.SelectedFormat = format;
+        }
         _format = format;
         FormatTitle.Text = FormatDefinition.All[_format].Name;
         FormatSummary.Text = FormatDefinition.All[_format].Summary;
@@ -96,7 +132,7 @@ public sealed partial class MainWindow : Window
         if (!_refreshing)
         {
             _settings[_format].Quality = args.NewValue;
-            ShowSettings();
+            SaveSettings();
         }
     }
 
@@ -105,7 +141,7 @@ public sealed partial class MainWindow : Window
         if (!_refreshing && PngMode.SelectedIndex >= 0)
         {
             _settings[PngFormat][PngModeField] = PngMode.SelectedIndex;
-            ShowSettings();
+            SaveSettings();
         }
     }
 
@@ -114,7 +150,7 @@ public sealed partial class MainWindow : Window
         if (!_refreshing)
         {
             _settings[_format].Lossless = Lossless.IsOn;
-            ShowSettings();
+            SaveSettings();
         }
     }
 
@@ -126,15 +162,14 @@ public sealed partial class MainWindow : Window
         if (await dialog.ShowAsync() is { } settings)
         {
             _settings[format] = settings;
-            ShowSettings();
+            SaveSettings();
         }
     }
 
     private void OnThemeClick(object sender, RoutedEventArgs args)
     {
-        Root.RequestedTheme = Root.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
-        // The caption buttons belong to the system and do not follow the theme of the content.
-        AppWindow.TitleBar.PreferredTheme = Root.RequestedTheme == ElementTheme.Dark ? TitleBarTheme.Dark : TitleBarTheme.Light;
+        SetTheme(Root.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark);
+        _store.Theme = Root.RequestedTheme == ElementTheme.Dark ? "dark" : "light";
     }
 
     private async void OnSelectFolderClick(object sender, RoutedEventArgs args)

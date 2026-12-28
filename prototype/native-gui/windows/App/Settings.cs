@@ -11,6 +11,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
@@ -126,12 +127,46 @@ public sealed class FormatSettings
 
     private static readonly Dictionary<string, SettingSection[]> Catalog = SharedResource.Load("settings", SharedJson.Default.DictionaryStringSettingSectionArray);
 
+    private const string ReductionType = "pngx_lossy_type";
+    private const double LimitedType = 1;
+    private const string DitherLevel = "pngx_lossy_dither_level";
+    private const string DitherAuto = "pngx_lossy_dither_auto";
+
     private readonly Dictionary<string, double> _values;
 
     public FormatSettings(byte format)
     {
         Format = format;
         _values = Fields.Where(field => field.Type != SettingKind.Colors).ToDictionary(field => field.Id, LibraryDefault);
+    }
+
+    /// <summary>Reads the `config` of a stored setting or profile. Fields that are missing or invalid keep the default.</summary>
+    public FormatSettings(byte format, JsonObject config)
+        : this(format)
+    {
+        // The reduction type comes first, because the ranges of other fields depend on it.
+        foreach (var field in Fields.OrderBy(field => field.Type != SettingKind.Select))
+        {
+            switch (field.Type)
+            {
+                case SettingKind.Toggle when config[field.Id]?.GetValueKind() is JsonValueKind.True or JsonValueKind.False:
+                    _values[field.Id] = config[field.Id]!.GetValue<bool>() ? 1 : 0;
+                    break;
+                case SettingKind.Select when Number(config[field.Id]) is { } value && field.Options!.Any(option => option.Value == value):
+                    _values[field.Id] = value;
+                    break;
+                case SettingKind.Colors:
+                    ProtectedColors.AddRange(Colors(config[field.Id]));
+                    break;
+                case SettingKind.Slider or SettingKind.Number when field.Id == DitherLevel:
+                    ReadDither(config);
+                    break;
+                case SettingKind.Slider or SettingKind.Number when Number(config[field.Id]) is { } value:
+                    var (min, max) = Range(field);
+                    _values[field.Id] = Math.Clamp(value, min, max);
+                    break;
+            }
+        }
     }
 
     private FormatSettings(FormatSettings other)
@@ -197,6 +232,32 @@ public sealed class FormatSettings
 
     public FormatSettings Clone() => new(this);
 
+    /// <summary>The form in which the Electron app stores and exports the settings of a format.</summary>
+    public JsonObject ToConfig()
+    {
+        var config = new JsonObject();
+
+        foreach (var field in Fields)
+        {
+            config[field.Id] = field.Type switch
+            {
+                SettingKind.Toggle => _values[field.Id] != 0,
+                SettingKind.Colors => new JsonArray([.. ProtectedColors.Select(color =>
+                    new JsonObject { ["r"] = (double)color.Red, ["g"] = (double)color.Green, ["b"] = (double)color.Blue, ["a"] = (double)color.Alpha })]),
+                _ => _values[field.Id],
+            };
+        }
+        if (_values.TryGetValue(DitherLevel, out var level))
+        {
+            var isAutomatic = _values[ReductionType] == LimitedType && _values[DitherAuto] != 0;
+
+            // A stored 1 means 100%, because values up to 1 are fractions.
+            config[DitherLevel] = isAutomatic ? -1.0 : level == 1 ? 0.01 : level;
+            config[DitherAuto] = isAutomatic;
+        }
+        return config;
+    }
+
     /// <summary>The library default, or the value that the selected option of another setting implies.</summary>
     public double Baseline(SettingField field)
     {
@@ -241,6 +302,33 @@ public sealed class FormatSettings
         var variant = Variant(field);
 
         return (variant?.Min ?? field.Min ?? 0, variant?.Max ?? field.Max ?? int.MaxValue);
+    }
+
+    private static double? Number(JsonNode? node) => node?.GetValueKind() == JsonValueKind.Number ? node.GetValue<double>() : null;
+
+    private static IEnumerable<ProtectedColor> Colors(JsonNode? node)
+    {
+        static byte Component(JsonNode? value, byte fallback) => Number(value) is { } number ? (byte)Math.Clamp(number, 0, 255) : fallback;
+
+        return node is JsonArray entries
+            ? entries.OfType<JsonObject>().Take(MaxProtectedColors).Select(entry =>
+                new ProtectedColor(Component(entry["r"], 0), Component(entry["g"], 0), Component(entry["b"], 0), Component(entry["a"], 255)))
+            : [];
+    }
+
+    private void ReadDither(JsonObject config)
+    {
+        if (Number(config[DitherLevel]) is not { } level)
+        {
+            return;
+        }
+
+        var isLimited = _values[ReductionType] == LimitedType;
+        _values[DitherAuto] = isLimited && (level < 0 || config[DitherAuto]?.GetValueKind() == JsonValueKind.True) ? 1 : 0;
+        if (level >= 0)
+        {
+            _values[DitherLevel] = Math.Min(Math.Round(level <= 1 ? level * 100 : level, MidpointRounding.AwayFromZero), 100);
+        }
     }
 
     // Rounds away the float error, such as 0.78 stored as 0.7799999713897705.

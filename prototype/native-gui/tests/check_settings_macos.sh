@@ -21,11 +21,11 @@ trap 'rm -rf "${WORK_DIR}"' EXIT
 cp "${ROOT}"/shared/*.json "${WORK_DIR}/"
 xcrun swiftc -swift-version 5 -target "$(uname -m)-apple-macos15.0" -module-name SettingsDump -I "${ROOT}/core" \
   -L "${CORE_DIR}" -lcolopresso_gui_core -Xlinker -rpath -Xlinker "${CORE_DIR}" \
-  "${ROOT}/macos/App/ConversionModel.swift" "${ROOT}/macos/App/Settings.swift" "${ROOT}/macos/SettingsDump/main.swift" -o "${WORK_DIR}/dump"
+  "${ROOT}/macos/App/ConversionModel.swift" "${ROOT}/macos/App/Settings.swift" "${ROOT}/macos/App/SettingsStore.swift" "${ROOT}/macos/SettingsDump/main.swift" -o "${WORK_DIR}/dump"
 
 if test "${2:-}" = "--update"; then
-  "${WORK_DIR}/dump" "${ROOT}/tests/settings_cases.txt" > "${ROOT}/tests/settings_expected.txt"
+  "${WORK_DIR}/dump" "${ROOT}/tests/settings_cases.txt" "${ROOT}/tests/config_cases.json" > "${ROOT}/tests/settings_expected.txt"
 else
-  "${WORK_DIR}/dump" "${ROOT}/tests/settings_cases.txt" | diff "${ROOT}/tests/settings_expected.txt" -
+  "${WORK_DIR}/dump" "${ROOT}/tests/settings_cases.txt" "${ROOT}/tests/config_cases.json" | diff "${ROOT}/tests/settings_expected.txt" -
   echo "The settings behave as expected"
 fi
