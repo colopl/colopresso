@@ -261,6 +261,22 @@ const sections: FormatSection[] = [
 
 const defaultOptions = buildDefaultOptions(sections);
 
+// Settings store the dither level as 0-100, but values up to 1 are fractions (0.0-1.0) of the older form.
+export function ditherLevelToPercent(value: number | undefined): number {
+  if (value === undefined || !Number.isFinite(value) || value < 0) {
+    return defaultOptions['pngx_lossy_dither_level'] as number;
+  }
+
+  return clampNumber(Math.round(value <= 1 ? value * 100 : value), 0, 100);
+}
+
+// A stored 1 means 100%, so 1% is stored as the fraction 0.01.
+export function percentToDitherLevel(percent: number): number {
+  const rounded = clampNumber(Math.round(percent), 0, 100);
+
+  return rounded === 1 ? 0.01 : rounded;
+}
+
 function normalizePngxOptions(raw?: FormatOptions): FormatOptions {
   const normalized = normalizeOptionsWithSchema(sections, raw);
   const normalizedRecord = normalized as Record<string, unknown>;
@@ -283,18 +299,8 @@ function normalizePngxOptions(raw?: FormatOptions): FormatOptions {
     normalizedRecord['pngx_lossy_max_colors'] = paletteValue;
   }
 
-  let sliderValue: number;
   const rawDitherValue = getNumeric(normalizedRecord['pngx_lossy_dither_level']);
   const rawDitherAuto = normalizedRecord['pngx_lossy_dither_auto'];
-  if (rawDitherValue === undefined || Number.isNaN(rawDitherValue)) {
-    sliderValue = 60;
-  } else if (rawDitherValue < 0) {
-    sliderValue = 60;
-  } else if (rawDitherValue <= 1) {
-    sliderValue = clampNumber(Math.round(rawDitherValue * 100), 0, 100);
-  } else {
-    sliderValue = clampNumber(Math.round(rawDitherValue), 0, 100);
-  }
 
   let ditherAuto = Boolean(rawDitherAuto);
   if (!ditherAuto && rawDitherValue !== undefined && rawDitherValue < 0) {
@@ -306,7 +312,7 @@ function normalizePngxOptions(raw?: FormatOptions): FormatOptions {
   }
 
   normalizedRecord['pngx_lossy_dither_auto'] = ditherAuto;
-  normalizedRecord['pngx_lossy_dither_level'] = ditherAuto ? -1 : sliderValue;
+  normalizedRecord['pngx_lossy_dither_level'] = ditherAuto ? -1 : percentToDitherLevel(ditherLevelToPercent(rawDitherValue));
 
   return normalized;
 }

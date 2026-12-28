@@ -307,6 +307,21 @@ const COMMANDS = {
     console.log('field', id, '->', result);
   },
 
+  // Checks one value of the settings file that the app keeps for other apps.
+  async exported(args) {
+    const [, keys = '', expected = ''] = /^(\S*)\s*([\s\S]*)$/.exec(args.trim());
+    const file = path.join(await app.evaluate(({ app: electronApp }) => electronApp.getPath('userData')), 'exported-settings.json');
+    let value;
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      value = fs.existsSync(file) ? keys.split('.').reduce((object, key) => object?.[key], JSON.parse(fs.readFileSync(file, 'utf8'))) : undefined;
+      if (JSON.stringify(value) === expected) {
+        return console.log('exported', keys, '-> OK', expected);
+      }
+      await requirePage().waitForTimeout(250);
+    }
+    console.log(`ERROR: exported ${keys} is ${JSON.stringify(value)}, expected ${expected}`);
+  },
+
   async apply() {
     await requirePage().click('#advancedApplyBtn');
     await requirePage().waitForTimeout(500);

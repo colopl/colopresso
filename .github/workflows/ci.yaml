@@ -411,6 +411,9 @@ jobs:
       - name: Install dependencies
         shell: pwsh
         run: pnpm install --frozen-lockfile
+      - name: Test advanced settings
+        shell: pwsh
+        run: node --test "app/shared/core/advancedSettingsModal.test.mjs"
       - name: Build Electron app (native addon)
         shell: pwsh
         run: |
@@ -435,6 +438,9 @@ jobs:
         env:
           COLOPRESSO_NATIVE_ADDON_PATH: ${{ github.workspace }}/build/electron/native/colopresso_native.node
           COLOPRESSO_TEST_ASSETS_DIR: ${{ github.workspace }}/assets
+      - name: Test settings export
+        shell: pwsh
+        run: node --test "app/electron/app/settingsExport.test.mjs"
       - name: Electron E2E
         shell: bash
         timeout-minutes: 45
@@ -534,6 +540,8 @@ jobs:
         uses: ./.github/actions/libaom-source
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Test advanced settings
+        run: node --test "app/shared/core/advancedSettingsModal.test.mjs"
       - name: Build Electron app (native addon)
         run: |
           cmake -B "build" -DCOLOPRESSO_ELECTRON_APP=ON -DCOLOPRESSO_ELECTRON_TARGETS="--mac" -DCOLOPRESSO_ELECTRON_ARCH="${{ matrix.arch.electron }}" ${{ matrix.arch.electron == 'x64' && '-DAOM_TARGET_CPU=generic' || '' }}
@@ -555,6 +563,8 @@ jobs:
         env:
           COLOPRESSO_NATIVE_ADDON_PATH: ${{ github.workspace }}/build/electron/native/colopresso_native.node
           COLOPRESSO_TEST_ASSETS_DIR: ${{ github.workspace }}/assets
+      - name: Test settings export
+        run: node --test "app/electron/app/settingsExport.test.mjs"
       - name: Electron E2E
         if: matrix.arch.e2e
         timeout-minutes: 45

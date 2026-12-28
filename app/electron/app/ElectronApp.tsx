@@ -26,9 +26,9 @@ import { createConversionWorkerClient, ConversionWorkerClient } from '../../shar
 import { readFileAsArrayBuffer } from '../../shared/core/files';
 import { FileEntry, FormatDefinition, FormatOptions, SettingsState, StatusMessage, BuildInfoPayload, SETTINGS_SCHEMA_VERSION, SETTINGS_SCHEMA_VERSION_STORAGE_KEY } from '../../shared/types';
 import BuildInfoPanel from '../../shared/components/BuildInfoPanel';
+import { ELECTRON_SETTINGS_STORAGE_KEY } from './settingsExport';
 import { AppHeader, DropZone, FileList, ProgressBar, SettingsPanel, StatusMessage as StatusMessageComponent, SettingItemConfig } from '../../shared/components';
 
-const ELECTRON_SETTINGS_STORAGE_KEY = 'settings';
 const CHECK_FOR_UPDATES_AFTER_RELOAD_KEY = 'checkForUpdatesAfterReload';
 const COLOPRESSO_MODULE_URL = new URL(/* @vite-ignore */ './colopresso.js', import.meta.url);
 const COLOPRESSO_WORKER_URL = new URL(/* @vite-ignore */ './conversionWorker.js', import.meta.url);
