@@ -232,7 +232,7 @@
    match-leak-kinds: possible
    fun:malloc
    ...
-   fun:*alloc*sync*Arc*new*
+   fun:*alloc*Arc*new*
    ...
    fun:pngx_bridge_init_threads
 }
