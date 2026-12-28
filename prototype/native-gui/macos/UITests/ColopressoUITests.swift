@@ -114,6 +114,13 @@ final class ColopressoUITests: XCTestCase {
         app.typeKey(.return, modifierFlags: [])
         waitForText(app, "settingsChanged", "1 項目を変更")
         attach(app.windows.firstMatch.screenshot(), "profiles")
+
+        window(app).buttons["profileDelete"].firstMatch.click()
+        // The question is a sheet on top of the sheet with the settings.
+        let confirm = window(app).sheets.sheets.buttons["削除"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10), "the question did not appear")
+        confirm.click()
+        waitForText(app, "settingsMessage", "プロファイル \"fast\" を削除しました")
     }
 
     func testSettingsPersistence() {

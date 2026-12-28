@@ -46,7 +46,7 @@ internal sealed class UpdateDialog
         SetId(scroller, "releaseNotes", Strings.Text("releaseNotes"));
         SetId(_message, "updateMessage", null);
 
-        var content = new StackPanel { Spacing = 12, Width = 520 };
+        var content = new StackPanel { Spacing = 12, Width = 560 };
         content.Children.Add(_message);
         content.Children.Add(CreateText(Strings.Format("currentVersion", ("version", Updater.CurrentVersion)), "SecondaryTextStyle"));
         content.Children.Add(new Border { Style = FindStyle("CardStyle"), Child = scroller });
@@ -63,6 +63,7 @@ internal sealed class UpdateDialog
             CloseButtonText = Strings.Text("later"),
             DefaultButton = ContentDialogButton.Primary,
         };
+        _dialog.Resources["ContentDialogMaxWidth"] = 640.0;
         _dialog.PrimaryButtonClick += async (_, args) =>
         {
             // The dialog stays open until the user postpones the update or the app restarts.
@@ -101,6 +102,9 @@ internal sealed class UpdateDialog
         _downloading = false;
         _progress.Visibility = Visibility.Collapsed;
         _dialog.IsPrimaryButtonEnabled = true;
+        // The button loses its accent color while it is disabled and gets it back only when this value changes.
+        _dialog.DefaultButton = ContentDialogButton.None;
+        _dialog.DefaultButton = ContentDialogButton.Primary;
     }
 
     private static TextBlock CreateBlock(NoteBlock block)

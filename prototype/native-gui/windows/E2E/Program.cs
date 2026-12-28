@@ -215,6 +215,10 @@ void Profiles() => WithApp(null, (_, window) =>
     Find(window, "profiles").AsComboBox().Select(1);
     WaitForText(window, "settingsChanged", "1 項目を変更");
     Shoot(window, "profiles");
+
+    Find(window, "profileDelete").Click();
+    Find(window, "profileDeleteConfirm").Click();
+    WaitForText(window, "settingsMessage", "プロファイル \"fast\" を削除しました");
 });
 
 void SettingsPersistence()
