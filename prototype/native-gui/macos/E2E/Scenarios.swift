@@ -36,7 +36,7 @@ func withApp(
 }
 
 func newDataFolder() -> String {
-    root + "/data-" + UUID().uuidString
+    root + "/settings/" + UUID().uuidString
 }
 
 func convertFolder(_ scenario: String, format: String, mode: String? = nil) throws {
@@ -51,11 +51,11 @@ func convertFolder(_ scenario: String, format: String, mode: String? = nil) thro
     }
 }
 
-/// Uses the real NSOpenPanel, which starts in the folder and returns it.
+/// Uses the real NSOpenPanel, which starts in the folder with the inputs.
 func realFolderDialog() throws {
-    try withApp(folder: root + "/dialog") { app in
+    try withApp(folder: root) { app in
         try app.press("selectFolder")
-        try app.find("OKButton", timeout: 90)
+        try app.select(app.find("the folder in the panel", timeout: 90) { $0.role != kAXPopUpButtonRole && $0.text == "dialog" })
         try shoot(app, "dialog")
         try app.press("OKButton")
         try app.waitForText("statusText", "完了: 1 件", timeout: 120)

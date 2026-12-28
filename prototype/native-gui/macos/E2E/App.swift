@@ -29,7 +29,7 @@ private func result<T>(of start: (@escaping (T?, Error?) -> Void) -> Void) throw
     return try outcome.get()
 }
 
-/// The app under test. It starts in the background and stays there.
+/// The app under test. It does not take the focus when it starts.
 final class App {
     private let process: NSRunningApplication
     private let element: Element
@@ -76,15 +76,25 @@ final class App {
         try find("enabled \(identifier)", timeout: timeout) { $0.identifier == identifier && $0.isEnabled }.perform(kAXPressAction)
     }
 
-    /// Selects the row of a list by the identifier of a text in it.
     func select(_ identifier: String) throws {
-        var row = try find(identifier)
+        try select(find(identifier))
+    }
 
-        while row.role != kAXRowRole {
-            guard let parent = row.parent else { throw Failure("\(identifier) is not in a list") }
-            row = parent
+    /// Selects the entry of a list that holds the element.
+    func select(_ element: Element) throws {
+        var entry = element
+
+        while let parent = entry.parent {
+            if entry.role == kAXRowRole {
+                return try entry.set(kAXSelectedAttribute, to: kCFBooleanTrue)
+            }
+            // The columns and the icons of a file panel have no rows.
+            if parent.role == kAXListRole {
+                return try parent.set(kAXSelectedChildrenAttribute, to: [entry.reference] as CFArray)
+            }
+            entry = parent
         }
-        try row.set(kAXSelectedAttribute, to: kCFBooleanTrue)
+        throw Failure("the element is not in a list")
     }
 
     /// Chooses an entry of a pop-up button.
