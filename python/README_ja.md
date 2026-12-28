@@ -368,7 +368,7 @@ colopresso のバージョン番号を取得します。
 ```python
 def get_libwebp_version() -> int
 ```
-libwebp のバージョン番号を取得します (例: 67072 = 1.4.0)。
+libwebp のバージョン番号を取得します (例: 67072 = 1.6.0)。
 
 ```python
 def get_libpng_version() -> int

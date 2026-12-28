@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg" alt="License: GPL-3.0-or-later" /></a>
-  <img src="https://img.shields.io/badge/C99-Library-green.svg" alt="C99 library" />
+  <img src="https://img.shields.io/badge/C11-Library-green.svg" alt="C11 library" />
   <img src="https://img.shields.io/badge/Rust-Used-green.svg" alt="Rust used" />
   <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg" alt="Platforms" />
 </p>
@@ -33,7 +33,7 @@
 
 ## ✨ Features
 
-- 🚀 **Fast Conversion** — High-speed processing with a native C99-based library
+- 🚀 **Fast Conversion** — High-speed processing with a native C11-based library
 - 📦 **Multiple Format Support** — WebP, AVIF, optimized PNG (256-color, Reduced RGBA32, Limited RGBA4444)
 - 🖥️ **Cross-Platform** — Supports Windows, macOS, and Linux
 - 🎛️ **Flexible Deployment** — Choose from CLI, Electron app, or Node.js
@@ -93,7 +93,11 @@ A desktop application with intuitive drag & drop interface.
 - ✅ Batch convert all PNG files in a folder
 - ✅ Option to automatically delete original files after conversion
 - ✅ Streamline workflows with profile functionality
+- ✅ Keep a copy of the settings and profiles that other apps can read
 - ✅ Uses a native Node-API addon for WebP / AVIF / PNG conversion
+
+> [!NOTE]
+> The copy is `exported-settings.json` in `~/Library/Application Support/colopresso/` (macOS) or `%APPDATA%\colopresso\` (Windows). The app updates it after every change but does not read it, so editing the file does not change the settings.
 
 ### Node.js (WebAssembly)
 

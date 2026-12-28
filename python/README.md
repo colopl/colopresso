@@ -368,7 +368,7 @@ Get the colopresso version number.
 ```python
 def get_libwebp_version() -> int
 ```
-Get the libwebp version number (e.g., 67072 = 1.4.0).
+Get the libwebp version number (e.g., 67072 = 1.6.0).
 
 ```python
 def get_libpng_version() -> int

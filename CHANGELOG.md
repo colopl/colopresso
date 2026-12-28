@@ -70,6 +70,11 @@ Security fixes are listed first in each release and marked **[SECURITY]**.
 - **Removed:** The exemption of `electron@45.5.0` from pnpm's one-day `minimumReleaseAge`; its waiting
   period is over (#382).
 
+### Documentation
+- **Added:** README describes the copy of the GUI settings, `exported-settings.json`, and where to find it.
+- **Fixed:** README still called the library C99-based; its sources are C11 since 15.0.0. The example in
+  the Python README gave 1.4.0 as the libwebp version of 67072, which is 1.6.0.
+
 ### Dependencies
 - Electron 45.8.2, pnpm 12.31.0, Rust 1.101.0, wasm-pack 0.15.2, emsdk 7.0.5, Valgrind 3.28.1, Alpine
   3.25, clang-format 23.1.8, Vite 8.4.6, `@vitejs/plugin-react` 6.4.0, TypeScript 7.1.2, Prettier

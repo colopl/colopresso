@@ -69,6 +69,11 @@ Documentation、General。各項目には 追加 / 変更 / 修正 / 削除 の�
 - **削除:** pnpm の 1 日の `minimumReleaseAge` からの `electron@45.5.0` の除外を、待機期間が明けたため
   外しました (#382)。
 
+### Documentation
+- **追加:** README に、GUI の設定の写しである `exported-settings.json` とその場所の説明を加えました。
+- **修正:** README でライブラリを C99 ベースと書いていたのを、15.0.0 からの実際に合わせて C11 に直しました。
+  Python 版の README で、67072 が表す libwebp のバージョンの例を 1.4.0 から 1.6.0 に直しました。
+
 ### Dependencies
 - Electron 45.8.2, pnpm 12.31.0, Rust 1.101.0, wasm-pack 0.15.2, emsdk 7.0.5, Valgrind 3.28.1, Alpine
   3.25, clang-format 23.1.8, Vite 8.4.6, `@vitejs/plugin-react` 6.4.0, TypeScript 7.1.2, Prettier
