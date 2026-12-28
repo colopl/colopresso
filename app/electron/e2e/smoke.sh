@@ -10,7 +10,7 @@
 
 # Smoke test of the packaged GUI: converts copies of assets/*.png through the GUI as WebP, AVIF and
 # PNGX (palette256, limited, reduced) via the folder flow, converts one dropped file and a dropped
-# batch saved as a ZIP, then checks every output. Runs on macOS and on Windows under Git Bash.
+# batch saved as a ZIP, replaces the PNG files of a folder, then checks every output. Runs on macOS and on Windows under Git Bash.
 # Usage: smoke.sh [work_dir]
 
 set -euo pipefail
@@ -61,6 +61,9 @@ prepare_inputs() {
       cp "${REPO_ROOT}/assets/${asset}" "${INPUT_DIR}/${scenario}/"
     done
   done
+  mkdir -p "${INPUT_DIR}/replace"
+  cp "${REPO_ROOT}/assets/example.png" "${INPUT_DIR}/replace/lower.png"
+  cp "${REPO_ROOT}/assets/example.png" "${INPUT_DIR}/replace/upper.PNG"
 }
 
 export SCREENSHOT_DIR COLOPRESSO_E2E_USER_DATA
@@ -96,6 +99,14 @@ commands() {
     echo "ss 02-pngx-${mode}"
     type=$((type + 1))
   done
+  # The results take the place of the originals, also of those that end with .PNG.
+  echo "eval (() => { const c = document.getElementById('deletePngCheckbox'); if (!c.checked) c.click(); return c.checked; })()"
+  echo "mock-folder \"${IN}/replace\""
+  echo "pick"
+  echo "wait 300"
+  echo "files"
+  echo "ss 02-pngx-replace"
+  echo "eval (() => { const c = document.getElementById('deletePngCheckbox'); if (c.checked) c.click(); return !c.checked; })()"
   echo "format webp"
   echo "mock-save \"${IN}/drop/example-single.webp\""
   echo "drop \"${ASSET_DIR}/example.png\""

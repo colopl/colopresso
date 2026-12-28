@@ -8,6 +8,14 @@ Changes are grouped by build type: Library (libcolopresso and its public API), C
 Build / CI, Documentation and General. Each entry is tagged Added, Changed, Fixed or Removed.
 Security fixes are listed first in each release and marked **[SECURITY]**.
 
+## [Unreleased]
+
+### GUI
+- **Fixed:** Optimizing the PNG files of a folder with "Delete original PNG files after folder processing"
+  deleted both the original and the result if the extension was in capital letters, such as `image.PNG`.
+  The result now takes the place of the original, as for `image.png`. The bug has existed since 11.0.0 and
+  concerns only the output format PNG (#383).
+
 ## [15.0.3] - 2026-12-28
 
 ### Security
