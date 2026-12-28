@@ -17,7 +17,6 @@ using System.Drawing;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
-using FlaUI.Core.Definitions;
 using FlaUI.Core.Input;
 using FlaUI.Core.Tools;
 using FlaUI.Core.WindowsAPI;
@@ -145,27 +144,29 @@ void ConvertFolder(string scenario, string format, int? mode) => WithApp(Path.Co
     Shoot(window, scenario);
 });
 
+IEnumerable<AutomationElement> FindDialogs(UIA3Automation automation, Window window) =>
+    window.FindAllDescendants(cf => cf.ByClassName("#32770")).Concat(automation.GetDesktop().FindAllChildren(cf => cf.ByClassName("#32770")));
+
+// Windows can show dialogs of its own, so the folder dialog is the one with the folder name box.
+Tuple<AutomationElement, AutomationElement>? FindFolderDialog(UIA3Automation automation, Window window)
+{
+    foreach (var dialog in FindDialogs(automation, window))
+    {
+        if (dialog.FindFirstDescendant(cf => cf.ByAutomationId("1152")) is { } edit)
+        {
+            return Tuple.Create(dialog, edit);
+        }
+    }
+    return null;
+}
+
 // Types the path into the real system folder dialog instead of using the test hook.
 void RealFolderDialog() => WithApp(null, (automation, window) =>
 {
     Find(window, "selectFolder").Click();
-    var dialog = Retry.WhileNull(
-        () => window.FindFirstDescendant(cf => cf.ByClassName("#32770")) ?? automation.GetDesktop().FindFirstChild(cf => cf.ByClassName("#32770")),
-        TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(250)).Result ?? throw new InvalidOperationException("the folder dialog did not appear");
-    // The dialog stays empty while it looks for the folders of WSL, which can take a minute.
-    var edit = Retry.WhileNull(
-        () => dialog.FindFirstDescendant(cf => cf.ByAutomationId("1152").Or(cf.ByControlType(ControlType.Edit).And(cf.ByName("Folder:")))),
-        TimeSpan.FromSeconds(90)).Result;
-
-    if (edit is null)
-    {
-        Console.WriteLine($"  {Describe(dialog)} contains:");
-        foreach (var element in dialog.FindAllDescendants().Take(60))
-        {
-            Console.WriteLine($"    {Describe(element)}");
-        }
-        throw new InvalidOperationException("no folder name box");
-    }
+    var (dialog, edit) = Retry.WhileNull(
+        () => FindFolderDialog(automation, window), TimeSpan.FromSeconds(90), TimeSpan.FromMilliseconds(250), ignoreException: true).Result
+        ?? throw new InvalidOperationException("no folder dialog among: " + string.Join(", ", FindDialogs(automation, window).Select(Describe)));
 
     edit.AsTextBox().Text = Path.Combine(root, "dialog");
     Thread.Sleep(500);
