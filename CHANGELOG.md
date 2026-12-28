@@ -14,15 +14,16 @@ Security fixes are listed first in each release and marked **[SECURITY]**.
 - **Fixed:** In the advanced settings of PNG, switching the reduction type from Reduced RGBA32 back to
   Palette (256 colors) left the maximum number of colors at 2, so images were reduced to 2 colors. The
   value set before Reduced RGBA32 was selected is restored now, or 256 when there is none. Settings and
-  profiles already saved with 2 colors are not changed; set them back to 256 if that was not intended.
+  profiles already saved with 2 colors are not changed; set them back to 256 if that was not intended
+  (#379).
 - **Fixed:** A PNG dither level of 1% was applied as 100%. Settings that were saved as 100% this way stay
-  at 100%.
+  at 100% (#379).
 - **Fixed:** PNG profiles that store the dither level in the older 0.0-1.0 form were shown as 0% or 1% in
   the advanced settings, and applying them could change the level to 100%. They are shown and applied
-  with their original level now.
+  with their original level now (#379).
 - **Changed:** The default AVIF speed is 6 instead of 5, the same as in the library, the CLI and Python.
   Encoding is faster, and the output differs from before. AVIF settings that were already applied, and
-  saved profiles, keep their speed.
+  saved profiles, keep their speed (#379).
 
 ## [15.0.2] - 2026-11-25
 
