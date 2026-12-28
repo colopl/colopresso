@@ -14,7 +14,8 @@ using System.Text.Json.Nodes;
 using Colopresso.Prototype;
 
 // Prints the state of the settings after each step of tests/settings_cases.txt, and how the configs of
-// tests/config_cases.json and the files of tests/profile_cases.json are read and written.
+// tests/config_cases.json and the files of tests/profile_cases.json are read and written, and where the results of
+// tests/options_cases.json go.
 
 Console.OutputEncoding = new System.Text.UTF8Encoding(false);
 Console.Out.NewLine = "\n";
@@ -86,6 +87,36 @@ foreach (var entry in JsonNode.Parse(File.ReadAllText(args[2]))!.AsArray())
     {
         Console.WriteLine($"profile: {entry!["name"]} | {error.Message}");
     }
+}
+
+var optionsCases = JsonNode.Parse(File.ReadAllText(args[3]))!;
+foreach (var entry in optionsCases["settings"]!.AsArray())
+{
+    var stored = entry!["settings"]!.AsObject();
+    var options = new ConversionOptions(stored);
+    var merged = stored.DeepClone().AsObject();
+    options.MergeInto(merged);
+
+    Console.WriteLine($"options: {entry["name"]} | {options.Summary} | threads={string.Join(',', FormatDefinition.All.Select(options.Threads))}");
+    Console.WriteLine(string.Join(' ',
+        $"stored: threads={options.ThreadCount} webpOff={Flag(options.DisablesWebpThreads)} delete={Flag(options.DeletesOriginals)}",
+        $"zip={Flag(options.CreatesZip)} keys={string.Join(',', merged.Select(item => item.Key).Order(StringComparer.Ordinal))}",
+        $"reads its own output: {Flag(new ConversionOptions(merged) == options)}"));
+    foreach (var input in optionsCases["inputs"]!.AsArray())
+    {
+        var files = input!["files"]!.AsArray()
+            .Select(file => new SourceFile(file![0]!.GetValue<string>(), file[1]!.GetValue<string>(), file[2]!.GetValue<bool>())).ToList();
+        foreach (var format in FormatDefinition.All)
+        {
+            var plan = new OutputPlan(files, format, options);
+            // Windows joins the folders with a backslash.
+            var targets = string.Join(" | ", plan.Entries.Select(item => item.Target.Replace('\\', '/') + (item.DeletesOriginal ? "!" : "")));
+            Console.WriteLine($"  {input["name"]} {format.Id}{(plan.IsArchive ? " zip" : "")}: {targets}");
+        }
+    }
+    options = options.WithOutputFolder("/new");
+    Console.WriteLine($"  with a folder: {options.Summary} delete={Flag(options.DeletesOriginals)} zip={Flag(options.CreatesZip)}");
+    Console.WriteLine($"  without it: {options.WithOutputFolder(null).Summary}");
 }
 
 foreach (var bytes in new[] { 0, 1, 1023, 1024, 18313, 1_217_261, 12_967_788, 5_000_000_000 })

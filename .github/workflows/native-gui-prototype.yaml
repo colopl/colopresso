@@ -73,7 +73,9 @@ jobs:
           path: build/gui-core
           key: ${{ steps.core.outputs.cache-primary-key }}
       - name: Compare settings behaviour
-        run: prototype/native-gui/tests/check_settings_macos.sh build/gui-core
+        run: |
+          prototype/native-gui/tests/check_settings_macos.sh build/gui-core
+          python3 -I prototype/native-gui/tests/check_zip.py build/gui-core/libcolopresso_gui_core.dylib
       - name: Generate Xcode project
         env:
           XCODEGEN_VERSION: '2.49.1'
@@ -176,7 +178,8 @@ jobs:
         run: |
           dotnet build prototype/native-gui/windows/SettingsDump/SettingsDump.csproj -c Release -o build/settings-dump \
             -p:CoreFile="$(cygpath -w "${PWD}/build/gui-core/Release/colopresso_gui_core.dll")"
-          build/settings-dump/SettingsDump.exe prototype/native-gui/tests/settings_cases.txt prototype/native-gui/tests/config_cases.json prototype/native-gui/tests/profile_cases.json | diff --strip-trailing-cr prototype/native-gui/tests/settings_expected.txt -
+          build/settings-dump/SettingsDump.exe prototype/native-gui/tests/settings_cases.txt prototype/native-gui/tests/config_cases.json prototype/native-gui/tests/profile_cases.json prototype/native-gui/tests/options_cases.json | diff --strip-trailing-cr prototype/native-gui/tests/settings_expected.txt -
+          python -I prototype/native-gui/tests/check_zip.py build/gui-core/Release/colopresso_gui_core.dll
       - name: Prepare update feed
         run: node prototype/native-gui/e2e/prepare_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}"
       - name: Build app and E2E driver

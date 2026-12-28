@@ -10,6 +10,8 @@
  */
 
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Globalization;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -56,6 +58,8 @@ public sealed partial class MainWindow : Window
         {
             PngMode.Items.Add(option.Label);
         }
+
+        OptionsSummary.Text = _store.Options.Summary;
 
         for (var index = 0; index < FormatDefinition.All.Length; ++index)
         {
@@ -233,6 +237,28 @@ public sealed partial class MainWindow : Window
         });
     }
 
+    private async void OnConversionOptionsClick(object sender, RoutedEventArgs args)
+    {
+        var dialog = new ConversionOptionsDialog(_store.Options, ChangeOptions, AppWindow.Id, Root.XamlRoot, Root.ActualTheme);
+
+        await ShowDialogAsync(dialog.ShowAsync);
+    }
+
+    private void ChangeOptions(ConversionOptions options)
+    {
+        _store.Options = options;
+        OptionsSummary.Text = options.Summary;
+    }
+
+    private void OnCopyErrorClick(object sender, RoutedEventArgs args)
+    {
+        var content = new DataPackage();
+
+        content.SetText((string)((Button)sender).Tag);
+        Clipboard.SetContent(content);
+        StatusText.Text = Strings.Text("errorCopied");
+    }
+
     private void OnThemeClick(object sender, RoutedEventArgs args)
     {
         SetTheme(Root.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark);
@@ -250,7 +276,7 @@ public sealed partial class MainWindow : Window
 
         if (!string.IsNullOrEmpty(path))
         {
-            await ConvertAsync([path]);
+            await ConvertAsync(path.Split('\n'));
         }
     }
 
@@ -291,13 +317,15 @@ public sealed partial class MainWindow : Window
         // Hidden files are included and unreadable folders are skipped, as on macOS.
         var enumeration = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 };
         var files = paths
-            .SelectMany(path => Directory.Exists(path) ? Directory.EnumerateFiles(path, "*", enumeration) : [path])
-            .Where(path => path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
-            .Order(StringComparer.Ordinal)
+            .SelectMany(path => Directory.Exists(path)
+                ? Directory.EnumerateFiles(path, "*", enumeration).Select(file => new SourceFile(file, Path.GetRelativePath(path, file), true))
+                : [new SourceFile(path, Path.GetFileName(path), false)])
+            .Where(file => file.FilePath.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(file => file.FilePath, StringComparer.Ordinal)
             .ToList();
 
         _items.Clear();
-        files.ForEach(path => _items.Add(new FileItem(path)));
+        files.ForEach(file => _items.Add(new FileItem(file.FilePath)));
         EmptyHint.Visibility = files.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         if (files.Count == 0)
@@ -307,15 +335,18 @@ public sealed partial class MainWindow : Window
         }
 
         var settings = _settings[_format].Clone();
-        var suffix = settings.Definition.Suffix;
+        var options = _store.Options;
+        var threads = options.Threads(settings.Definition);
+        var plan = new OutputPlan(files, settings.Definition, options);
         var failures = 0;
         var completed = 0;
 
+        using var archive = plan.IsArchive ? new NativeCore.ZipArchive() : null;
         using var cancellation = new CancellationTokenSource();
         _cancellation = cancellation;
         SetRunning(true, files.Count);
 
-        foreach (var item in _items)
+        foreach (var (item, entry) in _items.Zip(plan.Entries))
         {
             if (cancellation.IsCancellationRequested)
             {
@@ -325,16 +356,24 @@ public sealed partial class MainWindow : Window
             item.Begin();
             try
             {
-                var (inputSize, outputSize) = await Task.Run(() =>
+                var (inputSize, outputSize, milliseconds) = await Task.Run(() =>
                 {
                     var input = File.ReadAllBytes(item.FilePath);
-                    var output = NativeCore.Convert(settings, input);
-                    var target = Path.Combine(Path.GetDirectoryName(item.FilePath)!, Path.GetFileNameWithoutExtension(item.FilePath) + suffix);
+                    var watch = Stopwatch.StartNew();
+                    var output = NativeCore.Convert(settings, threads, input);
+                    watch.Stop();
 
-                    File.WriteAllBytes(target, output);
-                    return (input.LongLength, output.LongLength);
+                    if (archive is null)
+                    {
+                        Write(output, entry);
+                    }
+                    else
+                    {
+                        archive.Add(entry.Target, output);
+                    }
+                    return (input.LongLength, output.LongLength, (long)Math.Round(watch.Elapsed.TotalMilliseconds));
                 });
-                item.Complete(inputSize, outputSize);
+                item.Complete(inputSize, outputSize, milliseconds);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
@@ -344,11 +383,80 @@ public sealed partial class MainWindow : Window
             Progress.Value = ++completed;
         }
 
-        SetRunning(false, files.Count);
-        _cancellation = null;
         StatusText.Text = completed < files.Count ? Strings.Text("statusCanceled")
             : failures > 0 ? Strings.Format("statusDoneWithFailures", ("count", files.Count - failures), ("failures", failures))
             : Strings.Format("statusDone", ("count", files.Count));
+        if (archive is not null && completed == files.Count && failures < files.Count)
+        {
+            await SaveAsync(archive, failures > 0);
+        }
+        SetRunning(false, files.Count);
+        _cancellation = null;
+    }
+
+    /// <summary>Deletes the original only after its result is complete on the disk.</summary>
+    private static void Write(byte[] content, OutputEntry entry)
+    {
+        var temporary = entry.Target + ".tmp";
+
+        Directory.CreateDirectory(Path.GetDirectoryName(entry.Target)!);
+        try
+        {
+            File.WriteAllBytes(temporary, content);
+            File.Move(temporary, entry.Target, overwrite: true);
+        }
+        catch
+        {
+            File.Delete(temporary);
+            throw;
+        }
+
+        if (entry.DeletesOriginal)
+        {
+            try
+            {
+                File.Delete(entry.Source.FilePath);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                throw new IOException(Strings.Format("deleteFailed", ("path", entry.Source.FilePath)), error);
+            }
+        }
+    }
+
+    private async Task SaveAsync(NativeCore.ZipArchive archive, bool hasFailures)
+    {
+        var path = await ChooseArchiveAsync();
+
+        if (path is null)
+        {
+            StatusText.Text = Strings.Text("saveCanceled");
+            return;
+        }
+
+        try
+        {
+            await Task.Run(() => archive.Write(path));
+            // The number of failures is more important than the archive.
+            StatusText.Text = hasFailures ? StatusText.Text : Strings.Text("zipCreated");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            StatusText.Text = Strings.Format("zipFailed", ("path", path));
+        }
+    }
+
+    private async Task<string?> ChooseArchiveAsync()
+    {
+        if (Environment.GetEnvironmentVariable("COLOPRESSO_E2E_ZIP") is { } path)
+        {
+            return path;
+        }
+
+        var time = DateTime.Now.ToString("yyyy-MM-dd'T'HH-mm-ss", CultureInfo.InvariantCulture);
+        var picker = new FileSavePicker(AppWindow.Id) { SuggestedFileName = $"colopresso-{time}" };
+        picker.FileTypeChoices.Add("ZIP", [".zip"]);
+        return (await picker.PickSaveFileAsync())?.Path;
     }
 
     private void SetRunning(bool running, int total)
@@ -361,6 +469,7 @@ public sealed partial class MainWindow : Window
         Cancel.Visibility = visibility;
         SelectFolder.IsEnabled = !running;
         AdvancedSettings.IsEnabled = !running;
+        OpenOptions.IsEnabled = !running;
         StatusText.Text = running ? Strings.Text("statusRunning") : StatusText.Text;
     }
 }

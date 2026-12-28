@@ -23,6 +23,7 @@ public sealed partial class FileItem : INotifyPropertyChanged
     private string _detail = Strings.Text("fileWaiting");
     private string _badge = "";
     private bool _isProcessing;
+    private string? _error;
     private SolidColorBrush _badgeForeground = new(Color.FromArgb(255, 16, 137, 62));
     private SolidColorBrush _badgeBackground = new(Color.FromArgb(38, 16, 137, 62));
 
@@ -45,13 +46,18 @@ public sealed partial class FileItem : INotifyPropertyChanged
 
     public string Badge { get => _badge; private set => Set(ref _badge, value); }
 
+    /// <summary>The message that a click on the badge copies.</summary>
+    public string? Error { get => _error; private set => Set(ref _error, value); }
+
     public bool IsProcessing { get => _isProcessing; private set => Set(ref _isProcessing, value); }
 
     public SolidColorBrush BadgeForeground { get => _badgeForeground; private set => Set(ref _badgeForeground, value); }
 
     public SolidColorBrush BadgeBackground { get => _badgeBackground; private set => Set(ref _badgeBackground, value); }
 
-    public static Visibility VisibleWhenSet(string text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+    public static Visibility VisibleWhenSet(string? text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+
+    public static Visibility VisibleWhenDone(string badge, string? error) => badge.Length > 0 && error is null ? Visibility.Visible : Visibility.Collapsed;
 
     public void Begin()
     {
@@ -59,12 +65,13 @@ public sealed partial class FileItem : INotifyPropertyChanged
         IsProcessing = true;
     }
 
-    public void Complete(long inputSize, long outputSize)
+    public void Complete(long inputSize, long outputSize, long milliseconds)
     {
         var smaller = outputSize < inputSize;
 
         IsProcessing = false;
-        Detail = $"{NativeCore.FormatSize(inputSize)} → {NativeCore.FormatSize(outputSize)}";
+        var (input, output) = (NativeCore.FormatSize(inputSize), NativeCore.FormatSize(outputSize));
+        Detail = Strings.Format("sizeAndTime", ("inputSize", input), ("outputSize", output), ("timeMs", milliseconds));
         SetBadge(NativeCore.FormatChange(inputSize, outputSize), smaller ? Color.FromArgb(255, 16, 137, 62) : Color.FromArgb(255, 202, 80, 16));
     }
 
@@ -72,6 +79,7 @@ public sealed partial class FileItem : INotifyPropertyChanged
     {
         IsProcessing = false;
         Detail = message;
+        Error = message;
         SetBadge(Strings.Text("fileFailed"), Color.FromArgb(255, 196, 43, 28));
     }
 

@@ -60,6 +60,20 @@ public sealed class SettingsStore
         set => Update("selectedFormat", value is { } index ? FormatDefinition.All[index].Id : null);
     }
 
+    public ConversionOptions Options
+    {
+        get => new(_document["settings"] as JsonObject ?? []);
+        set
+        {
+            if (_document["settings"] is not JsonObject settings)
+            {
+                _document["settings"] = settings = [];
+            }
+            value.MergeInto(settings);
+            MarkChanged();
+        }
+    }
+
     public FormatSettings Load(byte format) =>
         (_document["formats"] as JsonObject)?[FormatDefinition.All[format].Id] is JsonObject entry && entry["config"] is JsonObject config
             ? new FormatSettings(format, config)

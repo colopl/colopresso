@@ -42,6 +42,10 @@ Run("profiles", Profiles);
 Run("settings-persistence", SettingsPersistence);
 Run("electron-settings", ElectronSettings);
 Run("update-notes", UpdateNotes);
+Run("output-folder", OutputFolder);
+Run("delete-originals", DeleteOriginals);
+Run("zip", Zip);
+Run("copy-error", CopyError);
 
 Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} scenario(s) failed");
 return failures == 0 ? 0 : 1;
@@ -81,7 +85,7 @@ string Describe(AutomationElement element) => string.Join(' ',
     $"id={element.Properties.AutomationId.ValueOrDefault}", $"\"{element.Properties.Name.ValueOrDefault}\"");
 
 // Every start gets settings of its own, unless a scenario passes a folder.
-void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null, string? feed = null)
+void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null, string? feed = null, string? archive = null)
 {
     var start = new ProcessStartInfo(exe) { UseShellExecute = false };
 
@@ -90,6 +94,10 @@ void WithApp(string? input, Action<UIA3Automation, Window> action, string? data 
     if (input is not null)
     {
         start.Environment["COLOPRESSO_E2E_INPUT"] = input;
+    }
+    if (archive is not null)
+    {
+        start.Environment["COLOPRESSO_E2E_ZIP"] = archive;
     }
 
     using var automation = new UIA3Automation();
@@ -252,6 +260,47 @@ void ElectronSettings() => WithApp(null, (_, window) =>
         throw new InvalidOperationException($"the dark theme was not taken over: {brightness:0.00}");
     }
 }, Path.Combine(root, "data-electron"));
+
+// The settings of the Electron app name the folder. They also ask for the originals to be deleted, which the folder turns off.
+void OutputFolder() => WithApp(Path.Combine(root, "output-folder"), (_, window) =>
+{
+    WaitForText(window, "optionsSummary", $"出力先: {root.Replace('\\', '/')}/output-folder-results");
+    Find(window, "selectFolder").Click();
+    WaitForStatus(window, "完了: 2 件", TimeSpan.FromMinutes(2));
+}, Path.Combine(root, "data-output-folder"));
+
+void DeleteOriginals() => WithApp(Path.Combine(root, "delete-originals"), (_, window) =>
+{
+    Find(window, "format-PNG").Click();
+    Find(window, "conversionOptions").Click();
+    Find(window, "deleteOriginals").Patterns.Toggle.Pattern.Toggle();
+    Find(window, "specifyThreads").Patterns.Toggle.Pattern.Toggle();
+    Find(window, "threadCount");
+    Shoot(window, "conversion-options");
+    Find(window, "CloseButton").Click();
+    WaitForText(window, "optionsSummary", "元のファイルと同じ場所に出力 / 元の PNG を削除");
+    Find(window, "selectFolder").Click();
+    WaitForStatus(window, "完了: 2 件", TimeSpan.FromMinutes(2));
+    Shoot(window, "delete-originals");
+});
+
+void Zip() => WithApp($"{Path.Combine(root, "zip", "128x128.png")}\n{Path.Combine(root, "zip", "example.png")}", (_, window) =>
+{
+    Find(window, "conversionOptions").Click();
+    Find(window, "createZip").Patterns.Toggle.Pattern.Toggle();
+    Find(window, "CloseButton").Click();
+    Find(window, "selectFolder").Click();
+    WaitForStatus(window, "ZIP ファイルを作成しました", TimeSpan.FromMinutes(2));
+}, archive: Path.Combine(root, "results.zip"));
+
+void CopyError() => WithApp(Path.Combine(root, "copy-error"), (_, window) =>
+{
+    Find(window, "selectFolder").Click();
+    WaitForStatus(window, "完了: 0 件 / 失敗: 1 件", TimeSpan.FromMinutes(1));
+    Shoot(window, "copy-error");
+    Find(window, "copyError").Click();
+    WaitForStatus(window, "エラーメッセージをクリップボードにコピーしました", TimeSpan.FromSeconds(10));
+});
 
 // The dialog appears by itself and shows the text of the GitHub release.
 void UpdateNotes() => WithApp(null, (_, window) =>

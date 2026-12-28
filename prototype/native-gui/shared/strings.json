@@ -54,7 +54,34 @@
     "profileOtherFormat": "このプロファイルは {profileFormat} 用です。現在選択中のフォーマット ({currentFormat}) では読み込めません。",
     "profileNoFormat": "プロファイルファイルにフォーマット情報がありません",
     "profileInvalid": "プロファイルファイルの形式が不正です",
-    "checkForUpdates": "アップデートを確認…"
+    "checkForUpdates": "アップデートを確認…",
+    "close": "閉じる",
+    "openConversionOptions": "変換オプション…",
+    "conversionOptions": "変換オプション",
+    "outputSection": "出力",
+    "threadsSection": "変換スレッド数",
+    "outputToFolder": "出力先: {folder}",
+    "outputBeside": "元のファイルと同じ場所に出力",
+    "deleteOriginalsShort": "元の PNG を削除",
+    "createZipShort": "複数ファイルは ZIP で保存",
+    "outputFolder": "指定した出力先へ出力",
+    "outputFolderNote": "変換したファイルを、指定したフォルダにまとめて出力します。同名の場合は上書きされます",
+    "outputFolderChange": "別の出力先を選ぶ…",
+    "deleteOriginals": "フォルダ処理後に元の PNG ファイルを削除",
+    "deleteOriginalsNote": "フォルダ処理時、変換後に元の PNG ファイルを削除します",
+    "createZip": "複数 PNG ファイル処理時は ZIP で保存",
+    "createZipNote": "フォルダ処理以外で複数の PNG を変換する際、結果を ZIP にまとめて保存します",
+    "specifyThreads": "変換スレッド数を指定する",
+    "specifyThreadsNote": "AVIF と PNG の変換に使います。指定しない場合、PC で利用できる全体のうち半分のスレッドを利用します。",
+    "disableWebpThreads": "WebP のマルチスレッドエンコードをオフにする",
+    "disableWebpThreadsNote": "エンコード中に PC の負荷を低減したい場合、有効にしてください",
+    "sizeAndTime": "{inputSize} → {outputSize} ({timeMs}ms)",
+    "copyErrorHint": "クリックでエラーメッセージをコピーできます",
+    "errorCopied": "エラーメッセージをクリップボードにコピーしました",
+    "deleteFailed": "PNG ファイルの削除に失敗しました: {path}",
+    "zipCreated": "ZIP ファイルを作成しました",
+    "zipFailed": "ZIP ファイルの書き込みに失敗しました: {path}",
+    "saveCanceled": "保存ダイアログがキャンセルされました"
   },
   "macos": {
     "settingsSection": "変換設定",
@@ -77,7 +104,6 @@
     "updateFailed": "アップデートのダウンロードに失敗しました: {error}",
     "updateInvalid": "配布元の署名を確認できませんでした",
     "noUpdate": "最新のバージョンです",
-    "updateCheckFailed": "アップデートを確認できませんでした",
-    "close": "閉じる"
+    "updateCheckFailed": "アップデートを確認できませんでした"
   }
 }

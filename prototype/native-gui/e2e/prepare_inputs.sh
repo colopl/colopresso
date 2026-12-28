@@ -26,5 +26,18 @@ done
 # The app reads its settings from here in the electron-settings scenario.
 mkdir "${TARGET}/data-electron"
 cp "${REPO_ROOT}/prototype/native-gui/tests/exported-settings.json" "${TARGET}/data-electron/"
+# The settings of this scenario name the folder, so the path must be native on Windows.
+NATIVE_TARGET="$(if command -v cygpath > /dev/null; then cygpath -m "${TARGET}"; else echo "${TARGET}"; fi)"
+mkdir -p "${TARGET}/output-folder/sub" "${TARGET}/data-output-folder"
+cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/output-folder/"
+cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/output-folder/sub/"
+printf '{"version": 2, "selectedFormat": "pngx", "settings": {"useOriginalOutput": true, "outputDirectoryPath": "%s/output-folder-results", "deletePng": true}}' \
+  "${NATIVE_TARGET}" > "${TARGET}/data-output-folder/exported-settings.json"
+# upper.PNG and its result upper.png are the same file on macOS and Windows.
+mkdir "${TARGET}/delete-originals" "${TARGET}/zip" "${TARGET}/copy-error"
+cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/delete-originals/lower.png"
+cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/delete-originals/upper.PNG"
+cp "${REPO_ROOT}/assets/128x128.png" "${REPO_ROOT}/assets/example.png" "${TARGET}/zip/"
+echo "not a PNG" > "${TARGET}/copy-error/broken.png"
 mkdir "${TARGET}/dialog"
 cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/dialog/"

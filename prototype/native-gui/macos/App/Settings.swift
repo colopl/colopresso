@@ -75,7 +75,11 @@ struct FormatDefinition: Decodable {
     let id: String
     let name: String
     let summary: String
+    /// The end of the name for a result next to its original.
     let suffix: String
+    let fileExtension: String
+    /// Whether the number of threads can be chosen.
+    let hasThreadCount: Bool
     let quality: Quality
     let lossless: Lossless
 
@@ -262,7 +266,7 @@ struct FormatSettings: Equatable {
         }
     }
 
-    private static func number(_ value: Any?) -> Double? {
+    static func number(_ value: Any?) -> Double? {
         guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
         return number.doubleValue
     }

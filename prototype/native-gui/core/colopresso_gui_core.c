@@ -209,11 +209,16 @@ static inline bool store_option(option_state_t *state, const option_def_t *def, 
     return true;
 }
 
-static inline void init_state(option_state_t *state)
+static inline void init_state(option_state_t *state, uint32_t thread_count)
 {
-    uint32_t threads;
+    uint32_t threads, max_threads;
 
-    threads = cgui_thread_count();
+    max_threads = cgui_max_thread_count();
+    threads = thread_count == 0 ? cgui_thread_count() : thread_count;
+    if (threads > max_threads) {
+        threads = max_threads;
+    }
+
     cpres_config_init_defaults(&state->config);
     state->config.webp_thread_level = threads > 1 ? 1 : 0;
     state->config.avif_threads = (int)threads;
@@ -240,8 +245,8 @@ static inline void resolve_reduction_type(option_state_t *state)
 
 COLOPRESSO_GUI_CORE_API extern int32_t
 cgui_convert(uint8_t format, const cgui_option_t *options, size_t option_count,
-             const uint8_t *protected_colors, size_t protected_color_count, const uint8_t *input,
-             size_t input_size, uint8_t **output, size_t *output_size)
+             const uint8_t *protected_colors, size_t protected_color_count, uint32_t thread_count,
+             const uint8_t *input, size_t input_size, uint8_t **output, size_t *output_size)
 {
     const option_def_t *def;
     option_state_t state;
@@ -257,7 +262,7 @@ cgui_convert(uint8_t format, const cgui_option_t *options, size_t option_count,
     *output = NULL;
     *output_size = 0;
 
-    init_state(&state);
+    init_state(&state, thread_count);
 
     for (i = 0; i < option_count; ++i) {
         def = options[i].id ? find_option(format, options[i].id) : NULL;
@@ -310,7 +315,7 @@ COLOPRESSO_GUI_CORE_API extern bool cgui_option_default(uint8_t format, const ch
         return false;
     }
 
-    init_state(&state);
+    init_state(&state, 0);
     *value = load_option(&state, def);
 
     return true;
@@ -366,6 +371,15 @@ COLOPRESSO_GUI_CORE_API extern uint32_t cgui_thread_count(void)
     uint32_t threads;
 
     threads = cpres_is_threads_enabled() ? cpres_get_default_thread_count() : 1;
+
+    return threads == 0 ? 1 : threads;
+}
+
+COLOPRESSO_GUI_CORE_API extern uint32_t cgui_max_thread_count(void)
+{
+    uint32_t threads;
+
+    threads = cpres_is_threads_enabled() ? cpres_get_max_thread_count() : 1;
 
     return threads == 0 ? 1 : threads;
 }

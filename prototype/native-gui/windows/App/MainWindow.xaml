@@ -107,13 +107,32 @@
         </Grid>
 
         <Border Grid.Row="2" Style="{StaticResource CardStyle}">
-          <Grid ColumnSpacing="24">
+          <Grid ColumnSpacing="24" RowSpacing="12">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock
+                x:Name="OptionsSummary"
+                Grid.Row="1"
+                Grid.ColumnSpan="3"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="optionsSummary"
+                Style="{StaticResource SecondaryTextStyle}"
+                TextTrimming="CharacterEllipsis" />
+            <Button
+                x:Name="OpenOptions"
+                Grid.Row="1"
+                Grid.Column="3"
+                AutomationProperties.AutomationId="conversionOptions"
+                Click="OnConversionOptionsClick"
+                Content="{x:Bind local:Strings.Text('openConversionOptions')}" />
             <Slider
                 x:Name="Quality"
                 AutomationProperties.AutomationId="quality"
@@ -184,9 +203,21 @@
                         VerticalAlignment="Center"
                         Background="{x:Bind BadgeBackground, Mode=OneWay}"
                         CornerRadius="12"
-                        Visibility="{x:Bind local:FileItem.VisibleWhenSet(Badge), Mode=OneWay}">
+                        Visibility="{x:Bind local:FileItem.VisibleWhenDone(Badge, Error), Mode=OneWay}">
                       <TextBlock FontWeight="SemiBold" Foreground="{x:Bind BadgeForeground, Mode=OneWay}" Text="{x:Bind Badge, Mode=OneWay}" />
                     </Border>
+                    <Button
+                        Grid.Column="2"
+                        AutomationProperties.AutomationId="copyError"
+                        Click="OnCopyErrorClick"
+                        Tag="{x:Bind Error, Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind local:Strings.Text('copyErrorHint')}"
+                        Visibility="{x:Bind local:FileItem.VisibleWhenSet(Error), Mode=OneWay}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="12" Foreground="{x:Bind BadgeForeground, Mode=OneWay}" Glyph="&#xE8C8;" />
+                        <TextBlock FontWeight="SemiBold" Foreground="{x:Bind BadgeForeground, Mode=OneWay}" Text="{x:Bind Badge, Mode=OneWay}" />
+                      </StackPanel>
+                    </Button>
                   </Grid>
                 </DataTemplate>
               </ListView.ItemTemplate>

@@ -47,7 +47,7 @@
     - `FEATURES_ja.md`: Electron 版を含む、機能ごとの対応状況の表です
 - `/python`: Python バインディング (`colopresso` パッケージ) です。 C 拡張 `_colopresso_ext.c` と `core.py` で構成され、 API は `python/README.md` に記載されています
 - `/cmake`: CMakeLists.txt から参照される CMake の構成ファイルです
-- `/utils`: リリース用更新メタデータ生成スクリプト (`*.mjs` とそのテスト。 `create_appcast.mjs` はネイティブ GUI 用), Electron 構成スクリプト, ライセンスヘッダ更新スクリプトです
+- `/utils`: リリース用更新メタデータ生成スクリプト (`*.mjs` とそのテスト。 `create_appcast.mjs` と `create_release_appcasts.mjs` はネイティブ GUI 用), Electron 構成スクリプト, ライセンスヘッダ更新スクリプトです
 - `/assets`: エンコーダーのテストに用いる画像ファイルを置いたディレクトリです
 - `/resources`: アイコンやスクリーンショットなどのリソースです
 - `/suppressions`: Valgrind の抑制ファイルです

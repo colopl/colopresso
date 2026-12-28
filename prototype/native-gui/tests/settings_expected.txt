@@ -1611,6 +1611,158 @@ profile: no format | プロファイルファイルにフォーマット情報�
 profile: no settings | プロファイルファイルの形式が不正です
 profile: broken text | プロファイルファイルの形式が不正です
 profile: not an object | プロファイルファイルの形式が不正です
+options: defaults | 元のファイルと同じ場所に出力 | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/sub/A.webp | /x/a.webp
+  same names avif: /in/a.avif | /in/sub/A.avif | /x/a.avif
+  same names pngx: /in/a_optimized.png | /in/sub/A_optimized.png | /x/a_optimized.png
+  file and folder webp: /in/a.webp | /x/b.webp
+  file and folder avif: /in/a.avif | /x/b.avif
+  file and folder pngx: /in/a_optimized.png | /x/b_optimized.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: settings of the Electron app | 元のファイルと同じ場所に出力 / 元の PNG を削除 / 複数ファイルは ZIP で保存 | threads=1,6,6
+stored: threads=6 webpOff=1 delete=1 zip=1 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,other,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp! | /in/sub/b.webp!
+  folder avif: /in/a.avif! | /in/sub/b.avif!
+  folder pngx: /in/a.png | /in/sub/b.PNG
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp zip: a.webp | c.d.webp
+  files avif zip: a.avif | c.d.avif
+  files pngx zip: a.png | c.d.png
+  same names webp zip: a.webp | A (2).webp | a (3).webp
+  same names avif zip: a.avif | A (2).avif | a (3).avif
+  same names pngx zip: a.png | A (2).png | a (3).png
+  file and folder webp: /in/a.webp | /x/b.webp!
+  file and folder avif: /in/a.avif | /x/b.avif!
+  file and folder pngx: /in/a_optimized.png | /x/b.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: output folder | 出力先: /out | threads=0,0,0
+stored: threads=0 webpOff=0 delete=1 zip=1 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /out/a.webp | /out/sub/b.webp
+  folder avif: /out/a.avif | /out/sub/b.avif
+  folder pngx: /out/a.png | /out/sub/b.png
+  one file webp: /out/a.webp
+  one file avif: /out/a.avif
+  one file pngx: /out/a.png
+  files webp: /out/a.webp | /out/c.d.webp
+  files avif: /out/a.avif | /out/c.d.avif
+  files pngx: /out/a.png | /out/c.d.png
+  same names webp: /out/a.webp | /out/A (2).webp | /out/a (3).webp
+  same names avif: /out/a.avif | /out/A (2).avif | /out/a (3).avif
+  same names pngx: /out/a.png | /out/A (2).png | /out/a (3).png
+  file and folder webp: /out/a.webp | /out/b.webp
+  file and folder avif: /out/a.avif | /out/b.avif
+  file and folder pngx: /out/a.png | /out/b.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: output folder without a path | 元のファイルと同じ場所に出力 | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/sub/A.webp | /x/a.webp
+  same names avif: /in/a.avif | /in/sub/A.avif | /x/a.avif
+  same names pngx: /in/a_optimized.png | /in/sub/A_optimized.png | /x/a_optimized.png
+  file and folder webp: /in/a.webp | /x/b.webp
+  file and folder avif: /in/a.avif | /x/b.avif
+  file and folder pngx: /in/a_optimized.png | /x/b_optimized.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: output folder with the originals | 出力先: /in | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/A (2).webp | /in/a (3).webp
+  same names avif: /in/a.avif | /in/A (2).avif | /in/a (3).avif
+  same names pngx: /in/a_optimized.png | /in/A (2)_optimized.png | /in/a (3)_optimized.png
+  file and folder webp: /in/a.webp | /in/b.webp
+  file and folder avif: /in/a.avif | /in/b.avif
+  file and folder pngx: /in/a_optimized.png | /in/b.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: values of another type | 元のファイルと同じ場所に出力 | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/sub/A.webp | /x/a.webp
+  same names avif: /in/a.avif | /in/sub/A.avif | /x/a.avif
+  same names pngx: /in/a_optimized.png | /in/sub/A_optimized.png | /x/a_optimized.png
+  file and folder webp: /in/a.webp | /x/b.webp
+  file and folder avif: /in/a.avif | /x/b.avif
+  file and folder pngx: /in/a_optimized.png | /x/b_optimized.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: negative and fractional threads | 元のファイルと同じ場所に出力 | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/sub/A.webp | /x/a.webp
+  same names avif: /in/a.avif | /in/sub/A.avif | /x/a.avif
+  same names pngx: /in/a_optimized.png | /in/sub/A_optimized.png | /x/a_optimized.png
+  file and folder webp: /in/a.webp | /x/b.webp
+  file and folder avif: /in/a.avif | /x/b.avif
+  file and folder pngx: /in/a_optimized.png | /x/b_optimized.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: too many threads | 元のファイルと同じ場所に出力 | threads=0,1024,1024
+stored: threads=1024 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/sub/A.webp | /x/a.webp
+  same names avif: /in/a.avif | /in/sub/A.avif | /x/a.avif
+  same names pngx: /in/a_optimized.png | /in/sub/A_optimized.png | /x/a_optimized.png
+  file and folder webp: /in/a.webp | /x/b.webp
+  file and folder avif: /in/a.avif | /x/b.avif
+  file and folder pngx: /in/a_optimized.png | /x/b_optimized.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
 size 0 = 0 B
 size 1 = 1.0 B
 size 1023 = 1023.0 B

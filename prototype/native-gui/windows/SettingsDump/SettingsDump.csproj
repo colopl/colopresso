@@ -9,7 +9,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\App\Settings.cs;..\App\NativeCore.cs;..\App\SettingsStore.cs" />
+    <Compile Include="..\App\Settings.cs;..\App\NativeCore.cs;..\App\SettingsStore.cs;..\App\OutputPlan.cs" />
     <None Include="..\..\shared\*.json" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(CoreFile)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

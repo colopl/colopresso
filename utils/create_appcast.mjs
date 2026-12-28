@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const REQUIRED_OPTIONS = ['version', 'os', 'archive', 'url', 'notes', 'release-url', 'output'];
 const PKCS8_ED25519_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
 
-function parseArguments(argumentsList) {
+export function parseArguments(argumentsList, requiredOptions) {
   const options = {};
 
   for (let index = 0; index < argumentsList.length; index += 2) {
@@ -34,7 +34,7 @@ function parseArguments(argumentsList) {
     options[option.slice(2)] = value;
   }
 
-  for (const required of REQUIRED_OPTIONS) {
+  for (const required of requiredOptions) {
     if (!options[required]) {
       throw new Error(`Missing required option --${required}`);
     }
@@ -48,7 +48,7 @@ function escapeXml(value) {
 }
 
 // The key is the base64 text of the 32-byte seed, as `generate_keys -x` of Sparkle writes it.
-function readPrivateKey(text) {
+export function readPrivateKey(text) {
   const seed = Buffer.from((text ?? '').trim(), 'base64');
 
   if (seed.length !== 32) {
@@ -122,7 +122,7 @@ export async function createAppcast({ version, os, archive, url, notes, releaseU
 }
 
 async function main() {
-  const options = parseArguments(process.argv.slice(2));
+  const options = parseArguments(process.argv.slice(2), REQUIRED_OPTIONS);
   await createAppcast({
     ...options,
     releaseUrl: options['release-url'],

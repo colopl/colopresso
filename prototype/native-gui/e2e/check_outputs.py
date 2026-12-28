@@ -12,9 +12,25 @@
 import importlib.util
 import pathlib
 import sys
+import zipfile
 
 sys.dont_write_bytecode = True
 CHECKER = pathlib.Path(__file__).resolve().parents[3] / "app/electron/e2e/check_outputs.py"
+
+
+def check_archive(checks, folder, archive):
+    """The results are in the archive only, not next to the originals."""
+    sizes = {f"{path.stem}.webp": checks.png_info(path.read_bytes())[:2] for path in folder.glob("*.png")}
+    left = sorted(path.name for path in folder.iterdir())
+
+    if not archive.exists():
+        print(f"MISSING {archive.name}")
+        return 1
+    with zipfile.ZipFile(archive) as bundle:
+        found = {name: checks.webp_size(bundle.read(name)) for name in bundle.namelist()}
+    valid = found == sizes and left == ["128x128.png", "example.png"]
+    print(f"{'OK ' if valid else 'BAD'} {archive.name} {found}, left in the folder: {left}")
+    return 0 if valid else 1
 
 
 def main():
@@ -38,8 +54,31 @@ def main():
                 continue
             failures += checks.check(label, str(output), checks.png_info(source.read_bytes())[:2])
 
+    asset = pathlib.Path(__file__).resolve().parents[3] / "assets/128x128.png"
+    size = checks.png_info(asset.read_bytes())[:2]
+
+    # Only these files may exist afterwards. A file that must have changed is followed by True.
+    for scenario, expected in {
+        "output-folder": {"128x128.png": False, "sub/128x128.png": False},
+        "output-folder-results": {"128x128.png": True, "sub/128x128.png": True},
+        "delete-originals": {"lower.png": True, "upper.PNG": True},
+    }.items():
+        found = {path.relative_to(root / scenario).as_posix(): path for path in (root / scenario).rglob("*") if path.is_file()}
+        checked += len(expected)
+        if found.keys() != expected.keys():
+            print(f"BAD {scenario} contains {sorted(found)}")
+            failures += 1
+        for name in sorted(found.keys() & expected.keys()):
+            failures += checks.check(f"{scenario}/{name}", str(found[name]), size)
+            if (found[name].read_bytes() != asset.read_bytes()) != expected[name]:
+                print(f"BAD {scenario}/{name} is {'the original' if expected[name] else 'changed'}")
+                failures += 1
+
+    checked += 1
+    failures += check_archive(checks, root / "zip", root / "results.zip")
+
     print(f"{checked} output(s) checked, {failures} problem(s)")
-    return 1 if failures or checked != 21 else 0
+    return 1 if failures or checked != 28 else 0
 
 
 if __name__ == "__main__":

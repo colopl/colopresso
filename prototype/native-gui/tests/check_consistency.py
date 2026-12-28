@@ -27,13 +27,14 @@ SOURCES = {
 # ContentDialog names its own buttons, so the Windows app cannot set these. On macOS Sparkle shows the update
 # window, and the check is a command of the app menu.
 PLATFORM_ONLY_IDS = {
-    "macos": {"settingsApply", "settingsCancel", "settingsReset"},
+    "macos": {"settingsApply", "settingsCancel", "settingsReset", "optionsClose"},
     "windows": {"checkForUpdates", "releaseNotes", "updateMessage"},
 }
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef\u3000-\u303f]")
-# CreateButton, ProfileError and ProfileException take a key and look it up themselves.
+# These helpers take one key, or the keys of a text and its note, and look them up themselves.
+KEY_HELPERS = "CreateButton|CreateSection|ProfileError|ProfileException"
 STRING_CALL = re.compile(
-    r"""(?:Strings\.(?:text|Text|Format)|CreateButton|ProfileError|ProfileException)\(([^,)\[]*)|\.text\((?=")([^,)]*),"""
+    rf"""(?:Strings\.(?:text|Text|Format)|{KEY_HELPERS})\(([^,)\[]*)|\.text\((?=")([^,)]*),|\b(?:label|CreateRow)\(("\w+", (?:note: )?"\w+")"""
 )
 
 problems = []
@@ -77,7 +78,7 @@ def check_strings():
                 if JAPANESE.search(line):
                     report(place, "Japanese text belongs in shared/strings.json or shared/settings.json")
                 for match in STRING_CALL.finditer(line):
-                    for key in re.findall(r"""["'](\w+)["']""", match[1] or match[2] or ""):
+                    for key in re.findall(r"""["'](\w+)["']""", match[1] or match[2] or match[3] or ""):
                         used.add(key)
                         if key not in defined:
                             report(place, f"shared/strings.json has no text {key!r} for {platform}")

@@ -12,7 +12,8 @@
 import Foundation
 
 // Prints the state of the settings after each step of tests/settings_cases.txt, and how the configs of
-// tests/config_cases.json and the files of tests/profile_cases.json are read and written.
+// tests/config_cases.json and the files of tests/profile_cases.json are read and written, and where the results of
+// tests/options_cases.json go.
 
 func flag(_ value: Bool) -> Int { value ? 1 : 0 }
 
@@ -81,6 +82,32 @@ for entry in profileCases as! [[String: String]] {
     } catch {
         print("profile: \(entry["name"]!) | \(error.localizedDescription)")
     }
+}
+
+let optionsCases = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[4]))) as! [String: [[String: Any]]]
+for entry in optionsCases["settings"]! {
+    let stored = entry["settings"] as! [String: Any]
+    var options = ConversionOptions(stored)
+    let threads = FormatDefinition.all.map { String(options.threads($0)) }.joined(separator: ",")
+    let merged = options.merged(into: stored)
+
+    print("options: \(entry["name"]!) | \(options.summary) | threads=\(threads)")
+    print(
+        "stored: threads=\(options.threadCount) webpOff=\(flag(options.disablesWebpThreads)) delete=\(flag(options.deletesOriginals))",
+        "zip=\(flag(options.createsZip)) keys=\(merged.keys.sorted().joined(separator: ","))",
+        "reads its own output: \(flag(ConversionOptions(merged) == options))")
+    for input in optionsCases["inputs"]! {
+        let files = (input["files"] as! [[Any]]).map { SourceFile(path: $0[0] as! String, relativePath: $0[1] as! String, isFromFolder: $0[2] as! Bool) }
+        for format in FormatDefinition.all {
+            let plan = OutputPlan(files, format, options)
+            let targets = plan.entries.map { $0.target + ($0.deletesOriginal ? "!" : "") }.joined(separator: " | ")
+            print("  \(input["name"]!) \(format.id)\(plan.isArchive ? " zip" : ""): \(targets)")
+        }
+    }
+    options.outputFolder = "/new"
+    print("  with a folder: \(options.summary) delete=\(flag(options.deletesOriginals)) zip=\(flag(options.createsZip))")
+    options.outputFolder = nil
+    print("  without it: \(options.summary)")
 }
 
 for bytes in [0, 1, 1023, 1024, 18313, 1_217_261, 12_967_788, 5_000_000_000] {

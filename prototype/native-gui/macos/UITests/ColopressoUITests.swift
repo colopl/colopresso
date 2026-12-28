@@ -148,6 +148,58 @@ final class ColopressoUITests: XCTestCase {
         attach(app.windows.firstMatch.screenshot(), "electron-settings")
     }
 
+    /// The settings of the Electron app name the folder. They also ask for the originals to be deleted, which the folder turns off.
+    func testOutputFolder() {
+        let app = launch(input: root + "/output-folder", data: root + "/data-output-folder")
+
+        waitForText(app, "optionsSummary", "出力先: " + root + "/output-folder-results")
+        window(app).buttons["selectFolder"].firstMatch.click()
+        waitForStatus(app, "完了: 2 件", timeout: 120)
+    }
+
+    func testDeleteOriginals() {
+        let app = launch(input: root + "/delete-originals")
+
+        window(app).staticTexts["format-PNG"].firstMatch.click()
+        openOptions(app)
+        window(app).switches["deleteOriginals"].firstMatch.click()
+        window(app).switches["specifyThreads"].firstMatch.click()
+        XCTAssertTrue(window(app).textFields["threadCount"].firstMatch.waitForExistence(timeout: 10), "the number of threads did not appear")
+        attach(app.windows.firstMatch.screenshot(), "conversion-options")
+        window(app).buttons["optionsClose"].firstMatch.click()
+        waitForText(app, "optionsSummary", "元のファイルと同じ場所に出力 / 元の PNG を削除")
+        window(app).buttons["selectFolder"].firstMatch.click()
+        waitForStatus(app, "完了: 2 件", timeout: 120)
+        attach(app.windows.firstMatch.screenshot(), "delete-originals")
+    }
+
+    func testZip() {
+        let app = launch(input: root + "/zip/128x128.png\n" + root + "/zip/example.png", archive: root + "/results.zip")
+
+        openOptions(app)
+        window(app).switches["createZip"].firstMatch.click()
+        window(app).buttons["optionsClose"].firstMatch.click()
+        window(app).buttons["selectFolder"].firstMatch.click()
+        waitForStatus(app, "ZIP ファイルを作成しました", timeout: 120)
+    }
+
+    func testCopyError() {
+        let app = launch(input: root + "/copy-error")
+
+        window(app).buttons["selectFolder"].firstMatch.click()
+        waitForStatus(app, "完了: 0 件 / 失敗: 1 件", timeout: 60)
+        attach(app.windows.firstMatch.screenshot(), "copy-error")
+        NSPasteboard.general.clearContents()
+        window(app).buttons["copyError"].firstMatch.click()
+        waitForStatus(app, "エラーメッセージをクリップボードにコピーしました", timeout: 10)
+        XCTAssertFalse((NSPasteboard.general.string(forType: .string) ?? "").isEmpty, "nothing was copied")
+    }
+
+    private func openOptions(_ app: XCUIApplication) {
+        window(app).buttons["conversionOptions"].firstMatch.click()
+        XCTAssertTrue(window(app).buttons["optionsClose"].firstMatch.waitForExistence(timeout: 10), "the options did not appear")
+    }
+
     /// The window of Sparkle appears by itself and shows the text of the GitHub release.
     func testUpdateNotes() throws {
         let feed = try XCTUnwrap(ProcessInfo.processInfo.environment["E2E_FEED"], "E2E_FEED is not set")
@@ -169,10 +221,11 @@ final class ColopressoUITests: XCTestCase {
     }
 
     /// Every start gets settings of its own, unless a test passes a folder.
-    private func launch(input: String?, data: String? = nil, feed: String? = nil) -> XCUIApplication {
+    private func launch(input: String?, data: String? = nil, feed: String? = nil, archive: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["COLOPRESSO_E2E_DATA_DIR"] = data ?? root + "/data-" + UUID().uuidString
         app.launchEnvironment[feed == nil ? "COLOPRESSO_DISABLE_UPDATER" : "COLOPRESSO_E2E_FEED"] = feed ?? "1"
+        app.launchEnvironment["COLOPRESSO_E2E_ZIP"] = archive
         if let input {
             app.launchEnvironment["COLOPRESSO_E2E_INPUT"] = input
         }

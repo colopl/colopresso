@@ -1163,6 +1163,31 @@ jobs:
             echo "Waiting for public release to be available... (${RETRY}/10)"
             sleep 2
           done
+      # The native apps show the text of the release from these files. "latest" is the only channel with a fixed
+      # address for them, and nothing is created until the signing key is registered.
+      - name: Create update feeds (native apps)
+        if: ${{ needs.Prepare.outputs.update_channel == 'latest' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_PRIVATE_KEY }}
+          UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+        run: |
+          PUBLIC_TAG="${{ needs.Prepare.outputs.full_version }}"
+
+          if test -z "${UPDATE_PRIVATE_KEY}"; then
+            echo "UPDATE_PRIVATE_KEY is not registered; skipping the update feeds."
+            exit 0
+          fi
+
+          gh release view "${PUBLIC_TAG}" --json body --jq .body > "${RUNNER_TEMP}/release-notes.md"
+          node "utils/create_release_appcasts.mjs" \
+            --version "${{ needs.Prepare.outputs.version }}" \
+            --tag "${PUBLIC_TAG}" \
+            --repository "${GITHUB_REPOSITORY}" \
+            --assets "artifacts" \
+            --notes "${RUNNER_TEMP}/release-notes.md" \
+            --minimum-macos "15.0" \
+            --output "artifacts"
       - name: Split assets
         run: |
           INTERNAL_RAW="${{ needs.Prepare.outputs.internal_channel_raw }}"

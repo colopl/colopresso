@@ -42,6 +42,11 @@ final class SettingsStore {
         set { update("selectedFormat", newValue?.rawValue) }
     }
 
+    var options: ConversionOptions {
+        get { ConversionOptions(document["settings"] as? [String: Any] ?? [:]) }
+        set { update("settings", newValue.merged(into: document["settings"] as? [String: Any] ?? [:])) }
+    }
+
     subscript(format: OutputFormat) -> FormatSettings {
         get {
             let config = (formats[format.rawValue] as? [String: Any])?["config"] as? [String: Any]

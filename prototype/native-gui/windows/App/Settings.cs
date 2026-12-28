@@ -82,7 +82,9 @@ public sealed record QualityDefinition(string Field, QualityFollower? Follower);
 public sealed record LosslessDefinition(string Field, double Value);
 
 /// <summary>One entry of shared/formats.json. The position in the file is the CGUI_FORMAT value.</summary>
-public sealed record FormatDefinition(string Id, string Name, string Summary, string Suffix, QualityDefinition Quality, LosslessDefinition Lossless)
+/// <param name="Suffix">The end of the name for a result next to its original.</param>
+/// <param name="HasThreadCount">Whether the number of threads can be chosen.</param>
+public sealed record FormatDefinition(string Id, string Name, string Summary, string Suffix, string FileExtension, bool HasThreadCount, QualityDefinition Quality, LosslessDefinition Lossless)
 {
     public static FormatDefinition[] All { get; } = SharedResource.Load("formats", SharedJson.Default.FormatDefinitionArray);
 }
@@ -311,7 +313,7 @@ public sealed class FormatSettings
     /// <summary>Whether both are stored in the same way. Values without an effect, such as the level of an automatic dither, may differ.</summary>
     public bool IsEquivalentTo(FormatSettings other) => JsonNode.DeepEquals(ToConfig(), other.ToConfig());
 
-    private static double? Number(JsonNode? node) => node?.GetValueKind() == JsonValueKind.Number ? node.GetValue<double>() : null;
+    internal static double? Number(JsonNode? node) => node?.GetValueKind() == JsonValueKind.Number ? node.GetValue<double>() : null;
 
     private static IEnumerable<ProtectedColor> Colors(JsonNode? node)
     {

@@ -36,6 +36,7 @@ struct ContentView: View {
     @State private var isDark = false
     @State private var isTargeted = false
     @State private var showsAdvancedSettings = false
+    @State private var showsOptions = false
 
     private var selection: Binding<OutputFormat?> {
         Binding(
@@ -65,6 +66,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showsAdvancedSettings) {
             AdvancedSettingsView(settings: model.current, store: model.store) { model.current = $0 }
+        }
+        .sheet(isPresented: $showsOptions) {
+            ConversionOptionsView(options: $model.options)
         }
     }
 
@@ -182,6 +186,16 @@ struct ContentView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("changedCount")
             }
+            LabeledContent {
+                Button(Strings.text("openConversionOptions")) { showsOptions = true }
+                    .accessibilityIdentifier("conversionOptions")
+            } label: {
+                Text(model.options.summary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("optionsSummary")
+            }
         }
         .disabled(model.isRunning)
     }
@@ -194,7 +208,7 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity, minHeight: 60)
             } else {
                 ForEach(model.items) { item in
-                    FileRow(item: item)
+                    FileRow(item: item, onCopyError: model.copyError)
                 }
                 .accessibilityIdentifier("files")
             }
@@ -220,7 +234,7 @@ struct ContentView: View {
 
     private func pickFolder() {
         if let path = ProcessInfo.processInfo.environment["COLOPRESSO_E2E_INPUT"] {
-            model.start([URL(fileURLWithPath: path)])
+            model.start(path.split(separator: "\n").map { URL(fileURLWithPath: String($0)) })
             return
         }
 
@@ -251,6 +265,7 @@ struct FormatIcon: View {
 
 struct FileRow: View {
     let item: FileItem
+    let onCopyError: (String) -> Void
 
     var body: some View {
         HStack(spacing: 12) {
@@ -279,7 +294,8 @@ struct FileRow: View {
         case .processing: return Strings.text("fileProcessing")
         case .failed(let message): return message
         case .done:
-            return "\(Strings.size(item.inputSize)) → \(Strings.size(item.outputSize))"
+            let sizes = (Strings.size(item.inputSize), Strings.size(item.outputSize))
+            return Strings.text("sizeAndTime", ["inputSize": sizes.0, "outputSize": sizes.1, "timeMs": item.milliseconds])
         }
     }
 
@@ -287,7 +303,15 @@ struct FileRow: View {
         switch item.state {
         case .waiting: Image(systemName: "clock").foregroundStyle(.tertiary)
         case .processing: ProgressView().controlSize(.small)
-        case .failed: Text(Strings.text("fileFailed")).font(.callout.weight(.semibold)).foregroundStyle(.red)
+        case .failed(let message):
+            Button {
+                onCopyError(message)
+            } label: {
+                Label(Strings.text("fileFailed"), systemImage: "doc.on.doc").font(.callout.weight(.semibold)).foregroundStyle(.red)
+            }
+            .buttonStyle(.plain)
+            .help(Strings.text("copyErrorHint"))
+            .accessibilityIdentifier("copyError")
         case .done:
             let color: Color = item.outputSize < item.inputSize ? .green : .orange
             Text(Strings.change(from: item.inputSize, to: item.outputSize))

@@ -38,15 +38,18 @@ typedef struct {
     double value;
 } cgui_option_t;
 
+typedef struct cgui_zip cgui_zip_t;
+
 /*
  * Converts one PNG held in memory. Settings that are not listed keep the library default.
- * protected_colors holds protected_color_count RGBA quadruplets (up to 256). Returns 0 on success,
+ * protected_colors holds protected_color_count RGBA quadruplets (up to 256). thread_count is
+ * limited to cgui_max_thread_count(), and 0 means cgui_thread_count(). Returns 0 on success,
  * otherwise a cpres_error_t value. Release *output with cgui_free().
  */
 COLOPRESSO_GUI_CORE_API extern int32_t
 cgui_convert(uint8_t format, const cgui_option_t *options, size_t option_count,
-             const uint8_t *protected_colors, size_t protected_color_count, const uint8_t *input,
-             size_t input_size, uint8_t **output, size_t *output_size);
+             const uint8_t *protected_colors, size_t protected_color_count, uint32_t thread_count,
+             const uint8_t *input, size_t input_size, uint8_t **output, size_t *output_size);
 /* Reads the library default of a setting. Returns false when the format has no such setting. */
 COLOPRESSO_GUI_CORE_API extern bool cgui_option_default(uint8_t format, const char *id,
                                                         double *value);
@@ -57,7 +60,22 @@ COLOPRESSO_GUI_CORE_API extern void cgui_format_change(uint64_t input_size, uint
                                                        char *text, size_t text_size);
 COLOPRESSO_GUI_CORE_API extern void cgui_free(uint8_t *data);
 COLOPRESSO_GUI_CORE_API extern const char *cgui_error_string(int32_t error);
+/* The number of threads that a conversion uses unless the user chooses another one. */
 COLOPRESSO_GUI_CORE_API extern uint32_t cgui_thread_count(void);
+COLOPRESSO_GUI_CORE_API extern uint32_t cgui_max_thread_count(void);
+
+/*
+ * Collects files in a ZIP archive in memory, without compression because images do not get smaller.
+ * The names are UTF-8 and must differ. cgui_zip_add() and cgui_zip_finish() return false when the
+ * memory or the 4 GiB of the format do not suffice. The data of cgui_zip_finish() belongs to the
+ * archive, which takes no more files after it.
+ */
+COLOPRESSO_GUI_CORE_API extern cgui_zip_t *cgui_zip_create(void);
+COLOPRESSO_GUI_CORE_API extern bool cgui_zip_add(cgui_zip_t *zip, const char *name,
+                                                 const uint8_t *data, size_t size);
+COLOPRESSO_GUI_CORE_API extern bool cgui_zip_finish(cgui_zip_t *zip, const uint8_t **data,
+                                                    size_t *size);
+COLOPRESSO_GUI_CORE_API extern void cgui_zip_destroy(cgui_zip_t *zip);
 
 #ifdef __cplusplus
 }

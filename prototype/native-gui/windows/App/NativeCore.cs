@@ -17,7 +17,12 @@ internal static unsafe partial class NativeCore
 {
     private const string Library = "colopresso_gui_core";
 
-    public static byte[] Convert(FormatSettings settings, byte[] input)
+    public static int ThreadCount => (int)cgui_thread_count();
+
+    public static int MaxThreadCount => (int)cgui_max_thread_count();
+
+    /// <param name="threads">0 lets the core choose.</param>
+    public static byte[] Convert(FormatSettings settings, int threads, byte[] input)
     {
         var colors = settings.ProtectedColors.SelectMany(color => new[] { color.Red, color.Green, color.Blue, color.Alpha }).ToArray();
         var options = settings.Values.Select(entry => new Option { Id = Marshal.StringToCoTaskMemUTF8(entry.Key), Value = entry.Value }).ToArray();
@@ -32,7 +37,7 @@ internal static unsafe partial class NativeCore
             {
                 var result = cgui_convert(
                     settings.Format, optionsPointer, (nuint)options.Length, colorsPointer, (nuint)colors.Length / 4,
-                    source, (nuint)input.Length, &output, &outputSize);
+                    (uint)threads, source, (nuint)input.Length, &output, &outputSize);
 
                 if (result != 0)
                 {
@@ -79,7 +84,7 @@ internal static unsafe partial class NativeCore
     [LibraryImport(Library)]
     private static partial int cgui_convert(
         byte format, Option* options, nuint optionCount, byte* protectedColors, nuint protectedColorCount,
-        byte* input, nuint inputSize, byte** output, nuint* outputSize);
+        uint threadCount, byte* input, nuint inputSize, byte** output, nuint* outputSize);
 
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
     [return: MarshalAs(UnmanagedType.U1)]
@@ -96,6 +101,60 @@ internal static unsafe partial class NativeCore
 
     [LibraryImport(Library)]
     private static partial nint cgui_error_string(int error);
+
+    [LibraryImport(Library)]
+    private static partial uint cgui_thread_count();
+
+    [LibraryImport(Library)]
+    private static partial uint cgui_max_thread_count();
+
+    [LibraryImport(Library)]
+    private static partial nint cgui_zip_create();
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    private static partial bool cgui_zip_add(nint zip, string name, byte* data, nuint size);
+
+    [LibraryImport(Library)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    private static partial bool cgui_zip_finish(nint zip, byte** data, nuint* size);
+
+    [LibraryImport(Library)]
+    private static partial void cgui_zip_destroy(nint zip);
+
+    /// <summary>Holds the converted files until the user chose a name for the archive.</summary>
+    public sealed class ZipArchive : IDisposable
+    {
+        private readonly nint _archive = cgui_zip_create();
+
+        public void Add(string name, byte[] content)
+        {
+            fixed (byte* data = content)
+            {
+                if (!cgui_zip_add(_archive, name, data, (nuint)content.Length))
+                {
+                    throw new IOException(Strings.Format("zipFailed", ("path", name)));
+                }
+            }
+        }
+
+        public void Write(string path)
+        {
+            byte* data;
+            nuint size;
+
+            if (!cgui_zip_finish(_archive, &data, &size))
+            {
+                throw new IOException(Strings.Format("zipFailed", ("path", path)));
+            }
+
+            using var file = File.Create(path);
+            using var content = new UnmanagedMemoryStream(data, (long)size);
+            content.CopyTo(file);
+        }
+
+        public void Dispose() => cgui_zip_destroy(_archive);
+    }
 
     private struct Option
     {
