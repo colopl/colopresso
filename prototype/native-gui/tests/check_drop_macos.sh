@@ -16,7 +16,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CORE_DIR="$(cd "$1" && pwd)"
 WORK_DIR="$(mktemp -d)"
-trap 'jobs -p | xargs kill 2> /dev/null || true; rm -rf "${WORK_DIR}"' EXIT
+trap 'rm -rf "${WORK_DIR}"' EXIT
 
 cp "${ROOT}"/shared/*.json "${WORK_DIR}/"
 mkdir -p "${WORK_DIR}/in/folder/sub"
@@ -44,6 +44,9 @@ for _ in $(seq 1 120); do
   kill -0 "$!" 2> /dev/null || break
   sleep 0.5
 done
+
+kill "$!" 2> /dev/null || true
+wait "$!" 2> /dev/null || true
 
 FOUND="$(cd "${WORK_DIR}/in" && find . -type f | LC_ALL=C sort | tr '\n' ' ')"
 if test "${FOUND}" != "./file.png ./file.webp ./folder/note.txt ./folder/sub/inner.PNG ./folder/sub/inner.webp "; then

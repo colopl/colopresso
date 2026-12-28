@@ -310,13 +310,22 @@ void Drop() => WithApp(null, (_, window) =>
             Mouse.Position = new Point(target.X + (step % 2), target.Y);
             Thread.Sleep(50);
         }
+        using var over = Capture.Screen();
+        over.ToFile(Path.Combine(shots, "drop-over.png"));
     }
     finally
     {
         Mouse.Up(MouseButton.Left);
     }
 
-    WaitForStatus(window, "完了: 2 件", TimeSpan.FromMinutes(1));
+    try
+    {
+        WaitForStatus(window, "完了: 2 件", TimeSpan.FromMinutes(1));
+    }
+    catch (TimeoutException error)
+    {
+        throw new TimeoutException($"{error.Message}; {source.Log}", error);
+    }
     Shoot(window, "drop");
     if (results.FirstOrDefault(path => !File.Exists(path)) is { } missing)
     {
@@ -485,6 +494,20 @@ internal sealed class DragSource : IDisposable
     };
 
     private readonly Thread _thread;
+    private readonly System.Collections.Concurrent.ConcurrentQueue<string> _log = new();
+    private string _last = "";
+
+    /// <summary>What happened to the drag, without repetitions.</summary>
+    public string Log => "drag: " + string.Join(", ", _log);
+
+    private void Add(string text)
+    {
+        if (text != _last)
+        {
+            _last = text;
+            _log.Enqueue(text);
+        }
+    }
 
     public DragSource(string[] paths, Point center)
     {
@@ -492,8 +515,13 @@ internal sealed class DragSource : IDisposable
 
         _form.Bounds = new Rectangle(center.X - 30, center.Y - 30, 60, 60);
         _form.Shown += (_, _) => shown.Set();
-        _form.MouseDown += (_, _) => _form.DoDragDrop(
-            new System.Windows.Forms.DataObject(System.Windows.Forms.DataFormats.FileDrop, paths), System.Windows.Forms.DragDropEffects.Copy);
+        _form.GiveFeedback += (_, args) => Add($"target answers {args.Effect}");
+        _form.QueryContinueDrag += (_, args) => Add($"drag goes on: {args.Action}");
+        _form.MouseDown += (_, _) =>
+        {
+            Add("pressed");
+            Add($"ended with {_form.DoDragDrop(new System.Windows.Forms.DataObject(System.Windows.Forms.DataFormats.FileDrop, paths), System.Windows.Forms.DragDropEffects.Copy)}");
+        };
 
         // OLE needs a thread of its own kind with a message loop.
         _thread = new Thread(() => System.Windows.Forms.Application.Run(_form)) { IsBackground = true };

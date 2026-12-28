@@ -22,6 +22,7 @@ internal static partial class NormalUser
     private const uint ScopeUser = 2;
     private const uint LevelNormalUser = 0x20000;
     private const uint LevelOpen = 1;
+    private const int TokenElevation = 20;
     private const int TokenIntegrityLevel = 25;
     private const uint GroupIntegrity = 0x20;
     private const uint UnicodeEnvironment = 0x400;
@@ -45,6 +46,11 @@ internal static partial class NormalUser
             Check(CreateProcessAsUser(
                 token, start.FileName, 0, 0, 0, false, UnicodeEnvironment, environment, Path.GetDirectoryName(start.FileName)!, ref startup, out var created));
             CloseHandle(created.Thread);
+
+            if (GetTokenInformation(token, TokenElevation, out var isElevated, sizeof(int), out _))
+            {
+                Console.WriteLine($"  the app is elevated: {isElevated != 0}, this driver: {Environment.IsPrivilegedProcess}");
+            }
 
             var process = Process.GetProcessById(created.ProcessId);
             CloseHandle(created.Process);
@@ -89,6 +95,10 @@ internal static partial class NormalUser
     [LibraryImport("advapi32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool SetTokenInformation(nint token, int kind, ref MandatoryLabel value, int size);
+
+    [LibraryImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetTokenInformation(nint token, int kind, out int value, int size, out int needed);
 
     [LibraryImport("advapi32.dll", EntryPoint = "CreateProcessAsUserW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     [return: MarshalAs(UnmanagedType.Bool)]
