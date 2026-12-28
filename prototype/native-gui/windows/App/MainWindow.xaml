@@ -14,7 +14,7 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <TitleBar x:Name="AppTitleBar" Title="colopresso" Subtitle="WinUI 3 試作">
+    <TitleBar x:Name="AppTitleBar" Title="colopresso" Subtitle="{x:Bind local:Strings.Text('prototype')}">
       <TitleBar.IconSource>
         <ImageIconSource ImageSource="ms-appx:///Assets/icon.png" />
       </TitleBar.IconSource>
@@ -30,16 +30,7 @@
         PaneDisplayMode="Left"
         SelectionChanged="OnFormatChanged">
       <NavigationView.MenuItems>
-        <NavigationViewItemHeader Content="出力形式" />
-        <NavigationViewItem AutomationProperties.AutomationId="format-WebP" Content="WebP" Tag="0">
-          <NavigationViewItem.Icon><FontIcon Glyph="&#xE774;" /></NavigationViewItem.Icon>
-        </NavigationViewItem>
-        <NavigationViewItem AutomationProperties.AutomationId="format-AVIF" Content="AVIF" Tag="1">
-          <NavigationViewItem.Icon><FontIcon Glyph="&#xE945;" /></NavigationViewItem.Icon>
-        </NavigationViewItem>
-        <NavigationViewItem AutomationProperties.AutomationId="format-PNG" Content="PNG" Tag="2">
-          <NavigationViewItem.Icon><FontIcon Glyph="&#xE790;" /></NavigationViewItem.Icon>
-        </NavigationViewItem>
+        <NavigationViewItemHeader Content="{x:Bind local:Strings.Text('outputFormat')}" />
       </NavigationView.MenuItems>
       <NavigationView.PaneFooter>
         <Button
@@ -50,7 +41,7 @@
             Click="OnThemeClick">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <FontIcon FontSize="14" Glyph="&#xE793;" />
-            <TextBlock Text="テーマ切替" />
+            <TextBlock Text="{x:Bind local:Strings.Text('toggleTheme')}" />
           </StackPanel>
         </Button>
       </NavigationView.PaneFooter>
@@ -92,13 +83,13 @@
               StrokeThickness="1.5" />
           <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
             <FontIcon FontSize="34" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE8B9;" />
-            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="PNG ファイルやフォルダをここにドロップ" />
+            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind local:Strings.Text('dropHint')}" />
             <Button
                 x:Name="SelectFolder"
                 HorizontalAlignment="Center"
                 AutomationProperties.AutomationId="selectFolder"
                 Click="OnSelectFolderClick"
-                Content="フォルダを選択…"
+                Content="{x:Bind local:Strings.Text('selectFolder')}"
                 Style="{ThemeResource AccentButtonStyle}" />
           </StackPanel>
         </Grid>
@@ -109,31 +100,37 @@
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <Slider
                 x:Name="Quality"
                 AutomationProperties.AutomationId="quality"
-                Header="品質"
+                Header="{x:Bind local:Strings.Text('quality')}"
                 Maximum="100"
-                Minimum="0" />
+                Minimum="0"
+                ValueChanged="OnQualityChanged" />
             <ComboBox
                 x:Name="PngMode"
                 Grid.Column="1"
                 Width="190"
                 AutomationProperties.AutomationId="pngMode"
-                Header="減色タイプ"
-                SelectedIndex="0">
-              <ComboBoxItem Content="256 色パレット" />
-              <ComboBoxItem Content="Limited RGBA4444" />
-              <ComboBoxItem Content="Reduced RGBA32" />
-            </ComboBox>
+                SelectionChanged="OnPngModeChanged" />
             <ToggleSwitch
                 x:Name="Lossless"
                 Grid.Column="2"
                 AutomationProperties.AutomationId="lossless"
-                Header="ロスレス圧縮"
-                OffContent="オフ"
-                OnContent="オン" />
+                Header="{x:Bind local:Strings.Text('lossless')}"
+                OffContent="{x:Bind local:Strings.Text('off')}"
+                OnContent="{x:Bind local:Strings.Text('on')}"
+                Toggled="OnLosslessToggled" />
+            <StackPanel Grid.Column="3" VerticalAlignment="Bottom" Spacing="4">
+              <TextBlock x:Name="ChangedCount" AutomationProperties.AutomationId="changedCount" Style="{StaticResource SecondaryTextStyle}" />
+              <Button
+                  x:Name="AdvancedSettings"
+                  AutomationProperties.AutomationId="advancedSettings"
+                  Click="OnAdvancedSettingsClick"
+                  Content="{x:Bind local:Strings.Text('openAdvancedSettings')}" />
+            </StackPanel>
           </Grid>
         </Border>
 
@@ -144,7 +141,7 @@
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Text="変換したファイルがここに表示されます" />
+                Text="{x:Bind local:Strings.Text('noFiles')}" />
             <ListView x:Name="Files" AutomationProperties.AutomationId="files" SelectionMode="None">
               <ListView.ItemTemplate>
                 <DataTemplate x:DataType="local:FileItem">
@@ -191,15 +188,19 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
-          <TextBlock x:Name="StatusText" VerticalAlignment="Center" AutomationProperties.AutomationId="statusText" Text="準備完了" />
+          <TextBlock x:Name="StatusText" VerticalAlignment="Center" AutomationProperties.AutomationId="statusText" Text="{x:Bind local:Strings.Text('statusReady')}" />
           <ProgressBar x:Name="Progress" Grid.Column="1" VerticalAlignment="Center" Visibility="Collapsed" />
           <Button
               x:Name="Cancel"
               Grid.Column="2"
               AutomationProperties.AutomationId="cancel"
               Click="OnCancelClick"
-              Content="キャンセル"
-              Visibility="Collapsed" />
+              Content="{x:Bind local:Strings.Text('cancel')}"
+              Visibility="Collapsed">
+            <Button.KeyboardAccelerators>
+              <KeyboardAccelerator Key="Escape" />
+            </Button.KeyboardAccelerators>
+          </Button>
         </Grid>
       </Grid>
     </NavigationView>

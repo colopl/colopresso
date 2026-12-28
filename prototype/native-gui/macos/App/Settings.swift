@@ -1,0 +1,325 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * This file is part of colopresso
+ *
+ * Copyright (C) 2025-2026 COLOPL, Inc.
+ *
+ * Author: Go Kudo <g-kudo@colopl.co.jp>
+ * Developed with AI (LLM) code assistance. See `NOTICE` for details.
+ */
+
+import ColopressoCore
+import Foundation
+import SwiftUI
+
+/// The JSON files in shared/ hold everything that must be the same on every platform.
+enum SharedResource {
+    static func load<Value: Decodable>(_ name: String) -> Value {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "json") else {
+            fatalError("\(name).json is missing")
+        }
+
+        do {
+            return try JSONDecoder().decode(Value.self, from: Data(contentsOf: url))
+        } catch {
+            fatalError("\(name).json is invalid: \(error)")
+        }
+    }
+}
+
+enum Strings {
+    private static let table: [String: String] = {
+        let groups: [String: [String: String]] = SharedResource.load("strings")
+        return (groups["common"] ?? [:]).merging(groups["macos"] ?? [:]) { $1 }
+    }()
+
+    static func text(_ key: String, _ arguments: [String: CustomStringConvertible] = [:]) -> String {
+        arguments.reduce(table[key] ?? key) { text, argument in
+            text.replacingOccurrences(of: "{\(argument.key)}", with: argument.value.description)
+        }
+    }
+
+    static func size(_ bytes: Int) -> String {
+        coreText { cgui_format_size(UInt64(bytes), $0, $1) }
+    }
+
+    static func change(from inputSize: Int, to outputSize: Int) -> String {
+        coreText { cgui_format_change(UInt64(inputSize), UInt64(outputSize), $0, $1) }
+    }
+
+    private static func coreText(_ write: (UnsafeMutablePointer<CChar>, Int) -> Void) -> String {
+        var buffer = [CChar](repeating: 0, count: 32)
+        write(&buffer, buffer.count)
+        return String(cString: buffer)
+    }
+}
+
+/// One entry of shared/formats.json. The position in the file is the CGUI_FORMAT value.
+struct FormatDefinition: Decodable {
+    struct Quality: Decodable {
+        struct Follower: Decodable {
+            let field: String
+            let offset: Double
+        }
+
+        let field: String
+        let follower: Follower?
+    }
+
+    struct Lossless: Decodable {
+        let field: String
+        let value: Double
+    }
+
+    let id: String
+    let name: String
+    let summary: String
+    let suffix: String
+    let quality: Quality
+    let lossless: Lossless
+
+    static let all: [FormatDefinition] = SharedResource.load("formats")
+}
+
+/// Definitions in shared/settings.json. The default values come from the library through the core.
+struct SettingCondition: Decodable {
+    let id: String
+    let values: [Double]
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case values = "in"
+    }
+}
+
+struct SettingVariant: Decodable {
+    let when: SettingCondition
+    let min: Double?
+    let max: Double?
+    let note: String?
+    let enabledWhen: SettingCondition?
+}
+
+struct SettingOption: Decodable {
+    let value: Double
+    let label: String
+    /// Other settings to change when the user selects this option. null means the library default.
+    let sets: [String: Double?]?
+}
+
+struct SettingField: Decodable, Identifiable {
+    enum Kind: String, Decodable {
+        case slider, number, toggle, select, colors
+    }
+
+    let id: String
+    let type: Kind
+    let label: String
+    let min: Double?
+    let max: Double?
+    let step: Double?
+    let note: String?
+    let options: [SettingOption]?
+    let visibleWhen: SettingCondition?
+    let enabledWhen: SettingCondition?
+    let variants: [SettingVariant]?
+
+    var fractionDigits: Int {
+        guard let step, step < 1 else { return 0 }
+        return step < 0.1 ? 2 : 1
+    }
+}
+
+struct SettingSection: Decodable, Identifiable {
+    let id: String
+    let label: String
+    let note: String?
+    let collapsed: Bool?
+    let visibleWhen: SettingCondition?
+    let enabledWhen: SettingCondition?
+    let fields: [SettingField]
+}
+
+struct ProtectedColor: Equatable, Identifiable {
+    let id = UUID()
+    var red: UInt8 = 0
+    var green: UInt8 = 0
+    var blue: UInt8 = 0
+    var alpha: UInt8 = 255
+
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.bytes == rhs.bytes }
+
+    var bytes: [UInt8] { [red, green, blue, alpha] }
+    var hex: String { String(format: "#%02X%02X%02X", red, green, blue) }
+
+    var color: Color {
+        get {
+            Color(
+                .sRGB, red: Double(red) / 255, green: Double(green) / 255, blue: Double(blue) / 255,
+                opacity: Double(alpha) / 255)
+        }
+        set {
+            guard let value = NSColor(newValue).usingColorSpace(.sRGB) else { return }
+            red = Self.byte(value.redComponent)
+            green = Self.byte(value.greenComponent)
+            blue = Self.byte(value.blueComponent)
+            alpha = Self.byte(value.alphaComponent)
+        }
+    }
+
+    private static func byte(_ component: CGFloat) -> UInt8 {
+        UInt8((Swift.min(Swift.max(component, 0), 1) * 255).rounded())
+    }
+}
+
+struct FormatSettings: Equatable {
+    static let maxProtectedColors = 256
+    private static let catalog: [String: [SettingSection]] = SharedResource.load("settings")
+
+    let format: OutputFormat
+    private(set) var values: [String: Double]
+    var protectedColors: [ProtectedColor] = []
+
+    init(format: OutputFormat) {
+        self.format = format
+        values = [:]
+        for field in Self.fields(format) where field.type != .colors {
+            values[field.id] = Self.libraryDefault(format, field)
+        }
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.format == rhs.format && lhs.protectedColors == rhs.protectedColors && lhs.values == rhs.values
+    }
+
+    static func sections(_ format: OutputFormat) -> [SettingSection] {
+        catalog[format.rawValue] ?? []
+    }
+
+    static func fields(_ format: OutputFormat) -> [SettingField] {
+        sections(format).flatMap(\.fields)
+    }
+
+    /// Rounds away the float error, such as 0.78 stored as 0.7799999713897705.
+    static func libraryDefault(_ format: OutputFormat, _ field: SettingField) -> Double {
+        var value = 0.0
+        guard cgui_option_default(format.coreValue, field.id, &value) else {
+            fatalError("the core does not know \(field.id)")
+        }
+
+        let scale = pow(10, Double(field.fractionDigits))
+        return (value * scale).rounded() / scale
+    }
+
+    subscript(id: String) -> Double {
+        get { values[id] ?? 0 }
+        set {
+            let changed = values[id] != newValue
+            values[id] = newValue
+            if changed {
+                applySideEffects(of: id, newValue)
+            }
+        }
+    }
+
+    var changedText: String {
+        changedCount == 0 ? Strings.text("allDefaults") : Strings.text("changedCount", ["count": changedCount])
+    }
+
+    /// The quality slider of the main window.
+    var quality: Double {
+        get { self[format.definition.quality.field] }
+        set {
+            let quality = format.definition.quality
+            let value = newValue.rounded()
+
+            self[quality.field] = value
+            if let follower = quality.follower {
+                self[follower.field] = max(value + follower.offset, 0)
+            }
+        }
+    }
+
+    /// The lossless switch of the main window.
+    var lossless: Bool {
+        get { self[format.definition.lossless.field] == format.definition.lossless.value }
+        set {
+            let lossless = format.definition.lossless
+            self[lossless.field] = newValue ? lossless.value : 1 - lossless.value
+        }
+    }
+
+    var changedCount: Int {
+        Self.fields(format).filter { isVisible($0) && isChanged($0) }.count
+    }
+
+    /// The library default, or the value that the selected option of another setting implies.
+    func baseline(_ field: SettingField) -> Double {
+        for other in Self.fields(format) {
+            let selected = other.options?.first { $0.value == values[other.id] }
+            if let implied = selected?.sets?[field.id], let implied {
+                return implied
+            }
+        }
+        return Self.libraryDefault(format, field)
+    }
+
+    func isChanged(_ field: SettingField) -> Bool {
+        field.type == .colors ? !protectedColors.isEmpty : self[field.id] != baseline(field)
+    }
+
+    mutating func reset(_ field: SettingField) {
+        if field.type == .colors {
+            protectedColors = []
+        } else {
+            self[field.id] = baseline(field)
+        }
+    }
+
+    func isVisible(_ field: SettingField) -> Bool {
+        let section = Self.sections(format).first { $0.fields.contains { $0.id == field.id } }
+        return holds(section?.visibleWhen) && holds(field.visibleWhen)
+    }
+
+    func isEnabled(_ field: SettingField) -> Bool {
+        let section = Self.sections(format).first { $0.fields.contains { $0.id == field.id } }
+        return holds(section?.enabledWhen) && holds(field.enabledWhen) && holds(variant(field)?.enabledWhen)
+    }
+
+    func holds(_ condition: SettingCondition?) -> Bool {
+        guard let condition else { return true }
+        return condition.values.contains(self[condition.id])
+    }
+
+    func note(_ field: SettingField) -> String? {
+        variant(field)?.note ?? field.note
+    }
+
+    func range(_ field: SettingField) -> ClosedRange<Double> {
+        let variant = variant(field)
+        return (variant?.min ?? field.min ?? 0)...(variant?.max ?? field.max ?? Double(Int32.max))
+    }
+
+    private func variant(_ field: SettingField) -> SettingVariant? {
+        field.variants?.first { holds($0.when) }
+    }
+
+    private mutating func applySideEffects(of id: String, _ value: Double) {
+        guard let field = Self.fields(format).first(where: { $0.id == id }),
+            let sets = field.options?.first(where: { $0.value == value })?.sets
+        else { return }
+
+        for target in Self.fields(format) {
+            if let implied = sets[target.id] {
+                self[target.id] = implied ?? Self.libraryDefault(format, target)
+            }
+        }
+    }
+}
+
+extension SettingField {
+    func text(_ value: Double) -> String {
+        String(format: "%.\(fractionDigits)f", value)
+    }
+}

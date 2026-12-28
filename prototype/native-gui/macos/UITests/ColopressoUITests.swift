@@ -22,27 +22,28 @@ final class ColopressoUITests: XCTestCase {
         XCTAssertFalse(root.isEmpty, "E2E_DIR is not set")
     }
 
-    func testWebP() { convertFolder("webp", format: "WebP") }
-    func testAVIF() { convertFolder("avif", format: "AVIF") }
-    func testPngPalette256() { convertFolder("pngx-palette256", format: "PNG", mode: "256 色パレット") }
-    func testPngLimited() { convertFolder("pngx-limited", format: "PNG", mode: "Limited RGBA4444") }
-    func testPngReduced() { convertFolder("pngx-reduced", format: "PNG", mode: "Reduced RGBA32") }
+    func testWebp() { convertFolder("webp", format: "WebP") }
+    func testAvif() { convertFolder("avif", format: "AVIF") }
+    func testPngxPalette256() { convertFolder("pngx-palette256", format: "PNG", mode: "256 色パレット") }
+    func testPngxLimited() { convertFolder("pngx-limited", format: "PNG", mode: "Limited RGBA4444") }
+    func testPngxReduced() { convertFolder("pngx-reduced", format: "PNG", mode: "Reduced RGBA32") }
 
     /// Selects the folder in the real NSOpenPanel instead of using the test hook.
     func testRealFolderDialog() {
         let app = launch(input: nil)
 
         app.buttons["selectFolder"].firstMatch.click()
-        let panel = app.dialogs.firstMatch
+        // macOS 27 reports the panel as a window instead of a dialog, so only its identifier is reliable.
+        let panel = app.descendants(matching: .any)["open-panel"].firstMatch
         XCTAssertTrue(panel.waitForExistence(timeout: 30), "the open panel did not appear")
         app.typeKey("g", modifierFlags: [.command, .shift])
         Thread.sleep(forTimeInterval: 2)
         app.typeText(root + "/dialog")
         Thread.sleep(forTimeInterval: 1)
-        attach(XCUIScreen.main.screenshot(), "dialog")
+        attach(panel.screenshot(), "dialog")
         app.typeKey(.return, modifierFlags: [])
         Thread.sleep(forTimeInterval: 2)
-        app.typeKey(.return, modifierFlags: [])
+        panel.buttons["OKButton"].firstMatch.click()
         waitForStatus(app, "完了: 1 件", timeout: 120)
     }
 
@@ -57,6 +58,25 @@ final class ColopressoUITests: XCTestCase {
         let after = try brightness(app)
         attach(app.windows.firstMatch.screenshot(), "theme-switched")
         XCTAssertGreaterThan(abs(before - after), 0.3, "brightness \(before) -> \(after)")
+    }
+
+    func testAdvancedSettings() {
+        let app = launch(input: nil)
+
+        app.staticTexts["format-PNG"].firstMatch.click()
+        app.buttons["advancedSettings"].firstMatch.click()
+        let level = app.textFields["setting-pngx_level"].firstMatch
+        XCTAssertTrue(level.waitForExistence(timeout: 10), "the advanced settings did not appear")
+        attach(app.windows.firstMatch.screenshot(), "advanced-settings")
+
+        level.click()
+        level.typeKey("a", modifierFlags: .command)
+        level.typeText("9")
+        XCTAssertFalse(app.buttons["settingsApply"].firstMatch.isEnabled, "an out-of-range value can be applied")
+        level.typeKey("a", modifierFlags: .command)
+        level.typeText("3")
+        app.buttons["settingsApply"].firstMatch.click()
+        XCTAssertTrue(app.staticTexts["1 項目を変更"].firstMatch.waitForExistence(timeout: 10), "the change was not applied")
     }
 
     private func launch(input: String?) -> XCUIApplication {

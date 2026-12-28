@@ -16,43 +16,11 @@ import ImageIO
 import SwiftUI
 
 enum OutputFormat: String, CaseIterable, Identifiable {
-    case webp = "WebP"
-    case avif = "AVIF"
-    case png = "PNG"
+    case webp, avif, png
 
     var id: String { rawValue }
-
-    var coreValue: UInt8 {
-        switch self {
-        case .webp: return UInt8(CGUI_FORMAT_WEBP)
-        case .avif: return UInt8(CGUI_FORMAT_AVIF)
-        case .png: return UInt8(CGUI_FORMAT_PNG)
-        }
-    }
-
-    var outputSuffix: String {
-        switch self {
-        case .webp: return ".webp"
-        case .avif: return ".avif"
-        case .png: return "_optimized.png"
-        }
-    }
-
-    var defaultQuality: Double {
-        switch self {
-        case .webp: return 80
-        case .avif: return 50
-        case .png: return 95
-        }
-    }
-
-    var summary: String {
-        switch self {
-        case .webp: return "広い互換性"
-        case .avif: return "最高の圧縮率"
-        case .png: return "減色で最適化"
-        }
-    }
+    var coreValue: UInt8 { UInt8(FormatDefinition.all.firstIndex { $0.id == rawValue }!) }
+    var definition: FormatDefinition { FormatDefinition.all[Int(coreValue)] }
 
     var symbol: String {
         switch self {
@@ -71,22 +39,6 @@ enum OutputFormat: String, CaseIterable, Identifiable {
     }
 }
 
-enum PngMode: UInt8, CaseIterable, Identifiable {
-    case palette256 = 0
-    case limited = 1
-    case reduced = 2
-
-    var id: UInt8 { rawValue }
-
-    var label: String {
-        switch self {
-        case .palette256: return "256 色パレット"
-        case .limited: return "Limited RGBA4444"
-        case .reduced: return "Reduced RGBA32"
-        }
-    }
-}
-
 struct FileItem: Identifiable {
     enum State: Equatable {
         case waiting
@@ -101,19 +53,12 @@ struct FileItem: Identifiable {
     var inputSize = 0
     var outputSize = 0
     var thumbnail: NSImage?
-
-    var reductionText: String {
-        guard inputSize > 0 else { return "" }
-        let percent = (Double(outputSize) / Double(inputSize) - 1) * 100
-        return String(format: "%+.0f%%", percent)
-    }
 }
 
 struct ConversionRequest: Sendable {
     let format: UInt8
-    let quality: UInt8
-    let lossless: Bool
-    let mode: UInt8
+    let options: [String: Double]
+    let protectedColors: [UInt8]
     let suffix: String
 }
 
@@ -125,18 +70,20 @@ struct ConversionOutcome: Sendable {
 
 @MainActor
 final class ConversionModel: ObservableObject {
-    @Published var format: OutputFormat = .webp {
-        didSet { quality = format.defaultQuality }
-    }
-    @Published var quality: Double = OutputFormat.webp.defaultQuality
-    @Published var lossless = false
-    @Published var pngMode: PngMode = .palette256
+    @Published var format: OutputFormat = .webp
+    @Published private var settings = Dictionary(
+        uniqueKeysWithValues: OutputFormat.allCases.map { ($0, FormatSettings(format: $0)) })
     @Published private(set) var items: [FileItem] = []
     @Published private(set) var completed = 0
     @Published private(set) var isRunning = false
-    @Published private(set) var status = "準備完了"
+    @Published private(set) var status = Strings.text("statusReady")
 
     private var task: Task<Void, Never>?
+
+    var current: FormatSettings {
+        get { settings[format] ?? FormatSettings(format: format) }
+        set { settings[format] = newValue }
+    }
 
     func start(_ urls: [URL]) {
         guard !isRunning else { return }
@@ -146,15 +93,15 @@ final class ConversionModel: ObservableObject {
         completed = 0
 
         guard !files.isEmpty else {
-            status = "PNG ファイルが見つかりませんでした"
+            status = Strings.text("statusNoPng")
             return
         }
 
         let request = ConversionRequest(
-            format: format.coreValue, quality: UInt8(quality.rounded()), lossless: lossless,
-            mode: pngMode.rawValue, suffix: format.outputSuffix)
+            format: format.coreValue, options: current.values,
+            protectedColors: current.protectedColors.flatMap(\.bytes), suffix: format.definition.suffix)
         isRunning = true
-        status = "変換中"
+        status = Strings.text("statusRunning")
         task = Task { await run(request) }
     }
 
@@ -190,11 +137,11 @@ final class ConversionModel: ObservableObject {
         }
 
         if completed < items.count {
-            status = "キャンセルしました"
+            status = Strings.text("statusCanceled")
         } else if failures > 0 {
-            status = "完了: \(items.count - failures) 件 / 失敗: \(failures) 件"
+            status = Strings.text("statusDoneWithFailures", ["count": items.count - failures, "failures": failures])
         } else {
-            status = "完了: \(items.count) 件"
+            status = Strings.text("statusDone", ["count": items.count])
         }
         isRunning = false
     }
@@ -228,11 +175,13 @@ final class ConversionModel: ObservableObject {
             let input = try Data(contentsOf: url)
             var output: UnsafeMutablePointer<UInt8>?
             var outputSize = 0
+            let options = request.options.map { cgui_option_t(id: UnsafePointer(strdup($0.key)), value: $0.value) }
+            defer { options.forEach { free(UnsafeMutablePointer(mutating: $0.id)) } }
 
             outcome.inputSize = input.count
             let result = input.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) -> Int32 in
                 cgui_convert(
-                    request.format, request.quality, request.lossless, request.mode,
+                    request.format, options, options.count, request.protectedColors, request.protectedColors.count / 4,
                     buffer.bindMemory(to: UInt8.self).baseAddress, buffer.count, &output, &outputSize)
             }
             defer { cgui_free(output) }

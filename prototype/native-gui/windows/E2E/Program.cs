@@ -34,6 +34,7 @@ Run("pngx-limited", () => ConvertFolder("pngx-limited", "PNG", 1));
 Run("pngx-reduced", () => ConvertFolder("pngx-reduced", "PNG", 2));
 Run("real-folder-dialog", RealFolderDialog);
 Run("theme-switch", ThemeSwitch);
+Run("advanced-settings", AdvancedSettings);
 
 Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} scenario(s) failed");
 return failures == 0 ? 0 : 1;
@@ -130,6 +131,26 @@ void ThemeSwitch() => WithApp(null, (_, window) =>
     if (Math.Abs(before - after) < 0.3)
     {
         throw new InvalidOperationException($"brightness {before:0.00} -> {after:0.00}");
+    }
+});
+
+void AdvancedSettings() => WithApp(null, (_, window) =>
+{
+    Find(window, "format-PNG").Click();
+    Find(window, "advancedSettings").Click();
+    var level = Find(window, "setting-pngx_level").Patterns.RangeValue.Pattern;
+    Shoot(window, "advanced-settings");
+    if (level.Minimum.Value != 0 || level.Maximum.Value != 6)
+    {
+        throw new InvalidOperationException($"the level range is {level.Minimum.Value} to {level.Maximum.Value}");
+    }
+    level.SetValue(3);
+    Find(window, "PrimaryButton").Click();
+
+    var changed = Find(window, "changedCount");
+    if (!Retry.WhileFalse(() => changed.Name == "1 項目を変更", TimeSpan.FromSeconds(10)).Success)
+    {
+        throw new InvalidOperationException($"the change was not applied: \"{changed.Name}\"");
     }
 });
 

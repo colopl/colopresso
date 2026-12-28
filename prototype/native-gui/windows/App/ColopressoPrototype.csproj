@@ -22,6 +22,7 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="..\..\shared\*.json" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\..\..\resources\icon.png" Link="Assets\icon.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(CoreDir)\colopresso_gui_core.dll" Link="colopresso_gui_core.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

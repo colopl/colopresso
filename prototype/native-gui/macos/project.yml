@@ -17,6 +17,8 @@ targets:
     platform: macOS
     sources:
       - path: App
+      - path: ../shared
+        buildPhase: resources
       - path: ../../../resources/icon.png
         buildPhase: resources
       - path: ../../../app/electron/colopresso.icns

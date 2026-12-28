@@ -20,7 +20,7 @@ namespace Colopresso.Prototype;
 
 public sealed partial class FileItem : INotifyPropertyChanged
 {
-    private string _detail = "待機中";
+    private string _detail = Strings.Text("fileWaiting");
     private string _badge = "";
     private bool _isProcessing;
     private SolidColorBrush _badgeForeground = new(Color.FromArgb(255, 16, 137, 62));
@@ -55,7 +55,7 @@ public sealed partial class FileItem : INotifyPropertyChanged
 
     public void Begin()
     {
-        Detail = "処理中…";
+        Detail = Strings.Text("fileProcessing");
         IsProcessing = true;
     }
 
@@ -64,15 +64,15 @@ public sealed partial class FileItem : INotifyPropertyChanged
         var smaller = outputSize < inputSize;
 
         IsProcessing = false;
-        Detail = $"{FormatSize(inputSize)} → {FormatSize(outputSize)}";
-        SetBadge($"{((double)outputSize / inputSize - 1) * 100:+0;-0;0}%", smaller ? Color.FromArgb(255, 16, 137, 62) : Color.FromArgb(255, 202, 80, 16));
+        Detail = $"{NativeCore.FormatSize(inputSize)} → {NativeCore.FormatSize(outputSize)}";
+        SetBadge(NativeCore.FormatChange(inputSize, outputSize), smaller ? Color.FromArgb(255, 16, 137, 62) : Color.FromArgb(255, 202, 80, 16));
     }
 
     public void Fail(string message)
     {
         IsProcessing = false;
         Detail = message;
-        SetBadge("エラー", Color.FromArgb(255, 196, 43, 28));
+        SetBadge(Strings.Text("fileFailed"), Color.FromArgb(255, 196, 43, 28));
     }
 
     private void SetBadge(string text, Color color)
@@ -81,8 +81,6 @@ public sealed partial class FileItem : INotifyPropertyChanged
         BadgeBackground = new SolidColorBrush(Color.FromArgb(38, color.R, color.G, color.B));
         Badge = text;
     }
-
-    private static string FormatSize(long bytes) => bytes >= 1_000_000 ? $"{bytes / 1_000_000.0:0.0} MB" : $"{bytes / 1000.0:0.0} KB";
 
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {

@@ -11,7 +11,9 @@
 
 using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.Windows.Storage.Pickers;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Graphics;
@@ -20,16 +22,17 @@ namespace Colopresso.Prototype;
 
 public sealed partial class MainWindow : Window
 {
-    private static readonly (string Name, string Summary, string Suffix, double Quality)[] Formats =
-    [
-        ("WebP", "広い互換性", ".webp", 80),
-        ("AVIF", "最高の圧縮率", ".avif", 50),
-        ("PNG", "減色で最適化", "_optimized.png", 95),
-    ];
+    private const int PngFormat = 2;
+    private const string PngModeField = "pngx_lossy_type";
+
+    // Icons are the one part of a format that each platform chooses itself.
+    private static readonly string[] FormatGlyphs = ["\uE774", "\uE945", "\uE790"];
 
     private readonly ObservableCollection<FileItem> _items = [];
+    private readonly FormatSettings[] _settings = [.. FormatDefinition.All.Select((_, index) => new FormatSettings((byte)index))];
     private CancellationTokenSource? _cancellation;
     private int _format;
+    private bool _refreshing = true;
 
     public MainWindow()
     {
@@ -38,21 +41,92 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitleBar);
         AppWindow.Resize(new SizeInt32(980, 740));
         Files.ItemsSource = _items;
+
+        var mode = _settings[PngFormat].Fields.First(field => field.Id == PngModeField);
+        PngMode.Header = mode.Label;
+        foreach (var option in mode.Options!)
+        {
+            PngMode.Items.Add(option.Label);
+        }
+
+        for (var index = 0; index < FormatDefinition.All.Length; ++index)
+        {
+            var name = FormatDefinition.All[index].Name;
+            var item = new NavigationViewItem { Content = name, Tag = index, Icon = new FontIcon { Glyph = FormatGlyphs[index] } };
+
+            AutomationProperties.SetAutomationId(item, "format-" + name);
+            Nav.MenuItems.Add(item);
+        }
         Nav.SelectedItem = Nav.MenuItems[1];
     }
 
     private void OnFormatChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        if (args.SelectedItem is not NavigationViewItem { Tag: string tag })
+        if (args.SelectedItem is not NavigationViewItem { Tag: int format })
         {
             return;
         }
 
-        _format = int.Parse(tag);
-        FormatTitle.Text = Formats[_format].Name;
-        FormatSummary.Text = Formats[_format].Summary;
-        Quality.Value = Formats[_format].Quality;
-        PngMode.Visibility = _format == 2 ? Visibility.Visible : Visibility.Collapsed;
+        _format = format;
+        FormatTitle.Text = FormatDefinition.All[_format].Name;
+        FormatSummary.Text = FormatDefinition.All[_format].Summary;
+        PngMode.Visibility = _format == PngFormat ? Visibility.Visible : Visibility.Collapsed;
+        ShowSettings();
+    }
+
+    private void ShowSettings()
+    {
+        var settings = _settings[_format];
+
+        _refreshing = true;
+        Quality.Value = settings.Quality;
+        Lossless.IsOn = settings.Lossless;
+        if (_format == PngFormat)
+        {
+            PngMode.SelectedIndex = (int)settings[PngModeField];
+        }
+        Quality.IsEnabled = !Lossless.IsOn;
+        ChangedCount.Text = settings.ChangedText;
+        _refreshing = false;
+    }
+
+    private void OnQualityChanged(object sender, RangeBaseValueChangedEventArgs args)
+    {
+        if (!_refreshing)
+        {
+            _settings[_format].Quality = args.NewValue;
+            ShowSettings();
+        }
+    }
+
+    private void OnPngModeChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (!_refreshing && PngMode.SelectedIndex >= 0)
+        {
+            _settings[PngFormat][PngModeField] = PngMode.SelectedIndex;
+            ShowSettings();
+        }
+    }
+
+    private void OnLosslessToggled(object sender, RoutedEventArgs args)
+    {
+        if (!_refreshing)
+        {
+            _settings[_format].Lossless = Lossless.IsOn;
+            ShowSettings();
+        }
+    }
+
+    private async void OnAdvancedSettingsClick(object sender, RoutedEventArgs args)
+    {
+        var format = _format;
+        var dialog = new AdvancedSettingsDialog(_settings[format], Root.XamlRoot, Root.ActualTheme);
+
+        if (await dialog.ShowAsync() is { } settings)
+        {
+            _settings[format] = settings;
+            ShowSettings();
+        }
     }
 
     private void OnThemeClick(object sender, RoutedEventArgs args)
@@ -109,10 +183,12 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        // Hidden files are included and unreadable folders are skipped, as on macOS.
+        var enumeration = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 };
         var files = paths
-            .SelectMany(path => Directory.Exists(path) ? Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories) : [path])
+            .SelectMany(path => Directory.Exists(path) ? Directory.EnumerateFiles(path, "*", enumeration) : [path])
             .Where(path => path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
-            .Order(StringComparer.OrdinalIgnoreCase)
+            .Order(StringComparer.Ordinal)
             .ToList();
 
         _items.Clear();
@@ -121,15 +197,12 @@ public sealed partial class MainWindow : Window
 
         if (files.Count == 0)
         {
-            StatusText.Text = "PNG ファイルが見つかりませんでした";
+            StatusText.Text = Strings.Text("statusNoPng");
             return;
         }
 
-        var format = (byte)_format;
-        var quality = (byte)Math.Round(Quality.Value);
-        var lossless = Lossless.IsOn;
-        var mode = (byte)Math.Max(PngMode.SelectedIndex, 0);
-        var suffix = Formats[_format].Suffix;
+        var settings = _settings[_format].Clone();
+        var suffix = settings.Definition.Suffix;
         var failures = 0;
         var completed = 0;
 
@@ -150,7 +223,7 @@ public sealed partial class MainWindow : Window
                 var (inputSize, outputSize) = await Task.Run(() =>
                 {
                     var input = File.ReadAllBytes(item.FilePath);
-                    var output = NativeCore.Convert(format, quality, lossless, mode, input);
+                    var output = NativeCore.Convert(settings, input);
                     var target = Path.Combine(Path.GetDirectoryName(item.FilePath)!, Path.GetFileNameWithoutExtension(item.FilePath) + suffix);
 
                     File.WriteAllBytes(target, output);
@@ -168,9 +241,9 @@ public sealed partial class MainWindow : Window
 
         SetRunning(false, files.Count);
         _cancellation = null;
-        StatusText.Text = completed < files.Count ? "キャンセルしました"
-            : failures > 0 ? $"完了: {files.Count - failures} 件 / 失敗: {failures} 件"
-            : $"完了: {files.Count} 件";
+        StatusText.Text = completed < files.Count ? Strings.Text("statusCanceled")
+            : failures > 0 ? Strings.Format("statusDoneWithFailures", ("count", files.Count - failures), ("failures", failures))
+            : Strings.Format("statusDone", ("count", files.Count));
     }
 
     private void SetRunning(bool running, int total)
@@ -182,6 +255,7 @@ public sealed partial class MainWindow : Window
         Progress.Visibility = visibility;
         Cancel.Visibility = visibility;
         SelectFolder.IsEnabled = !running;
-        StatusText.Text = running ? "変換中" : StatusText.Text;
+        AdvancedSettings.IsEnabled = !running;
+        StatusText.Text = running ? Strings.Text("statusRunning") : StatusText.Text;
     }
 }

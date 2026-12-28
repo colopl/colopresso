@@ -28,6 +28,7 @@ struct ContentView: View {
     @StateObject private var model = ConversionModel()
     @State private var isDark = NSApplication.shared.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
     @State private var isTargeted = false
+    @State private var showsAdvancedSettings = false
 
     private var selection: Binding<OutputFormat?> {
         Binding(
@@ -48,22 +49,21 @@ struct ContentView: View {
         }
         .preferredColorScheme(isDark ? .dark : .light)
         .tint(model.format.tint)
+        .sheet(isPresented: $showsAdvancedSettings) {
+            AdvancedSettingsView(settings: model.current) { model.current = $0 }
+        }
     }
 
     private var sidebar: some View {
         List(selection: selection) {
-            Section("出力形式") {
+            Section(Strings.text("outputFormat")) {
                 ForEach(OutputFormat.allCases) { format in
                     HStack(spacing: 10) {
-                        Image(systemName: format.symbol)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 28, height: 28)
-                            .background(format.tint.gradient, in: RoundedRectangle(cornerRadius: 7))
+                        FormatIcon(format: format)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(format.rawValue).fontWeight(.medium)
-                                .accessibilityIdentifier("format-\(format.rawValue)")
-                            Text(format.summary).font(.caption).foregroundStyle(.secondary)
+                            Text(format.definition.name).fontWeight(.medium)
+                                .accessibilityIdentifier("format-\(format.definition.name)")
+                            Text(format.definition.summary).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     .padding(.vertical, 3)
@@ -79,7 +79,7 @@ struct ContentView: View {
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     Text("colopresso").font(.headline)
-                    Text("SwiftUI 試作").font(.caption).foregroundStyle(.secondary)
+                    Text(Strings.text("prototype")).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
             }
@@ -98,14 +98,14 @@ struct ContentView: View {
             .formStyle(.grouped)
             statusBar
         }
-        .navigationTitle(model.format.rawValue)
-        .navigationSubtitle(model.format.summary)
+        .navigationTitle(model.format.definition.name)
+        .navigationSubtitle(model.format.definition.summary)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     isDark.toggle()
                 } label: {
-                    Label("テーマ切替", systemImage: isDark ? "sun.max" : "moon")
+                    Label(Strings.text("toggleTheme"), systemImage: isDark ? "sun.max" : "moon")
                 }
                 .accessibilityIdentifier("themeButton")
             }
@@ -117,8 +117,8 @@ struct ContentView: View {
             Image(systemName: "photo.badge.arrow.down")
                 .font(.system(size: 38, weight: .light))
                 .foregroundStyle(model.format.tint.gradient)
-            Text("PNG ファイルやフォルダをここにドロップ").font(.title3.weight(.medium))
-            Button("フォルダを選択…", action: pickFolder)
+            Text(Strings.text("dropHint")).font(.title3.weight(.medium))
+            Button(Strings.text("selectFolder"), action: pickFolder)
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(model.isRunning)
@@ -140,39 +140,48 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var settings: some View {
-        Section("変換設定") {
-            if model.format == .png {
-                Picker("減色タイプ", selection: $model.pngMode) {
-                    ForEach(PngMode.allCases) { mode in
-                        Text(mode.label).tag(mode)
+        Section(Strings.text("settingsSection")) {
+            if model.format == .png, let field = FormatSettings.fields(.png).first(where: { $0.id == "pngx_lossy_type" }) {
+                Picker(field.label, selection: $model.current["pngx_lossy_type"]) {
+                    ForEach(field.options ?? [], id: \.value) { option in
+                        Text(option.label).tag(option.value)
                     }
                 }
                 .accessibilityIdentifier("pngMode")
             }
-            LabeledContent("品質") {
+            LabeledContent(Strings.text("quality")) {
                 HStack {
-                    Slider(value: $model.quality, in: 0...100)
+                    Slider(value: $model.current.quality, in: 0...100)
                         .accessibilityIdentifier("quality")
-                    Text("\(Int(model.quality.rounded()))").monospacedDigit().frame(width: 32, alignment: .trailing)
+                    Text("\(Int(model.current.quality))").monospacedDigit().frame(width: 32, alignment: .trailing)
                 }
             }
-            .disabled(model.lossless)
-            Toggle("ロスレス圧縮", isOn: $model.lossless)
+            .disabled(model.current.lossless)
+            Toggle(Strings.text("lossless"), isOn: $model.current.lossless)
                 .accessibilityIdentifier("lossless")
+            LabeledContent {
+                Button(Strings.text("openAdvancedSettings")) { showsAdvancedSettings = true }
+                    .accessibilityIdentifier("advancedSettings")
+            } label: {
+                Text(model.current.changedText)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("changedCount")
+            }
         }
         .disabled(model.isRunning)
     }
 
     @ViewBuilder private var files: some View {
-        Section("ファイル") {
+        Section(Strings.text("filesSection")) {
             if model.items.isEmpty {
-                Text("変換したファイルがここに表示されます")
+                Text(Strings.text("noFiles"))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 60)
             } else {
                 ForEach(model.items) { item in
                     FileRow(item: item)
                 }
+                .accessibilityIdentifier("files")
             }
         }
     }
@@ -182,7 +191,7 @@ struct ContentView: View {
             Text(model.status).foregroundStyle(.secondary).accessibilityIdentifier("statusText")
             if model.isRunning {
                 ProgressView(value: Double(model.completed), total: Double(max(model.items.count, 1)))
-                Button("キャンセル", action: model.cancel)
+                Button(Strings.text("cancel"), action: model.cancel)
                     .keyboardShortcut(.cancelAction)
                     .accessibilityIdentifier("cancel")
             } else {
@@ -213,6 +222,18 @@ struct ContentView: View {
     }
 }
 
+struct FormatIcon: View {
+    let format: OutputFormat
+
+    var body: some View {
+        Image(systemName: format.symbol)
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 28, height: 28)
+            .background(format.tint.gradient, in: RoundedRectangle(cornerRadius: 7))
+    }
+}
+
 struct FileRow: View {
     let item: FileItem
 
@@ -239,13 +260,11 @@ struct FileRow: View {
 
     private var detailText: String {
         switch item.state {
-        case .waiting: return "待機中"
-        case .processing: return "処理中…"
+        case .waiting: return Strings.text("fileWaiting")
+        case .processing: return Strings.text("fileProcessing")
         case .failed(let message): return message
         case .done:
-            let input = Int64(item.inputSize).formatted(.byteCount(style: .file))
-            let output = Int64(item.outputSize).formatted(.byteCount(style: .file))
-            return "\(input) → \(output)"
+            return "\(Strings.size(item.inputSize)) → \(Strings.size(item.outputSize))"
         }
     }
 
@@ -253,10 +272,10 @@ struct FileRow: View {
         switch item.state {
         case .waiting: Image(systemName: "clock").foregroundStyle(.tertiary)
         case .processing: ProgressView().controlSize(.small)
-        case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
+        case .failed: Text(Strings.text("fileFailed")).font(.callout.weight(.semibold)).foregroundStyle(.red)
         case .done:
             let color: Color = item.outputSize < item.inputSize ? .green : .orange
-            Text(item.reductionText)
+            Text(Strings.change(from: item.inputSize, to: item.outputSize))
                 .font(.callout.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(color)
                 .padding(.horizontal, 10).padding(.vertical, 4)
