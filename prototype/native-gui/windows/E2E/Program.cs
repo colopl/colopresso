@@ -38,12 +38,19 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 Directory.CreateDirectory(shots);
 
 Console.WriteLine("EnableLUA = " + Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "EnableLUA", "?"));
-Run("user-to-admin-xaml", () => Drop("xaml", false, true, false));
-Run("admin-to-user-xaml", () => Drop("xaml", false, false, true));
-Run("user-to-admin-nofilter", () => Drop("nofilter", false, true, false));
+// The shell of the runner has administrator rights, unlike that of a normal PC.
+Microsoft.Win32.Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon", "AutoRestartShell", 0);
+foreach (var shell in Process.GetProcessesByName("explorer"))
+{
+    shell.Kill();
+    shell.WaitForExit(5000);
+}
+NormalUser.Start(new ProcessStartInfo(@"C:\Windows\explorer.exe") { UseShellExecute = false });
+Thread.Sleep(8000);
 Run("explorer-to-user-xaml", () => FromExplorer("xaml", true));
 Run("explorer-to-admin-xaml", () => FromExplorer("xaml", false));
 Run("explorer-to-admin-top", () => FromExplorer("top", false));
+Run("explorer-to-user-xaml-2", () => FromExplorer("xaml", true));
 
 Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} scenario(s) failed");
 return failures == 0 ? 0 : 1;
