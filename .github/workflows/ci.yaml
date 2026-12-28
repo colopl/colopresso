@@ -411,6 +411,9 @@ jobs:
       - name: Install dependencies
         shell: pwsh
         run: pnpm install --frozen-lockfile
+      - name: Test advanced settings
+        shell: pwsh
+        run: node --test "app/shared/core/advancedSettingsModal.test.mjs"
       - name: Build Electron app (native addon)
         shell: pwsh
         run: |
@@ -534,6 +537,8 @@ jobs:
         uses: ./.github/actions/libaom-source
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Test advanced settings
+        run: node --test "app/shared/core/advancedSettingsModal.test.mjs"
       - name: Build Electron app (native addon)
         run: |
           cmake -B "build" -DCOLOPRESSO_ELECTRON_APP=ON -DCOLOPRESSO_ELECTRON_TARGETS="--mac" -DCOLOPRESSO_ELECTRON_ARCH="${{ matrix.arch.electron }}" ${{ matrix.arch.electron == 'x64' && '-DAOM_TARGET_CPU=generic' || '' }}

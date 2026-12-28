@@ -21,7 +21,7 @@ const sections: FormatSection[] = [
       { id: 'quality', type: 'number', min: 0, max: 100, defaultValue: 50, labelKey: 'formats.avif.fields.quality' },
       { id: 'alpha_quality', type: 'number', min: 0, max: 100, defaultValue: 100, labelKey: 'formats.avif.fields.alpha_quality' },
       { id: 'lossless', type: 'checkbox', defaultValue: false, labelKey: 'formats.avif.fields.lossless' },
-      { id: 'speed', type: 'number', min: 0, max: 10, defaultValue: 5, labelKey: 'formats.avif.fields.speed' },
+      { id: 'speed', type: 'number', min: 0, max: 10, defaultValue: 6, labelKey: 'formats.avif.fields.speed' },
     ],
   },
 ];
