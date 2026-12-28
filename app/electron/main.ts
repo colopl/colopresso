@@ -23,6 +23,7 @@ import { LanguageCode, TranslationParams } from '../shared/types';
 
 const CUSTOM_SCHEME = 'colopresso';
 const PNG_EXTENSION = '.png';
+const EXPORTED_SETTINGS_FILE = 'exported-settings.json';
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const shouldSkipAutoUpdate = process.env.COLOPRESSO_DISABLE_UPDATER === '1';
 type UpdateFlavor = 'public' | 'internal';
@@ -913,6 +914,20 @@ async function handleSaveJsonDialog(_event: IpcMainInvokeEvent, defaultFileName:
   }
 }
 
+async function handleExportSettings(_event: IpcMainInvokeEvent, settings: unknown): Promise<ElectronWriteResult> {
+  try {
+    if (typeof settings !== 'object' || settings === null || Array.isArray(settings)) {
+      throw new TypeError('The settings must be an object');
+    }
+
+    const json = JSON.stringify({ ...settings, appVersion: app.getVersion() }, null, 2);
+    await writeRegularFile(path.join(app.getPath('userData'), EXPORTED_SETTINGS_FILE), Buffer.from(`${json}\n`, 'utf8'));
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: extractErrorMessage(error) };
+  }
+}
+
 function registerIpcHandlers(): void {
   handleTrustedIpc('read-directory', handleReadDirectory);
   handleTrustedIpc('write-file', handleWriteFile);
@@ -923,6 +938,7 @@ function registerIpcHandlers(): void {
   handleTrustedIpc('save-file-dialog', handleSaveFileDialog);
   handleTrustedIpc('save-zip-dialog', handleSaveZipDialog);
   handleTrustedIpc('save-json-dialog', handleSaveJsonDialog);
+  handleTrustedIpc('export-settings', handleExportSettings);
   handleTrustedIpc('get-update-channel', () => getUpdateChannel());
   handleTrustedIpc('get-architecture', () => process.arch);
   handleTrustedIpc('get-architecture-info', () => ({

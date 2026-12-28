@@ -14,7 +14,7 @@ import Storage from '../core/storage';
 import { TranslationParams, LanguageCode } from '../types';
 import { bundles, translateForLanguage as translateForLanguageCore } from './core';
 
-const LANGUAGE_STORAGE_KEY = 'colopresso_ui_language';
+export const LANGUAGE_STORAGE_KEY = 'colopresso_ui_language';
 
 let currentLanguageRef: LanguageCode = getDefaultLanguage();
 

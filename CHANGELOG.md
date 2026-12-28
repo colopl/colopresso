@@ -29,6 +29,10 @@ Security fixes are listed first in each release and marked **[SECURITY]**.
 - **Changed:** The default AVIF speed is 6 instead of 5, the same as in the library, the CLI and Python.
   Encoding is faster, and the output differs from before. AVIF settings that were already applied, and
   saved profiles, keep their speed (#379).
+- **Added:** The app keeps a copy of its settings in `exported-settings.json` in its user data folder:
+  the settings, the selected format, the theme, the language, and the advanced settings and profiles of
+  each format. The storage of Chromium cannot be read by other apps, so this lets a later version that is
+  not based on Electron take the settings over. The file follows every change and a reset (#380).
 
 ## [15.0.2] - 2026-11-25
 

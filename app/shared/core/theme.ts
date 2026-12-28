@@ -13,7 +13,7 @@ import Storage from './storage';
 
 export type Theme = 'light' | 'dark';
 
-const THEME_STORAGE_KEY = 'colopresso_ui_theme';
+export const THEME_STORAGE_KEY = 'colopresso_ui_theme';
 
 type ThemeVariables = Record<string, string>;
 

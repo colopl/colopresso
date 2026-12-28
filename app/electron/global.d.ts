@@ -111,6 +111,7 @@ interface ElectronArchitectureInfo {
 
 interface ElectronAPI {
   getPathForFile?: (file: File) => string | undefined;
+  exportSettings?: (settings: object) => Promise<ElectronWriteResult>;
   saveJsonDialog?: (defaultFileName: string) => Promise<ElectronSaveDialogResult>;
   saveZipDialog?: (defaultFileName: string) => Promise<ElectronSaveDialogResult>;
   saveFileDialog: (defaultFileName: string) => Promise<ElectronSaveDialogResult>;

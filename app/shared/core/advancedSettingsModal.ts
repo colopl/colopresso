@@ -1423,7 +1423,7 @@ function acceptFieldValue(field: FormatField, value: unknown): unknown {
 
 // Profiles come from imported files and from storage, so each field of the format's schema takes
 // the profile's value only when it has the expected type, and the format's default otherwise.
-function sanitizeProfileConfig(format: FormatDefinition, raw: unknown): FormatOptions {
+export function sanitizeProfileConfig(format: FormatDefinition, raw: unknown): FormatOptions {
   const source = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const defaults = format.getDefaultOptions();
   const result: FormatOptions = {};
