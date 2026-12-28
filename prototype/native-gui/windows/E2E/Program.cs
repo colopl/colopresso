@@ -17,6 +17,7 @@ using System.Drawing;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
+using FlaUI.Core.Definitions;
 using FlaUI.Core.Input;
 using FlaUI.Core.Tools;
 using FlaUI.Core.WindowsAPI;
@@ -24,6 +25,7 @@ using FlaUI.UIA3;
 
 var (exe, root, shots) = (Path.GetFullPath(args[0]), Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
 var failures = 0;
+var current = "";
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 Directory.CreateDirectory(shots);
@@ -44,6 +46,7 @@ void Run(string name, Action scenario)
 {
     var watch = Stopwatch.StartNew();
 
+    current = name;
     try
     {
         scenario();
@@ -53,17 +56,25 @@ void Run(string name, Action scenario)
     {
         ++failures;
         Console.WriteLine($"FAIL {name} ({watch.Elapsed.TotalSeconds:0.0}s): {error}");
-        try
-        {
-            using var screen = Capture.Screen();
-            screen.ToFile(Path.Combine(shots, $"FAILED-{name}.png"));
-        }
-        catch (Exception captureError)
-        {
-            Console.WriteLine($"  screenshot failed: {captureError.Message}");
-        }
     }
 }
+
+void ShootFailure()
+{
+    try
+    {
+        using var screen = Capture.Screen();
+        screen.ToFile(Path.Combine(shots, $"FAILED-{current}.png"));
+    }
+    catch (Exception error)
+    {
+        Console.WriteLine($"  screenshot failed: {error.Message}");
+    }
+}
+
+string Describe(AutomationElement element) => string.Join(' ',
+    element.Properties.ControlType.ValueOrDefault, element.Properties.ClassName.ValueOrDefault,
+    $"id={element.Properties.AutomationId.ValueOrDefault}", $"\"{element.Properties.Name.ValueOrDefault}\"");
 
 void WithApp(string? input, Action<UIA3Automation, Window> action)
 {
@@ -85,6 +96,12 @@ void WithApp(string? input, Action<UIA3Automation, Window> action)
         window.SetForeground();
         ThrowIfCovered(automation, window, app.ProcessId);
         action(automation, window);
+    }
+    catch
+    {
+        // Taken before the app closes, so it shows what the scenario saw.
+        ShootFailure();
+        throw;
     }
     finally
     {
@@ -136,8 +153,19 @@ void RealFolderDialog() => WithApp(null, (automation, window) =>
         () => window.FindFirstDescendant(cf => cf.ByClassName("#32770")) ?? automation.GetDesktop().FindFirstChild(cf => cf.ByClassName("#32770")),
         TimeSpan.FromSeconds(30), TimeSpan.FromMilliseconds(250)).Result ?? throw new InvalidOperationException("the folder dialog did not appear");
     // The dialog stays empty while it looks for the folders of WSL, which can take a minute.
-    var edit = Retry.WhileNull(() => dialog.FindFirstDescendant(cf => cf.ByAutomationId("1152")), TimeSpan.FromSeconds(90)).Result
-        ?? throw new InvalidOperationException("no folder name box");
+    var edit = Retry.WhileNull(
+        () => dialog.FindFirstDescendant(cf => cf.ByAutomationId("1152").Or(cf.ByControlType(ControlType.Edit).And(cf.ByName("Folder:")))),
+        TimeSpan.FromSeconds(90)).Result;
+
+    if (edit is null)
+    {
+        Console.WriteLine($"  {Describe(dialog)} contains:");
+        foreach (var element in dialog.FindAllDescendants().Take(60))
+        {
+            Console.WriteLine($"    {Describe(element)}");
+        }
+        throw new InvalidOperationException("no folder name box");
+    }
 
     edit.AsTextBox().Text = Path.Combine(root, "dialog");
     Thread.Sleep(500);

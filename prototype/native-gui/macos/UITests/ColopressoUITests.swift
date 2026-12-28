@@ -35,7 +35,8 @@ final class ColopressoUITests: XCTestCase {
         let app = launch(input: nil)
 
         window(app).buttons["selectFolder"].firstMatch.click()
-        let panel = openPanel(app)
+        // The panel is a window of its own, not a dialog.
+        let panel = app.windows["open-panel"].firstMatch
         XCTAssertTrue(panel.waitForExistence(timeout: 120), "the open panel did not appear")
         app.typeKey("g", modifierFlags: [.command, .shift])
         Thread.sleep(forTimeInterval: 2)
@@ -86,14 +87,6 @@ final class ColopressoUITests: XCTestCase {
         app.windows.matching(NSPredicate(format: "identifier BEGINSWITH 'main'")).firstMatch
     }
 
-    /// macOS 27 reports the panel as a window, older versions as a dialog.
-    private func openPanel(_ app: XCUIApplication) -> XCUIElement {
-        if #available(macOS 27, *) {
-            return app.windows["open-panel"].firstMatch
-        }
-        return app.dialogs["open-panel"].firstMatch
-    }
-
     private func launch(input: String?) -> XCUIApplication {
         let app = XCUIApplication()
         if let input {
@@ -119,7 +112,8 @@ final class ColopressoUITests: XCTestCase {
                 app.typeKey(.downArrow, modifierFlags: [])
             }
             app.typeKey(.return, modifierFlags: [])
-            XCTAssertEqual(popUp.value as? String, mode)
+            let selected = expectation(for: NSPredicate(format: "value == %@", mode), evaluatedWith: popUp)
+            wait(for: [selected], timeout: 30)
         }
         window(app).buttons["selectFolder"].firstMatch.click()
         waitForStatus(app, "完了: 4 件", timeout: 600)
