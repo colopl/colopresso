@@ -10,6 +10,7 @@
  */
 
 import { getFormats } from '../../shared/formats';
+import { sanitizeProfileConfig } from '../../shared/core/advancedSettingsModal';
 import { configKey, loadSelectedFormatId } from '../../shared/core/configStore';
 import Storage, { addStorageChangeListener } from '../../shared/core/storage';
 import { THEME_STORAGE_KEY } from '../../shared/core/theme';
@@ -33,28 +34,40 @@ export interface ExportedSettings {
   formats: Record<string, ExportedFormat>;
 }
 
-function exportConfig(format: FormatDefinition, stored: unknown): FormatOptions | undefined {
-  if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) {
-    return undefined;
-  }
+function isStoredOptions(stored: unknown): stored is FormatOptions & { _schemaVersion?: unknown } {
+  return typeof stored === 'object' && stored !== null && !Array.isArray(stored);
+}
 
-  // The app ignores settings of another schema version, so they are not exported either.
-  const version = (stored as { _schemaVersion?: unknown })._schemaVersion;
-  if (version !== undefined && version !== SETTINGS_SCHEMA_VERSION) {
-    return undefined;
-  }
-
-  const normalized = format.normalizeOptions ? format.normalizeOptions(stored as FormatOptions) : (stored as FormatOptions);
+function exportOptions(format: FormatDefinition, options: FormatOptions): FormatOptions {
+  const normalized = format.normalizeOptions ? format.normalizeOptions(options) : options;
   const fieldIds = format.optionsSchema.flatMap((section) => section.fields.map((field) => field.id));
 
   return Object.fromEntries(fieldIds.filter((id) => normalized[id] !== undefined).map((id) => [id, normalized[id]]));
+}
+
+// Like loadFormatConfig, which uses the defaults unless the schema version matches.
+function exportConfig(format: FormatDefinition, stored: unknown): FormatOptions | undefined {
+  if (!isStoredOptions(stored) || stored._schemaVersion !== SETTINGS_SCHEMA_VERSION) {
+    return undefined;
+  }
+
+  return exportOptions(format, stored);
+}
+
+// The advanced settings also list profiles without a schema version, and check the type of each value.
+function exportProfile(format: FormatDefinition, stored: unknown): FormatOptions | undefined {
+  if (!isStoredOptions(stored) || (stored._schemaVersion !== undefined && stored._schemaVersion !== SETTINGS_SCHEMA_VERSION)) {
+    return undefined;
+  }
+
+  return exportOptions(format, sanitizeProfileConfig(format, stored));
 }
 
 async function exportFormat(format: FormatDefinition): Promise<ExportedFormat> {
   const storedProfiles = (await Storage.getJSON<Record<string, unknown>>(`profiles_${format.id}`, {})) ?? {};
   // An early version stored a single profile here, which the app no longer reads.
   const entries = '_formatId' in storedProfiles ? [] : Object.entries(storedProfiles);
-  const profiles = entries.map(([name, stored]) => [name, exportConfig(format, stored)] as const).filter((entry): entry is readonly [string, FormatOptions] => entry[1] !== undefined);
+  const profiles = entries.map(([name, stored]) => [name, exportProfile(format, stored)] as const).filter((entry): entry is readonly [string, FormatOptions] => entry[1] !== undefined);
 
   return { config: exportConfig(format, await Storage.getItem(configKey(format.id))), profiles: Object.fromEntries(profiles) };
 }

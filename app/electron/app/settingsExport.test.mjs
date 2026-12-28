@@ -35,7 +35,7 @@ after(() => server.close());
 
 const { collectSettings, startSettingsExport } = await server.ssrLoadModule('/electron/app/settingsExport.ts');
 const { default: Storage } = await server.ssrLoadModule('/shared/core/storage.ts');
-const { saveFormatConfig, saveSelectedFormatId } = await server.ssrLoadModule('/shared/core/configStore.ts');
+const { loadFormatConfig, saveFormatConfig, saveSelectedFormatId } = await server.ssrLoadModule('/shared/core/configStore.ts');
 const { getFormat } = await server.ssrLoadModule('/shared/formats/index.ts');
 const { SETTINGS_SCHEMA_VERSION } = await server.ssrLoadModule('/shared/types/index.ts');
 
@@ -57,11 +57,11 @@ test('settings, format settings and profiles are exported', async () => {
   const webp = getFormat('webp');
 
   await saveSelectedFormatId('avif');
-  await saveFormatConfig(webp, { ...webp.getDefaultOptions(), quality: 42 });
+  await saveFormatConfig(webp, { ...webp.getDefaultOptions(), quality: 42, method: '3' });
   await Storage.setItem('settings', { createZip: true, outputDirectoryPath: '/images' });
   await Storage.setItem('colopresso_ui_theme', 'dark');
   await Storage.setItem('colopresso_ui_language', 'ja-jp');
-  await Storage.setItem('profiles_webp', { 'My profile': { ...webp.getDefaultOptions(), method: '3', _formatId: 'webp', _schemaVersion: SETTINGS_SCHEMA_VERSION } });
+  await Storage.setItem('profiles_webp', { 'My profile': { ...webp.getDefaultOptions(), method: 3, _formatId: 'webp', _schemaVersion: SETTINGS_SCHEMA_VERSION } });
 
   const exported = await collectSettings();
 
@@ -69,8 +69,8 @@ test('settings, format settings and profiles are exported', async () => {
   assert.equal(exported.theme, 'dark');
   assert.equal(exported.language, 'ja-jp');
   assert.deepEqual(exported.settings, { createZip: true, outputDirectoryPath: '/images' });
-  assert.deepEqual(exported.formats.webp.config, { ...webp.getDefaultOptions(), quality: 42 });
   // Values that were stored as text get the type of the field, and the internal keys are left out.
+  assert.deepEqual(exported.formats.webp.config, { ...webp.getDefaultOptions(), quality: 42, method: 3 });
   assert.deepEqual(exported.formats.webp.profiles, { 'My profile': { ...webp.getDefaultOptions(), method: 3 } });
 });
 
@@ -86,6 +86,37 @@ test('data the app would ignore is not exported', async () => {
   assert.equal(exported.formats.webp.config, undefined);
   assert.deepEqual(exported.formats.webp.profiles, {});
   assert.deepEqual(exported.formats.avif.profiles, {});
+});
+
+test('a config without a schema version is not exported, but such a profile is', async () => {
+  const webp = getFormat('webp');
+  const options = { ...webp.getDefaultOptions(), quality: 42 };
+
+  await Storage.setItem('currentConfig_webp', options);
+  await Storage.setItem('profiles_webp', { unversioned: { ...options, _formatId: 'webp' } });
+
+  const exported = await collectSettings();
+
+  // The app falls back to the defaults for the config, but it lists the profile.
+  assert.deepEqual(await loadFormatConfig(webp), webp.getDefaultOptions());
+  assert.equal(exported.formats.webp.config, undefined);
+  assert.deepEqual(exported.formats.webp.profiles, { unversioned: options });
+});
+
+test('profile values of an unexpected type are exported as the defaults that the advanced settings show', async () => {
+  const webp = getFormat('webp');
+  const pngx = getFormat('pngx');
+
+  await Storage.setItem('profiles_webp', { imported: { quality: '42', _formatId: 'webp', _schemaVersion: SETTINGS_SCHEMA_VERSION } });
+  await Storage.setItem('profiles_pngx', {
+    imported: { pngx_lossy_enable: 'false', pngx_protected_colors: [{ r: 1, g: 2, b: 3 }, { r: 'red' }], _formatId: 'pngx', _schemaVersion: SETTINGS_SCHEMA_VERSION },
+  });
+
+  const { formats } = await collectSettings();
+
+  assert.equal(formats.webp.profiles.imported.quality, webp.getDefaultOptions().quality);
+  assert.equal(formats.pngx.profiles.imported.pngx_lossy_enable, pngx.getDefaultOptions().pngx_lossy_enable);
+  assert.deepEqual(formats.pngx.profiles.imported.pngx_protected_colors, [{ r: 1, g: 2, b: 3, a: 255 }]);
 });
 
 test('the file follows every change and ends with the last one', async () => {
