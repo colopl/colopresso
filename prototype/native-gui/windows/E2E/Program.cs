@@ -374,7 +374,8 @@ void FromExplorer(string mode, bool isUserApp) => WithApp(null, (automation, win
     Thread.Sleep(3000);
     window.Move(0, 0);
 
-    Process.Start("explorer.exe", folder);
+    NormalUser.Start(new ProcessStartInfo(@"C:\Windows\explorer.exe") { UseShellExecute = false, ArgumentList = { folder } });
+    Console.WriteLine("  shells: " + string.Join(", ", Process.GetProcessesByName("explorer").Select(shell => $"{shell.Id} elevated={NormalUser.IsElevated(shell.Id)}")));
     var explorer = Retry.WhileNull(() => automation.GetDesktop().FindFirstChild(cf => cf.ByClassName("CabinetWClass")), TimeSpan.FromSeconds(40), TimeSpan.FromMilliseconds(500)).Result
         ?? throw new InvalidOperationException("Explorer did not open");
     try
