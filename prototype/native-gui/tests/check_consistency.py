@@ -27,7 +27,10 @@ SOURCES = {
 # ContentDialog names its own buttons, so the Windows app cannot set these.
 PLATFORM_ONLY_IDS = {"macos": {"settingsApply", "settingsCancel", "settingsReset"}, "windows": set()}
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef\u3000-\u303f]")
-STRING_CALL = re.compile(r"""Strings\.(?:text|Text|Format)\(([^,)\[]*)|\.text\((?=")([^,)]*),""")
+# CreateButton, ProfileError and ProfileException take a key and look it up themselves.
+STRING_CALL = re.compile(
+    r"""(?:Strings\.(?:text|Text|Format)|CreateButton|ProfileError|ProfileException)\(([^,)\[]*)|\.text\((?=")([^,)]*),"""
+)
 
 problems = []
 

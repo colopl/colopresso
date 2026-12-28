@@ -87,6 +87,34 @@ final class ColopressoUITests: XCTestCase {
         app.windows.matching(NSPredicate(format: "identifier BEGINSWITH 'main'")).firstMatch
     }
 
+    func testProfiles() {
+        let app = launch(input: nil)
+
+        window(app).staticTexts["format-PNG"].firstMatch.click()
+        window(app).buttons["advancedSettings"].firstMatch.click()
+        let level = window(app).textFields["setting-pngx_level"].firstMatch
+        XCTAssertTrue(level.waitForExistence(timeout: 10), "the advanced settings did not appear")
+        level.click()
+        level.typeKey("a", modifierFlags: .command)
+        level.typeText("3")
+
+        window(app).buttons["profileSave"].firstMatch.click()
+        // The name field has the focus, and Return presses the default button.
+        Thread.sleep(forTimeInterval: 2)
+        app.typeText("fast")
+        app.typeKey(.return, modifierFlags: [])
+        waitForText(app, "settingsMessage", "プロファイル \"fast\" を保存しました")
+
+        window(app).buttons["settingsReset"].firstMatch.click()
+        waitForText(app, "settingsChanged", "すべて既定値")
+        let profiles = window(app).popUpButtons["profiles"].firstMatch
+        profiles.click()
+        app.typeKey(.downArrow, modifierFlags: [])
+        app.typeKey(.return, modifierFlags: [])
+        waitForText(app, "settingsChanged", "1 項目を変更")
+        attach(app.windows.firstMatch.screenshot(), "profiles")
+    }
+
     func testSettingsPersistence() {
         let data = root + "/data-" + UUID().uuidString
         let app = launch(input: nil, data: data)

@@ -12,7 +12,7 @@
 import Foundation
 
 // Prints the state of the settings after each step of tests/settings_cases.txt, and how the configs of
-// tests/config_cases.json are read and written.
+// tests/config_cases.json and the files of tests/profile_cases.json are read and written.
 
 func flag(_ value: Bool) -> Int { value ? 1 : 0 }
 
@@ -70,6 +70,17 @@ for entry in configCases as! [[String: Any]] {
     }
     let again = FormatSettings(format: settings.format, config: config)
     print("reads its own output: \(flag(again.values == settings.values && again.protectedColors == settings.protectedColors))")
+}
+
+let profileCases = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[3])))
+for entry in profileCases as! [[String: String]] {
+    do {
+        let settings = try ProfileFile.decode(Data(entry["text"]!.utf8), for: OutputFormat(rawValue: entry["format"]!)!)
+        let again = try ProfileFile.decode(ProfileFile.encode(settings), for: settings.format)
+        print("profile: \(entry["name"]!) | \(settings.changedText) | reads its own output: \(flag(again.isEquivalent(to: settings)))")
+    } catch {
+        print("profile: \(entry["name"]!) | \(error.localizedDescription)")
+    }
 }
 
 for bytes in [0, 1, 1023, 1024, 18313, 1_217_261, 12_967_788, 5_000_000_000] {

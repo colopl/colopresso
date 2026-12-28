@@ -1492,6 +1492,14 @@ pngx_palette256_tune_speed_max => 1
 pngx_palette256_tune_quality_min_floor => 90
 pngx_palette256_tune_quality_max_target => 100
 reads its own output: 1
+profile: current file | 1 項目を変更 | reads its own output: 1
+profile: file of the first versions | 1 項目を変更 | reads its own output: 1
+profile: another format | このプロファイルは PNG 用です。現在選択中のフォーマット (WebP) では読み込めません。
+profile: another version | 設定ファイルのバージョンが現在のアプリケーションと互換性がありません。
+profile: no format | プロファイルファイルにフォーマット情報がありません
+profile: no settings | プロファイルファイルの形式が不正です
+profile: broken text | プロファイルファイルの形式が不正です
+profile: not an object | プロファイルファイルの形式が不正です
 size 0 = 0 B
 size 1 = 1.0 B
 size 1023 = 1023.0 B

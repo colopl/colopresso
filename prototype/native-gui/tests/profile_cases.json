@@ -1,0 +1,10 @@
+[
+  {"name": "current file", "format": "webp", "text": "{\"version\": 2, \"format\": \"webp\", \"config\": {\"quality\": 42}}"},
+  {"name": "file of the first versions", "format": "avif", "text": "{\"_formatId\": \"avif\", \"speed\": 3}"},
+  {"name": "another format", "format": "webp", "text": "{\"version\": 2, \"format\": \"pngx\", \"config\": {}}"},
+  {"name": "another version", "format": "webp", "text": "{\"version\": 1, \"format\": \"webp\", \"config\": {}}"},
+  {"name": "no format", "format": "webp", "text": "{\"version\": 2, \"config\": {}}"},
+  {"name": "no settings", "format": "webp", "text": "{\"version\": 2, \"format\": \"webp\"}"},
+  {"name": "broken text", "format": "webp", "text": "{"},
+  {"name": "not an object", "format": "webp", "text": "[1]"}
+]

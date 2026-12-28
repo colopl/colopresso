@@ -57,7 +57,7 @@ struct ContentView: View {
             model.store.flush()
         }
         .sheet(isPresented: $showsAdvancedSettings) {
-            AdvancedSettingsView(settings: model.current) { model.current = $0 }
+            AdvancedSettingsView(settings: model.current, store: model.store) { model.current = $0 }
         }
     }
 

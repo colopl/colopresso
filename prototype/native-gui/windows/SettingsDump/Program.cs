@@ -14,7 +14,7 @@ using System.Text.Json.Nodes;
 using Colopresso.Prototype;
 
 // Prints the state of the settings after each step of tests/settings_cases.txt, and how the configs of
-// tests/config_cases.json are read and written.
+// tests/config_cases.json and the files of tests/profile_cases.json are read and written.
 
 Console.OutputEncoding = new System.Text.UTF8Encoding(false);
 Console.Out.NewLine = "\n";
@@ -71,6 +71,21 @@ foreach (var entry in JsonNode.Parse(File.ReadAllText(args[1]))!.AsArray())
     var again = new FormatSettings(format, config);
     var same = again.Values.All(item => settings.Values[item.Key] == item.Value) && again.ProtectedColors.SequenceEqual(settings.ProtectedColors);
     Console.WriteLine($"reads its own output: {Flag(same)}");
+}
+
+foreach (var entry in JsonNode.Parse(File.ReadAllText(args[2]))!.AsArray())
+{
+    try
+    {
+        var format = (byte)Array.FindIndex(FormatDefinition.All, item => item.Id == entry!["format"]!.GetValue<string>());
+        var settings = ProfileFile.Decode(entry!["text"]!.GetValue<string>(), format);
+        var again = ProfileFile.Decode(ProfileFile.Encode(settings), format);
+        Console.WriteLine($"profile: {entry["name"]} | {settings.ChangedText} | reads its own output: {Flag(again.IsEquivalentTo(settings))}");
+    }
+    catch (ProfileException error)
+    {
+        Console.WriteLine($"profile: {entry!["name"]} | {error.Message}");
+    }
 }
 
 foreach (var bytes in new[] { 0, 1, 1023, 1024, 18313, 1_217_261, 12_967_788, 5_000_000_000 })

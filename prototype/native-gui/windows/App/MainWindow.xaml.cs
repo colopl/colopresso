@@ -157,7 +157,7 @@ public sealed partial class MainWindow : Window
     private async void OnAdvancedSettingsClick(object sender, RoutedEventArgs args)
     {
         var format = _format;
-        var dialog = new AdvancedSettingsDialog(_settings[format], Root.XamlRoot, Root.ActualTheme);
+        var dialog = new AdvancedSettingsDialog(_settings[format], _store, AppWindow.Id, Root.XamlRoot, Root.ActualTheme);
 
         if (await dialog.ShowAsync() is { } settings)
         {

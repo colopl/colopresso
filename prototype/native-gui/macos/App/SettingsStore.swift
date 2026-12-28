@@ -14,7 +14,7 @@ import Foundation
 /// Keeps the settings in a JSON file with the layout of the exported-settings.json of the Electron app, so the first
 /// start can take over the settings of an Electron version. Parts that this app does not use yet are kept as they are.
 final class SettingsStore {
-    private static let version = 2
+    static let version = 2
     private static let saveDelay = 0.3
 
     private let file: URL
@@ -56,6 +56,28 @@ final class SettingsStore {
         }
     }
 
+    /// The profiles of a format in the order of their names.
+    func profiles(_ format: OutputFormat) -> [Profile] {
+        let entry = formats[format.rawValue] as? [String: Any]
+        let profiles = entry?["profiles"] as? [String: Any] ?? [:]
+
+        return profiles.compactMap { name, config in
+            (config as? [String: Any]).map { Profile(name: name, settings: FormatSettings(format: format, config: $0)) }
+        }.sorted { $0.name < $1.name }
+    }
+
+    /// Adds or replaces a profile. nil removes it.
+    func setProfile(_ name: String, _ settings: FormatSettings?, for format: OutputFormat) {
+        var formats = formats
+        var entry = formats[format.rawValue] as? [String: Any] ?? [:]
+        var profiles = entry["profiles"] as? [String: Any] ?? [:]
+
+        profiles[name] = settings?.config
+        entry["profiles"] = profiles
+        formats[format.rawValue] = entry
+        update("formats", formats)
+    }
+
     /// Writes changes that are still waiting for the delay.
     func flush() {
         guard let save = pendingSave else { return }
@@ -92,5 +114,53 @@ final class SettingsStore {
         else { return nil }
 
         return document
+    }
+}
+
+struct Profile: Identifiable {
+    let name: String
+    let settings: FormatSettings
+
+    var id: String { name }
+}
+
+struct ProfileError: LocalizedError {
+    let key: String
+    var arguments: [String: String] = [:]
+
+    var errorDescription: String? { Strings.text(key, arguments) }
+}
+
+/// The profile files that the Electron app exports and imports.
+enum ProfileFile {
+    static func encode(_ settings: FormatSettings) throws -> Data {
+        let document: [String: Any] = [
+            "version": SettingsStore.version, "format": settings.format.rawValue, "config": settings.config,
+        ]
+        return try JSONSerialization.data(withJSONObject: document, options: [.prettyPrinted, .sortedKeys])
+    }
+
+    static func decode(_ data: Data, for format: OutputFormat) throws -> FormatSettings {
+        guard let document = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw ProfileError(key: "profileInvalid")
+        }
+
+        // Files of the first versions hold the settings without the outer object.
+        let isCurrent = document["version"] is NSNumber
+        if isCurrent && document["version"] as? Int != SettingsStore.version {
+            throw ProfileError(key: "profileOtherVersion")
+        }
+        guard let stored = document[isCurrent ? "format" : "_formatId"] as? String else {
+            throw ProfileError(key: "profileNoFormat")
+        }
+        guard stored == format.rawValue else {
+            let name = OutputFormat(rawValue: stored)?.definition.name ?? stored
+            let arguments = ["profileFormat": name, "currentFormat": format.definition.name]
+            throw ProfileError(key: "profileOtherFormat", arguments: arguments)
+        }
+        guard let config = isCurrent ? document["config"] as? [String: Any] : document else {
+            throw ProfileError(key: "profileInvalid")
+        }
+        return FormatSettings(format: format, config: config)
     }
 }

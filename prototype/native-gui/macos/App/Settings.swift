@@ -245,6 +245,11 @@ struct FormatSettings: Equatable {
         return config
     }
 
+    /// Whether both are stored in the same way. Values without an effect, such as the level of an automatic dither, may differ.
+    func isEquivalent(to other: Self) -> Bool {
+        Self(format: format, config: config) == Self(format: other.format, config: other.config)
+    }
+
     private mutating func readDither(_ config: [String: Any]) {
         guard let level = Self.number(config[Self.ditherLevel]) else { return }
 

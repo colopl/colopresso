@@ -304,6 +304,9 @@ public sealed class FormatSettings
         return (variant?.Min ?? field.Min ?? 0, variant?.Max ?? field.Max ?? int.MaxValue);
     }
 
+    /// <summary>Whether both are stored in the same way. Values without an effect, such as the level of an automatic dither, may differ.</summary>
+    public bool IsEquivalentTo(FormatSettings other) => JsonNode.DeepEquals(ToConfig(), other.ToConfig());
+
     private static double? Number(JsonNode? node) => node?.GetValueKind() == JsonValueKind.Number ? node.GetValue<double>() : null;
 
     private static IEnumerable<ProtectedColor> Colors(JsonNode? node)

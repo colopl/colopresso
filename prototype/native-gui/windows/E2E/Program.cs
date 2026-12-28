@@ -37,6 +37,7 @@ Run("pngx-reduced", () => ConvertFolder("pngx-reduced", "PNG", 2));
 Run("real-folder-dialog", RealFolderDialog);
 Run("theme-switch", ThemeSwitch);
 Run("advanced-settings", AdvancedSettings);
+Run("profiles", Profiles);
 Run("settings-persistence", SettingsPersistence);
 Run("electron-settings", ElectronSettings);
 
@@ -194,6 +195,23 @@ void ThemeSwitch() => WithApp(null, (_, window) =>
     {
         throw new InvalidOperationException($"brightness {before:0.00} -> {after:0.00}");
     }
+});
+
+void Profiles() => WithApp(null, (_, window) =>
+{
+    Find(window, "format-PNG").Click();
+    Find(window, "advancedSettings").Click();
+    Find(window, "setting-pngx_level").Patterns.RangeValue.Pattern.SetValue(3);
+    Find(window, "profileSave").Click();
+    Find(window, "profileNameInput").AsTextBox().Text = "fast";
+    Find(window, "profileNameSave").Click();
+    WaitForText(window, "settingsMessage", "プロファイル \"fast\" を保存しました");
+
+    Find(window, "SecondaryButton").Click();
+    WaitForText(window, "settingsChanged", "すべて既定値");
+    Find(window, "profiles").AsComboBox().Select(1);
+    WaitForText(window, "settingsChanged", "1 項目を変更");
+    Shoot(window, "profiles");
 });
 
 void SettingsPersistence()

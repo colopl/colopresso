@@ -22,9 +22,9 @@ namespace Colopresso.Prototype;
 /// </summary>
 public sealed class SettingsStore
 {
-    private const int Version = 2;
+    public const int Version = 2;
 
-    private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    internal static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private readonly string _file;
     private readonly JsonObject _document;
@@ -64,15 +64,32 @@ public sealed class SettingsStore
 
     public void Save(FormatSettings settings)
     {
-        if (_document["formats"] is not JsonObject formats)
+        Entry(settings.Format)["config"] = settings.ToConfig();
+        MarkChanged();
+    }
+
+    /// <summary>The profiles of a format in the order of their names.</summary>
+    public IReadOnlyList<Profile> Profiles(byte format) =>
+        Entry(format)["profiles"] is JsonObject profiles
+            ? [.. profiles.Where(entry => entry.Value is JsonObject)
+                .Select(entry => new Profile(entry.Key, new FormatSettings(format, entry.Value!.AsObject())))
+                .OrderBy(profile => profile.Name, StringComparer.Ordinal)]
+            : [];
+
+    /// <summary>Adds or replaces a profile. null removes it.</summary>
+    public void SetProfile(string name, FormatSettings? settings, byte format)
+    {
+        var entry = Entry(format);
+
+        if (entry["profiles"] is not JsonObject profiles)
         {
-            _document["formats"] = formats = [];
+            entry["profiles"] = profiles = [];
         }
-        if (formats[settings.Definition.Id] is not JsonObject entry)
+        profiles.Remove(name);
+        if (settings is not null)
         {
-            formats[settings.Definition.Id] = entry = new JsonObject { ["profiles"] = new JsonObject() };
+            profiles[name] = settings.ToConfig();
         }
-        entry["config"] = settings.ToConfig();
         MarkChanged();
     }
 
@@ -116,6 +133,21 @@ public sealed class SettingsStore
         }
     }
 
+    private JsonObject Entry(byte format)
+    {
+        var id = FormatDefinition.All[format].Id;
+
+        if (_document["formats"] is not JsonObject formats)
+        {
+            _document["formats"] = formats = [];
+        }
+        if (formats[id] is not JsonObject entry)
+        {
+            formats[id] = entry = [];
+        }
+        return entry;
+    }
+
     private void Update(string key, string? value)
     {
         _document[key] = value;
@@ -126,5 +158,53 @@ public sealed class SettingsStore
     {
         _changed = true;
         Changed?.Invoke();
+    }
+}
+
+public sealed record Profile(string Name, FormatSettings Settings);
+
+public sealed class ProfileException(string key, params (string Name, object Value)[] arguments) : Exception(Strings.Format(key, arguments));
+
+/// <summary>The profile files that the Electron app exports and imports.</summary>
+public static class ProfileFile
+{
+    public static string Encode(FormatSettings settings) =>
+        new JsonObject { ["version"] = SettingsStore.Version, ["format"] = settings.Definition.Id, ["config"] = settings.ToConfig() }
+            .ToJsonString(SettingsStore.WriteOptions);
+
+    public static FormatSettings Decode(string text, byte format)
+    {
+        JsonObject document;
+
+        try
+        {
+            document = JsonNode.Parse(text) as JsonObject ?? throw new ProfileException("profileInvalid");
+        }
+        catch (JsonException)
+        {
+            throw new ProfileException("profileInvalid");
+        }
+
+        // Files of the first versions hold the settings without the outer object.
+        var isCurrent = document["version"]?.GetValueKind() == JsonValueKind.Number;
+        if (isCurrent && document["version"]!.GetValue<double>() != SettingsStore.Version)
+        {
+            throw new ProfileException("profileOtherVersion");
+        }
+
+        var stored = document[isCurrent ? "format" : "_formatId"];
+        if (stored?.GetValueKind() != JsonValueKind.String)
+        {
+            throw new ProfileException("profileNoFormat");
+        }
+
+        var id = stored.GetValue<string>();
+        var current = FormatDefinition.All[format];
+        if (id != current.Id)
+        {
+            var name = FormatDefinition.All.FirstOrDefault(item => item.Id == id)?.Name ?? id;
+            throw new ProfileException("profileOtherFormat", ("profileFormat", name), ("currentFormat", current.Name));
+        }
+        return new FormatSettings(format, (isCurrent ? document["config"] as JsonObject : document) ?? throw new ProfileException("profileInvalid"));
     }
 }

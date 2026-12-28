@@ -9,10 +9,13 @@
  * Developed with AI (LLM) code assistance. See `NOTICE` for details.
  */
 
+import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Edits a copy of the settings and hands it back when the user applies it.
 struct AdvancedSettingsView: View {
+    let store: SettingsStore
     let onApply: (FormatSettings) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -21,15 +24,29 @@ struct AdvancedSettingsView: View {
     @State private var invalid: Set<String> = []
     /// Recreates the fields on reset, because an invalid text does not change the value it belongs to.
     @State private var resetCount = 0
+    @State private var profiles: [Profile]
+    @State private var message = ""
+    @State private var isNaming = false
+    /// Kept after the question closes, because SwiftUI may close it before it runs the action of the button.
+    @State private var settingsToSave: FormatSettings?
+    @State private var newName = ""
+    @State private var isDeleting = false
 
-    init(settings: FormatSettings, onApply: @escaping (FormatSettings) -> Void) {
+    /// The settings when the dialog opened, which "(current settings)" brings back.
+    private let original: FormatSettings
+
+    init(settings: FormatSettings, store: SettingsStore, onApply: @escaping (FormatSettings) -> Void) {
+        self.store = store
         self.onApply = onApply
+        original = settings
         _draft = State(initialValue: settings)
+        _profiles = State(initialValue: store.profiles(settings.format))
     }
 
     var body: some View {
         VStack(spacing: 0) {
             header
+            profileBar
             Divider()
             Form {
                 ForEach(FormatSettings.sections(draft.format)) { section in
@@ -43,7 +60,7 @@ struct AdvancedSettingsView: View {
             Divider()
             footer
         }
-        .frame(width: 640, height: FormatSettings.fields(draft.format).count > 8 ? 580 : 360)
+        .frame(width: 640, height: FormatSettings.fields(draft.format).count > 8 ? 580 : 420)
         .tint(draft.format.tint)
     }
 
@@ -60,12 +77,125 @@ struct AdvancedSettingsView: View {
         .padding(.vertical, 12)
     }
 
+    /// The profile with the settings on screen. There is at most one, because equal profiles cannot be saved.
+    private var selectedProfile: Profile? {
+        profiles.first { $0.settings.isEquivalent(to: draft) }
+    }
+
+    private var profileBar: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Picker(
+                    Strings.text("profile"),
+                    selection: Binding(
+                        get: { selectedProfile?.name },
+                        set: { name in show(profiles.first { $0.name == name }?.settings ?? original) })
+                ) {
+                    Text(Strings.text("currentSettings")).tag(String?.none)
+                    ForEach(profiles) { profile in
+                        Text(profile.name).tag(String?.some(profile.name))
+                    }
+                }
+                .accessibilityIdentifier("profiles")
+                Button(Strings.text("profileSave")) { askName(for: draft, suggestion: "") }
+                    .disabled(!invalid.isEmpty)
+                    .accessibilityIdentifier("profileSave")
+                Button(Strings.text("profileDelete")) { isDeleting = true }
+                    .disabled(selectedProfile == nil)
+                    .accessibilityIdentifier("profileDelete")
+                Button(Strings.text("profileExport"), action: exportProfile)
+                    .disabled(!invalid.isEmpty)
+                    .accessibilityIdentifier("profileExport")
+                Button(Strings.text("profileImport"), action: importProfile)
+                    .accessibilityIdentifier("profileImport")
+            }
+            if !message.isEmpty {
+                Text(message).font(.callout).foregroundStyle(.secondary).accessibilityIdentifier("settingsMessage")
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 12)
+        .alert(Strings.text("profileName"), isPresented: $isNaming) {
+            TextField(Strings.text("profileName"), text: $newName).accessibilityIdentifier("profileNameInput")
+            Button(Strings.text("save"), action: saveProfile).accessibilityIdentifier("profileNameSave")
+            Button(Strings.text("cancel"), role: .cancel) {}
+        }
+        .alert(Strings.text("profileDeleteConfirm", ["name": selectedProfile?.name ?? ""]), isPresented: $isDeleting) {
+            Button(Strings.text("profileDelete"), role: .destructive, action: deleteProfile)
+                .accessibilityIdentifier("profileDeleteConfirm")
+            Button(Strings.text("cancel"), role: .cancel) {}
+        }
+    }
+
+    private func show(_ settings: FormatSettings) {
+        draft = settings
+        invalid = []
+        message = ""
+        resetCount += 1
+    }
+
+    /// Asks for a name unless another profile already has these settings.
+    private func askName(for settings: FormatSettings, suggestion: String) {
+        if let duplicate = profiles.first(where: { $0.settings.isEquivalent(to: settings) }) {
+            message = Strings.text("profileDuplicate", ["name": duplicate.name])
+            return
+        }
+        newName = suggestion
+        settingsToSave = settings
+        isNaming = true
+    }
+
+    private func saveProfile() {
+        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let settings = settingsToSave, !name.isEmpty else { return }
+
+        let isImported = !settings.isEquivalent(to: draft)
+        store.setProfile(name, settings, for: draft.format)
+        profiles = store.profiles(draft.format)
+        show(settings)
+        message = Strings.text(isImported ? "profileImported" : "profileSaved", ["name": name])
+    }
+
+    private func deleteProfile() {
+        guard let name = selectedProfile?.name else { return }
+
+        store.setProfile(name, nil, for: draft.format)
+        profiles = store.profiles(draft.format)
+        message = Strings.text("profileDeleted", ["name": name])
+    }
+
+    private func exportProfile() {
+        let name = selectedProfile?.name ?? "current"
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "colopresso-\(draft.format.rawValue)-profile-\(name).json"
+        panel.allowedContentTypes = [.json]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        do {
+            try ProfileFile.encode(draft).write(to: url, options: .atomic)
+            message = Strings.text("profileExported", ["name": name])
+        } catch {
+            message = Strings.text("profileExportFailed", ["error": error.localizedDescription])
+        }
+    }
+
+    private func importProfile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        do {
+            let settings = try ProfileFile.decode(Data(contentsOf: url), for: draft.format)
+            askName(for: settings, suggestion: Strings.text("importedProfile"))
+        } catch {
+            message = Strings.text("profileImportFailed", ["error": error.localizedDescription])
+        }
+    }
+
     private var footer: some View {
         HStack {
             Button(Strings.text("resetAll")) {
-                draft = FormatSettings(format: draft.format)
-                invalid = []
-                resetCount += 1
+                show(FormatSettings(format: draft.format))
             }
             .disabled(draft.changedCount == 0 && invalid.isEmpty)
             .accessibilityIdentifier("settingsReset")

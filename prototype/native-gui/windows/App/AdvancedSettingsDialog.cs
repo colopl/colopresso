@@ -13,7 +13,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.Windows.Storage.Pickers;
 using Windows.UI;
+using WindowId = Microsoft.UI.WindowId;
 
 namespace Colopresso.Prototype;
 
@@ -23,11 +25,23 @@ internal sealed class AdvancedSettingsDialog
     private readonly ContentDialog _dialog;
     private readonly TextBlock _changedCount = CreateText("", "SecondaryTextStyle");
     private readonly List<Action> _refreshers = [];
+    private readonly FormatSettings _original;
+    private readonly SettingsStore _store;
+    private readonly WindowId _window;
+    private readonly ComboBox _profileList = new() { MinWidth = 170 };
+    private readonly TextBlock _message = CreateText("", "SecondaryTextStyle");
+    private readonly Button _saveProfile = CreateButton("profileSave");
+    private readonly Button _deleteProfile = CreateButton("profileDelete");
+    private IReadOnlyList<Profile> _profiles;
     private FormatSettings _draft;
     private bool _refreshing;
 
-    public AdvancedSettingsDialog(FormatSettings settings, XamlRoot root, ElementTheme theme)
+    public AdvancedSettingsDialog(FormatSettings settings, SettingsStore store, WindowId window, XamlRoot root, ElementTheme theme)
     {
+        _original = settings;
+        _store = store;
+        _window = window;
+        _profiles = store.Profiles(settings.Format);
         _draft = settings.Clone();
 
         var sections = new StackPanel { Spacing = 16, Padding = new Thickness(0, 0, 16, 0) };
@@ -35,6 +49,10 @@ internal sealed class AdvancedSettingsDialog
         {
             sections.Children.Add(CreateSection(section));
         }
+
+        var content = new StackPanel { Spacing = 12 };
+        content.Children.Add(CreateProfileBar());
+        content.Children.Add(new ScrollViewer { MaxHeight = 400, Content = sections });
 
         var title = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         title.Children.Add(new TextBlock { Text = Strings.Format("advancedSettings", ("format", settings.Definition.Name)) });
@@ -48,7 +66,7 @@ internal sealed class AdvancedSettingsDialog
             RequestedTheme = theme,
             Style = FindStyle("DefaultContentDialogStyle"),
             Title = title,
-            Content = new ScrollViewer { Width = 620, MaxHeight = 460, Content = sections },
+            Content = content,
             PrimaryButtonText = Strings.Text("apply"),
             SecondaryButtonText = Strings.Text("resetAll"),
             CloseButtonText = Strings.Text("cancel"),
@@ -58,11 +76,13 @@ internal sealed class AdvancedSettingsDialog
         _dialog.SecondaryButtonClick += (_, args) =>
         {
             args.Cancel = true;
-            _draft = new FormatSettings(_draft.Format);
-            Refresh();
+            Show(new FormatSettings(_draft.Format));
         };
         Refresh();
     }
+
+    /// <summary>The profile with the settings on screen. There is at most one, because equal profiles cannot be saved.</summary>
+    private Profile? SelectedProfile => _profiles.FirstOrDefault(profile => profile.Settings.IsEquivalentTo(_draft));
 
     /// <summary>Returns the edited settings, or null when the user cancelled.</summary>
     public async Task<FormatSettings?> ShowAsync() => await _dialog.ShowAsync() == ContentDialogResult.Primary ? _draft : null;
@@ -71,6 +91,8 @@ internal sealed class AdvancedSettingsDialog
 
     private static TextBlock CreateText(string text, string style) =>
         new() { Text = text, Style = FindStyle(style), TextWrapping = TextWrapping.Wrap };
+
+    private static Button CreateButton(string key) => new() { Content = Strings.Text(key) };
 
     private static void SetId(FrameworkElement element, string id, string? name)
     {
@@ -93,6 +115,176 @@ internal sealed class AdvancedSettingsDialog
             panel.Children.Add(CreateText(note, "SecondaryTextStyle"));
         }
         return panel;
+    }
+
+    private StackPanel CreateProfileBar()
+    {
+        var bar = new StackPanel { Spacing = 6, Width = 620 };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var export = CreateButton("profileExport");
+        var import = CreateButton("profileImport");
+
+        SetId(_profileList, "profiles", Strings.Text("profile"));
+        SetId(_saveProfile, "profileSave", null);
+        SetId(_deleteProfile, "profileDelete", null);
+        SetId(export, "profileExport", null);
+        SetId(import, "profileImport", null);
+        SetId(_message, "settingsMessage", null);
+
+        _profileList.SelectionChanged += (_, _) =>
+        {
+            if (!_refreshing && _profileList.SelectedIndex >= 0)
+            {
+                Show(_profileList.SelectedIndex == 0 ? _original : _profiles[_profileList.SelectedIndex - 1].Settings);
+            }
+        };
+        _saveProfile.Click += (_, _) => AskName(_draft, "");
+        _deleteProfile.Click += (_, _) => AskDelete();
+        export.Click += async (_, _) => await ExportProfileAsync();
+        import.Click += async (_, _) => await ImportProfileAsync();
+
+        foreach (var element in new FrameworkElement[] { _profileList, _saveProfile, _deleteProfile, export, import })
+        {
+            row.Children.Add(element);
+        }
+        bar.Children.Add(row);
+        bar.Children.Add(_message);
+        _refreshers.Add(() =>
+        {
+            var selected = SelectedProfile;
+
+            _profileList.Items.Clear();
+            _profileList.Items.Add(Strings.Text("currentSettings"));
+            foreach (var profile in _profiles)
+            {
+                _profileList.Items.Add(profile.Name);
+            }
+            _profileList.SelectedIndex = selected is null ? 0 : _profiles.TakeWhile(profile => profile != selected).Count() + 1;
+            _deleteProfile.IsEnabled = selected is not null;
+        });
+        return bar;
+    }
+
+    private void Show(FormatSettings settings)
+    {
+        _draft = settings.Clone();
+        ShowMessage("");
+        Refresh();
+    }
+
+    private void ShowMessage(string text)
+    {
+        _message.Text = text;
+        _message.Visibility = ToVisibility(text.Length > 0);
+    }
+
+    // A dialog cannot open another dialog, so the questions use flyouts.
+    private static Flyout Ask(FrameworkElement target, params FrameworkElement[] elements)
+    {
+        var panel = new StackPanel { Spacing = 8, MinWidth = 240 };
+        var flyout = new Flyout { Content = panel };
+
+        foreach (var element in elements)
+        {
+            panel.Children.Add(element);
+        }
+        flyout.ShowAt(target);
+        return flyout;
+    }
+
+    /// <summary>Asks for a name unless another profile already has these settings.</summary>
+    private void AskName(FormatSettings settings, string suggestion)
+    {
+        if (_profiles.FirstOrDefault(profile => profile.Settings.IsEquivalentTo(settings)) is { } duplicate)
+        {
+            ShowMessage(Strings.Format("profileDuplicate", ("name", duplicate.Name)));
+            return;
+        }
+
+        var name = new TextBox { Header = Strings.Text("profileName"), Text = suggestion };
+        var save = CreateButton("save");
+
+        SetId(name, "profileNameInput", null);
+        SetId(save, "profileNameSave", null);
+        save.Style = FindStyle("AccentButtonStyle");
+        var flyout = Ask(_saveProfile, name, save);
+        save.Click += (_, _) =>
+        {
+            if (name.Text.Trim() is { Length: > 0 } text)
+            {
+                flyout.Hide();
+                SaveProfile(text, settings);
+            }
+        };
+    }
+
+    private void SaveProfile(string name, FormatSettings settings)
+    {
+        var isImported = !settings.IsEquivalentTo(_draft);
+
+        _store.SetProfile(name, settings, _draft.Format);
+        _profiles = _store.Profiles(_draft.Format);
+        Show(settings);
+        ShowMessage(Strings.Format(isImported ? "profileImported" : "profileSaved", ("name", name)));
+    }
+
+    private void AskDelete()
+    {
+        if (SelectedProfile is not { } profile)
+        {
+            return;
+        }
+
+        var confirm = CreateButton("profileDelete");
+
+        SetId(confirm, "profileDeleteConfirm", null);
+        var flyout = Ask(_deleteProfile, new TextBlock { Text = Strings.Format("profileDeleteConfirm", ("name", profile.Name)) }, confirm);
+        confirm.Click += (_, _) =>
+        {
+            flyout.Hide();
+            _store.SetProfile(profile.Name, null, _draft.Format);
+            _profiles = _store.Profiles(_draft.Format);
+            ShowMessage(Strings.Format("profileDeleted", ("name", profile.Name)));
+            Refresh();
+        };
+    }
+
+    private async Task ExportProfileAsync()
+    {
+        var name = SelectedProfile?.Name ?? "current";
+        var picker = new FileSavePicker(_window) { SuggestedFileName = $"colopresso-{_draft.Definition.Id}-profile-{name}" };
+
+        picker.FileTypeChoices.Add("JSON", [".json"]);
+        try
+        {
+            if (await picker.PickSaveFileAsync() is { } file)
+            {
+                await File.WriteAllTextAsync(file.Path, ProfileFile.Encode(_draft));
+                ShowMessage(Strings.Format("profileExported", ("name", name)));
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            ShowMessage(Strings.Format("profileExportFailed", ("error", error.Message)));
+        }
+    }
+
+    private async Task ImportProfileAsync()
+    {
+        var picker = new FileOpenPicker(_window);
+
+        picker.FileTypeFilter.Add(".json");
+        try
+        {
+            if (await picker.PickSingleFileAsync() is { } file)
+            {
+                AskName(ProfileFile.Decode(await File.ReadAllTextAsync(file.Path), _draft.Format), Strings.Text("importedProfile"));
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ProfileException)
+        {
+            ShowMessage(Strings.Format("profileImportFailed", ("error", error.Message)));
+        }
     }
 
     private void Refresh()
