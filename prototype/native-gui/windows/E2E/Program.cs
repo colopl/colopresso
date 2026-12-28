@@ -24,6 +24,12 @@ using FlaUI.Core.Input;
 using FlaUI.Core.Tools;
 using FlaUI.UIA3;
 
+if (args[0] == "--source")
+{
+    DragSource.Run(args[1], int.Parse(args[2]), int.Parse(args[3]), args[4..]);
+    return 0;
+}
+
 var (exe, root, shots) = (Path.GetFullPath(args[0]), Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
 var failures = 0;
 var current = "";
@@ -32,11 +38,13 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 Directory.CreateDirectory(shots);
 
 Console.WriteLine("EnableLUA = " + Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "EnableLUA", "?"));
-Run("post", () => Drop("top", true));
-Run("xaml", () => Drop("xaml", false));
-Run("top", () => Drop("top", false));
-Run("unlisted", () => Drop("unlisted", false));
-Run("children", () => Drop("children", false));
+Run("post", () => Drop("top", true, false, false));
+Run("user-to-user-xaml", () => Drop("xaml", false, true, true));
+Run("user-to-user-both", () => Drop("top", false, true, true));
+Run("user-to-admin-top", () => Drop("top", false, true, false));
+Run("user-to-admin-children", () => Drop("children", false, true, false));
+Run("admin-to-admin-top", () => Drop("top", false, false, false));
+Run("admin-to-admin-children", () => Drop("children", false, false, false));
 
 Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} scenario(s) failed");
 return failures == 0 ? 0 : 1;
@@ -76,7 +84,7 @@ string Describe(AutomationElement element) => string.Join(' ',
     $"id={element.Properties.AutomationId.ValueOrDefault}", $"\"{element.Properties.Name.ValueOrDefault}\"");
 
 // Every start gets settings of its own, unless a scenario passes a folder.
-void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null, string? feed = null, string? archive = null, string? probe = null)
+void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null, string? feed = null, string? archive = null, string? probe = null, bool isUser = false)
 {
     var start = new ProcessStartInfo(exe) { UseShellExecute = false };
 
@@ -96,8 +104,8 @@ void WithApp(string? input, Action<UIA3Automation, Window> action, string? data 
         start.Environment["COLOPRESSO_E2E_ZIP"] = archive;
     }
 
-    using var automation = new UIA3Automation();
-    using var app = Application.Launch(start);
+    using var automation = new UIA3Automation { ConnectionTimeout = TimeSpan.FromSeconds(60), TransactionTimeout = TimeSpan.FromSeconds(60) };
+    using var app = isUser ? Application.Attach(NormalUser.Start(start)) : Application.Launch(start);
     try
     {
         var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(60)) ?? throw new InvalidOperationException("no main window");
@@ -272,7 +280,7 @@ void CopyError() => WithApp(Path.Combine(root, "copy-error"), (_, window) =>
 
 // Windows has no way to hand files to the drop handling of another process, so this is a real drag from a small window
 // of the driver. Both windows stay on top of all others meanwhile.
-void Drop(string mode, bool isPosted) => WithApp(null, (_, window) =>
+void Drop(string mode, bool isPosted, bool isUserSource, bool isUserApp) => WithApp(null, (_, window) =>
 {
     var folder = Path.Combine(root, "drop");
     foreach (var old in Directory.GetFiles(folder, "*.webp", SearchOption.AllDirectories))
@@ -289,16 +297,24 @@ void Drop(string mode, bool isPosted) => WithApp(null, (_, window) =>
         return;
     }
     window.Move(0, 0);
-    if (!SetWindowPos(window.Properties.NativeWindowHandle.Value, HwndTopmost, 0, 0, 0, 0, KeepPositionAndSize))
-    {
-        throw new InvalidOperationException("the app could not be kept on top");
-    }
 
     // The point is in the drop zone, above its button.
     var button = Find(window, "selectFolder").BoundingRectangle;
     var target = new Point(button.Left + (button.Width / 2), button.Top - 50);
     var start = new Point(window.BoundingRectangle.Left + 60, window.BoundingRectangle.Bottom - 160);
-    using var source = new DragSource([Path.Combine(folder, "128x128.png"), Path.Combine(folder, "folder")], start);
+    var log = Path.Combine(shots, current + "-source.log");
+    var source = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
+    foreach (var argument in new[] { "--source", log, $"{start.X}", $"{start.Y}", Path.Combine(folder, "128x128.png"), Path.Combine(folder, "folder") })
+    {
+        source.ArgumentList.Add(argument);
+    }
+    using var sender = isUserSource ? NormalUser.Start(source) : Process.Start(source)!;
+    string Log() => File.Exists(log) ? File.ReadAllText(log).ReplaceLineEndings(", ") : "no log";
+    if (!Retry.WhileFalse(() => Log().Contains("shown"), TimeSpan.FromSeconds(20)).Success)
+    {
+        throw new InvalidOperationException("the source did not appear: " + Log());
+    }
+    Thread.Sleep(500);
 
     Mouse.Position = start;
     Mouse.Down(MouseButton.Left);
@@ -321,6 +337,8 @@ void Drop(string mode, bool isPosted) => WithApp(null, (_, window) =>
     finally
     {
         Mouse.Up(MouseButton.Left);
+        Thread.Sleep(1500);
+        sender.Kill();
     }
 
     try
@@ -329,15 +347,15 @@ void Drop(string mode, bool isPosted) => WithApp(null, (_, window) =>
     }
     catch (TimeoutException error)
     {
-        throw new TimeoutException($"{error.Message}; {source.Log}", error);
+        throw new TimeoutException($"{error.Message}; {Log()}", error);
     }
-    Console.WriteLine("  " + source.Log);
+    Console.WriteLine("  " + Log());
     Shoot(window, current);
     if (results.FirstOrDefault(path => !File.Exists(path)) is { } missing)
     {
         throw new InvalidOperationException($"{missing} is missing");
     }
-}, probe: mode);
+}, probe: mode, isUser: isUserApp);
 
 // Hands files to the window as Explorer does for old programs. Windows copies the memory to the other process.
 void PostFiles(nint window, string[] paths)
@@ -520,60 +538,42 @@ internal static partial class Program
 }
 
 /// <summary>A small window that starts a drag with files, like Explorer, when the mouse is pressed on it.</summary>
-internal sealed class DragSource : IDisposable
+internal static class DragSource
 {
-    private readonly System.Windows.Forms.Form _form = new()
+    public static void Run(string log, int x, int y, string[] paths)
     {
-        FormBorderStyle = System.Windows.Forms.FormBorderStyle.None,
-        StartPosition = System.Windows.Forms.FormStartPosition.Manual,
-        ShowInTaskbar = false,
-        TopMost = true,
-        BackColor = Color.Orange,
-    };
-
-    private readonly Thread _thread;
-    private readonly System.Collections.Concurrent.ConcurrentQueue<string> _log = new();
-    private string _last = "";
-
-    /// <summary>What happened to the drag, without repetitions.</summary>
-    public string Log => "drag: " + string.Join(", ", _log);
-
-    private void Add(string text)
-    {
-        if (text != _last)
+        var last = "";
+        void Add(string text)
         {
-            _last = text;
-            _log.Enqueue(text);
+            if (text != last)
+            {
+                last = text;
+                File.AppendAllText(log, text + "\n");
+            }
         }
-    }
 
-    public DragSource(string[] paths, Point center)
-    {
-        using var shown = new ManualResetEventSlim();
-
-        _form.Bounds = new Rectangle(center.X - 30, center.Y - 30, 60, 60);
-        _form.Shown += (_, _) => shown.Set();
-        _form.GiveFeedback += (_, args) => Add($"target answers {args.Effect}");
-        _form.QueryContinueDrag += (_, args) => Add($"drag goes on: {args.Action}");
-        _form.MouseDown += (_, _) =>
+        var thread = new Thread(() =>
         {
-            Add("pressed");
-            Add($"ended with {_form.DoDragDrop(new System.Windows.Forms.DataObject(System.Windows.Forms.DataFormats.FileDrop, paths), System.Windows.Forms.DragDropEffects.Copy)}");
-        };
-
-        // OLE needs a thread of its own kind with a message loop.
-        _thread = new Thread(() => System.Windows.Forms.Application.Run(_form)) { IsBackground = true };
-        _thread.SetApartmentState(ApartmentState.STA);
-        _thread.Start();
-        if (!shown.Wait(TimeSpan.FromSeconds(20)))
-        {
-            throw new InvalidOperationException("the source of the drag did not appear");
-        }
-    }
-
-    public void Dispose()
-    {
-        _form.BeginInvoke(_form.Close);
-        _thread.Join(TimeSpan.FromSeconds(10));
+            var form = new System.Windows.Forms.Form
+            {
+                FormBorderStyle = System.Windows.Forms.FormBorderStyle.None,
+                StartPosition = System.Windows.Forms.FormStartPosition.Manual,
+                ShowInTaskbar = false,
+                TopMost = true,
+                BackColor = Color.Orange,
+                Bounds = new Rectangle(x - 30, y - 30, 60, 60),
+            };
+            form.Shown += (_, _) => Add($"shown elevated={Environment.IsPrivilegedProcess}");
+            form.GiveFeedback += (_, args) => Add($"target answers {args.Effect}");
+            form.MouseDown += (_, _) =>
+            {
+                Add("pressed");
+                Add($"ended with {form.DoDragDrop(new System.Windows.Forms.DataObject(System.Windows.Forms.DataFormats.FileDrop, paths), System.Windows.Forms.DragDropEffects.Copy)}");
+            };
+            System.Windows.Forms.Application.Run(form);
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
     }
 }

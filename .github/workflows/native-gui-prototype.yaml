@@ -215,6 +215,9 @@ jobs:
           E2E_FEED: ${{ env.UPDATE_SERVER }}/appcast-windows.xml
         run: |
           prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
+          mkdir -p "${RUNNER_TEMP}/shots"
+          MSYS_NO_PATHCONV=1 icacls "$(cygpath -w "${RUNNER_TEMP}/e2e")" /grant "*S-1-5-32-545:(OI)(CI)F" /T /Q
+          MSYS_NO_PATHCONV=1 icacls "$(cygpath -w "${RUNNER_TEMP}/shots")" /grant "*S-1-5-32-545:(OI)(CI)F" /T /Q
           node prototype/native-gui/e2e/serve_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" &
           trap "kill $!" EXIT
           status=0
