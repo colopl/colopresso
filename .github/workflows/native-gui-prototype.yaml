@@ -171,13 +171,13 @@ jobs:
           dotnet build prototype/native-gui/windows/App/ColopressoPrototype.csproj -c Release -r "win-${{ matrix.arch.name }}" \
             -p:Platform="${{ matrix.arch.platform }}" -p:CoreDir="$(cygpath -w "${PWD}/build/gui-core/Release")" -o build/winui
           dotnet build prototype/native-gui/windows/E2E/ColopressoE2E.csproj -c Release -o build/winui-e2e
-      # The arm64 image signs in for the first time and shows the privacy settings on top of every app.
+      # The arm64 image signs in for the first time, so the privacy settings and the Start menu cover every app.
       - name: Close the first-run screens of Windows
         shell: pwsh
         run: |
           reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f
           Get-Process | Where-Object { $_.MainWindowTitle } | Format-Table Id, ProcessName, MainWindowTitle
-          Get-Process -Name WWAHost, CloudExperienceHostBroker, UserOOBEBroker -ErrorAction SilentlyContinue | ForEach-Object {
+          Get-Process -Name WWAHost, CloudExperienceHostBroker, UserOOBEBroker, StartMenuExperienceHost -ErrorAction SilentlyContinue | ForEach-Object {
             Write-Host "Stopping $($_.ProcessName) ($($_.Id))"
             Stop-Process -Id $_.Id -Force
           }

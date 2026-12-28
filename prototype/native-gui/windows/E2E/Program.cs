@@ -19,6 +19,7 @@ using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
 using FlaUI.Core.Input;
 using FlaUI.Core.Tools;
+using FlaUI.Core.WindowsAPI;
 using FlaUI.UIA3;
 
 var (exe, root, shots) = (Path.GetFullPath(args[0]), Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
@@ -99,8 +100,15 @@ void ThrowIfCovered(UIA3Automation automation, Window window, int processId)
     if (Retry.WhileFalse(() =>
     {
         var top = automation.FromPoint(window.BoundingRectangle.Center());
+        if (top.Properties.ProcessId.Value == processId)
+        {
+            return true;
+        }
         covering = $"\"{top.Properties.Name.ValueOrDefault}\" of {Process.GetProcessById(top.Properties.ProcessId.Value).ProcessName}";
-        return top.Properties.ProcessId.Value == processId;
+        // Closes the Start menu, which Windows opens after the first sign-in.
+        Keyboard.Type(VirtualKeyShort.ESCAPE);
+        window.SetForeground();
+        return false;
     }, TimeSpan.FromSeconds(10)).Success)
     {
         return;

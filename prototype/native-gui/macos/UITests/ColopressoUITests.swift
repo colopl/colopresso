@@ -32,9 +32,9 @@ final class ColopressoUITests: XCTestCase {
     func testRealFolderDialog() {
         let app = launch(input: nil)
 
-        app.buttons["selectFolder"].firstMatch.click()
-        // macOS 27 reports the panel as a window instead of a dialog, so only its identifier is reliable.
-        let panel = app.descendants(matching: .any)["open-panel"].firstMatch
+        window(app).buttons["selectFolder"].firstMatch.click()
+        // macOS 27 reports the panel as a window, older versions as a dialog.
+        let panel = app.children(matching: .any)["open-panel"].firstMatch
         XCTAssertTrue(panel.waitForExistence(timeout: 30), "the open panel did not appear")
         app.typeKey("g", modifierFlags: [.command, .shift])
         Thread.sleep(forTimeInterval: 2)
@@ -49,7 +49,7 @@ final class ColopressoUITests: XCTestCase {
 
     func testThemeSwitch() throws {
         let app = launch(input: nil)
-        let button = app.buttons["themeButton"].firstMatch
+        let button = window(app).buttons["themeButton"].firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 30))
 
         let before = try brightness(app)
@@ -63,20 +63,26 @@ final class ColopressoUITests: XCTestCase {
     func testAdvancedSettings() {
         let app = launch(input: nil)
 
-        app.staticTexts["format-PNG"].firstMatch.click()
-        app.buttons["advancedSettings"].firstMatch.click()
-        let level = app.textFields["setting-pngx_level"].firstMatch
+        window(app).staticTexts["format-PNG"].firstMatch.click()
+        window(app).buttons["advancedSettings"].firstMatch.click()
+        let level = window(app).textFields["setting-pngx_level"].firstMatch
         XCTAssertTrue(level.waitForExistence(timeout: 10), "the advanced settings did not appear")
         attach(app.windows.firstMatch.screenshot(), "advanced-settings")
 
         level.click()
         level.typeKey("a", modifierFlags: .command)
         level.typeText("9")
-        XCTAssertFalse(app.buttons["settingsApply"].firstMatch.isEnabled, "an out-of-range value can be applied")
+        XCTAssertFalse(window(app).buttons["settingsApply"].firstMatch.isEnabled, "an out-of-range value can be applied")
         level.typeKey("a", modifierFlags: .command)
         level.typeText("3")
-        app.buttons["settingsApply"].firstMatch.click()
-        XCTAssertTrue(app.staticTexts["1 項目を変更"].firstMatch.waitForExistence(timeout: 10), "the change was not applied")
+        window(app).buttons["settingsApply"].firstMatch.click()
+        XCTAssertTrue(window(app).staticTexts["1 項目を変更"].firstMatch.waitForExistence(timeout: 10), "the change was not applied")
+    }
+
+    /// Queries on the whole app also open every menu of the menu bar, which can take minutes on the Intel runners.
+    private func window(_ app: XCUIApplication) -> XCUIElement {
+        // SwiftUI derives the identifier from the scene id "main" and may add a suffix.
+        app.windows.matching(NSPredicate(format: "identifier BEGINSWITH 'main'")).firstMatch
     }
 
     private func launch(input: String?) -> XCUIApplication {
@@ -87,27 +93,27 @@ final class ColopressoUITests: XCTestCase {
         app.launchArguments = ["-ApplePersistenceIgnoreState", "YES"]
         app.launch()
         app.activate()
-        XCTAssertTrue(app.buttons["selectFolder"].firstMatch.waitForExistence(timeout: 60))
+        XCTAssertTrue(window(app).buttons["selectFolder"].firstMatch.waitForExistence(timeout: 60))
         return app
     }
 
     private func convertFolder(_ scenario: String, format: String, mode: String? = nil) {
         let app = launch(input: root + "/" + scenario)
 
-        app.staticTexts["format-" + format].firstMatch.click()
+        window(app).staticTexts["format-" + format].firstMatch.click()
         if let mode {
-            let popUp = app.popUpButtons["pngMode"].firstMatch
+            let popUp = window(app).popUpButtons["pngMode"].firstMatch
             XCTAssertTrue(popUp.waitForExistence(timeout: 10), "the PNG mode did not appear")
             popUp.click()
-            app.menuItems[mode].firstMatch.click()
+            popUp.menuItems[mode].firstMatch.click()
         }
-        app.buttons["selectFolder"].firstMatch.click()
+        window(app).buttons["selectFolder"].firstMatch.click()
         waitForStatus(app, "完了: 4 件", timeout: 600)
         attach(app.windows.firstMatch.screenshot(), scenario)
     }
 
     private func waitForStatus(_ app: XCUIApplication, _ expected: String, timeout: TimeInterval) {
-        let element = app.staticTexts["statusText"].firstMatch
+        let element = window(app).staticTexts["statusText"].firstMatch
         let deadline = Date().addingTimeInterval(timeout)
         var text = ""
 
