@@ -79,13 +79,33 @@ void WithApp(string? input, Action<UIA3Automation, Window> action)
     {
         var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(60)) ?? throw new InvalidOperationException("no main window");
         Find(window, "selectFolder");
+        // The runners have a small desktop, where the default position can put a part of the window off the screen.
+        window.Move(0, 0);
         window.SetForeground();
+        ThrowIfCovered(automation, window, app.ProcessId);
         action(automation, window);
     }
     finally
     {
         app.Kill();
     }
+}
+
+// The scenarios use real clicks, which would go to any window on top, such as a first-run screen of Windows.
+void ThrowIfCovered(UIA3Automation automation, Window window, int processId)
+{
+    var covering = "";
+
+    if (Retry.WhileFalse(() =>
+    {
+        var top = automation.FromPoint(window.BoundingRectangle.Center());
+        covering = $"\"{top.Properties.Name.ValueOrDefault}\" of {Process.GetProcessById(top.Properties.ProcessId.Value).ProcessName}";
+        return top.Properties.ProcessId.Value == processId;
+    }, TimeSpan.FromSeconds(10)).Success)
+    {
+        return;
+    }
+    throw new InvalidOperationException($"the app is covered by {covering}");
 }
 
 void ConvertFolder(string scenario, string format, int? mode) => WithApp(Path.Combine(root, scenario), (_, window) =>

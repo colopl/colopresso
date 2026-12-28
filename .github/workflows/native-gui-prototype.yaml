@@ -40,7 +40,6 @@ jobs:
     timeout-minutes: 60
     env:
       MACOSX_DEPLOYMENT_TARGET: '15.0'
-      HOMEBREW_NO_AUTO_UPDATE: '1'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -72,15 +71,25 @@ jobs:
       - name: Compare settings behaviour
         run: prototype/native-gui/tests/check_settings_macos.sh build/gui-core
       - name: Generate Xcode project
+        env:
+          XCODEGEN_VERSION: '2.49.1'
+          XCODEGEN_SHA256: '85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b'
+        # Homebrew has no bottle for Intel and would build XcodeGen from source for ten minutes.
         run: |
-          brew install --quiet xcodegen
+          curl -fsSL -o "${RUNNER_TEMP}/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  ${RUNNER_TEMP}/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "${RUNNER_TEMP}/xcodegen.zip" -d "${RUNNER_TEMP}"
           xcodebuild -version
-          cd prototype/native-gui/macos && xcodegen generate
+          cd prototype/native-gui/macos && "${RUNNER_TEMP}/xcodegen/bin/xcodegen" generate
       - name: Build app and UI tests
         run: |
           set -o pipefail
           xcodebuild build-for-testing -quiet -project prototype/native-gui/macos/ColopressoPrototype.xcodeproj -scheme ColopressoPrototype \
             -configuration Release -derivedDataPath build/xcode -destination "platform=macOS" CORE_DIR="${PWD}/build/gui-core"
+      # Metal fails in the virtual machine of the Intel runner, so the Dock hangs and blocks every accessibility query.
+      - name: Stop the Dock
+        if: matrix.arch.slug == 'intel'
+        run: launchctl bootout "gui/$(id -u)/com.apple.Dock.agent" || killall Dock || true
       - name: E2E
         timeout-minutes: 30
         env:
@@ -162,6 +171,17 @@ jobs:
           dotnet build prototype/native-gui/windows/App/ColopressoPrototype.csproj -c Release -r "win-${{ matrix.arch.name }}" \
             -p:Platform="${{ matrix.arch.platform }}" -p:CoreDir="$(cygpath -w "${PWD}/build/gui-core/Release")" -o build/winui
           dotnet build prototype/native-gui/windows/E2E/ColopressoE2E.csproj -c Release -o build/winui-e2e
+      # The arm64 image signs in for the first time and shows the privacy settings on top of every app.
+      - name: Close the first-run screens of Windows
+        shell: pwsh
+        run: |
+          reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f
+          Get-Process | Where-Object { $_.MainWindowTitle } | Format-Table Id, ProcessName, MainWindowTitle
+          Get-Process -Name WWAHost, CloudExperienceHostBroker, UserOOBEBroker -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "Stopping $($_.ProcessName) ($($_.Id))"
+            Stop-Process -Id $_.Id -Force
+          }
+          exit 0
       - name: E2E
         timeout-minutes: 30
         run: |

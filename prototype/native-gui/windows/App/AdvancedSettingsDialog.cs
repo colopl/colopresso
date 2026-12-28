@@ -283,7 +283,8 @@ internal sealed class AdvancedSettingsDialog
         var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, VerticalAlignment = VerticalAlignment.Center };
         var number = new NumberBox
         {
-            Width = field.Type == SettingKind.Slider ? 72 : 130,
+            // Leaves room for the clear button, which appears next to the spin buttons while the box has the focus.
+            Width = field.Type == SettingKind.Slider ? 100 : 170,
             SmallChange = field.Step ?? 1,
             SpinButtonPlacementMode = field.Type == SettingKind.Slider ? NumberBoxSpinButtonPlacementMode.Hidden : NumberBoxSpinButtonPlacementMode.Inline,
             // Out-of-range input is replaced with the nearest allowed value.
