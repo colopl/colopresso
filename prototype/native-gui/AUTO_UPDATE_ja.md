@@ -52,7 +52,7 @@ SwiftUI / WinUI 3 版へ置き換えるときの、自動アップデートの�
 
 ### 確認の仕方
 
-`e2e/prepare_update.mjs` が、使い捨ての鍵、更新情報、配布物を 1 つのフォルダに作ります。この鍵でビルドしたアプリを、`COLOPRESSO_E2E_FEED` にそのフォルダを配る HTTP サーバーの URL を入れて起動します。E2E の `update-notes` はこの方法で動きます。
+`e2e/prepare_update.mjs` が、使い捨ての鍵、更新情報、配布物を 1 つのフォルダに作ります。この鍵でビルドしたアプリを、`COLOPRESSO_E2E_FEED` に更新情報の URL を入れて起動します。フォルダを配るには `e2e/serve_update.mjs` を使います。Python の `http.server` は、macOS 15 以降でローカルネットワークの確認を画面に出すので使いません。E2E の `update-notes` はこの方法で動きます。
 
 ## 既存の利用者の移行
 
