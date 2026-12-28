@@ -1447,7 +1447,7 @@ function sanitizeProfileConfig(format: FormatDefinition, raw: unknown): FormatOp
   return result;
 }
 
-function applyConfigToModalFields(format: FormatDefinition, rawConfig: FormatOptions): void {
+export function applyConfigToModalFields(format: FormatDefinition, rawConfig: FormatOptions): void {
   const config = sanitizeProfileConfig(format, rawConfig);
 
   (format.optionsSchema || []).forEach((section) =>
@@ -1490,6 +1490,7 @@ function applyConfigToModalFields(format: FormatDefinition, rawConfig: FormatOpt
           clamped = Math.round(clamped);
 
           input.value = String(clamped);
+          delete input.dataset.manualValue;
           syncRangeValueDisplay(input);
 
           break;
@@ -1542,7 +1543,22 @@ export function switchMaxColorsLossyType(input: Pick<HTMLInputElement, 'value' |
   return input.value !== previousValue;
 }
 
-function updatePngxLossyMaxColorsState(userInitiated = false): void {
+// Automatic dithering shows the slider at 0. The level set by hand is kept meanwhile and comes back afterwards.
+function switchDitherAuto(input: HTMLInputElement, autoActive: boolean): boolean {
+  const previousValue = input.value;
+
+  if (autoActive) {
+    input.dataset.manualValue ??= previousValue;
+    input.value = '0';
+  } else if (input.dataset.manualValue !== undefined) {
+    input.value = input.dataset.manualValue;
+    delete input.dataset.manualValue;
+  }
+
+  return input.value !== previousValue;
+}
+
+export function updatePngxLossyMaxColorsState(userInitiated = false): void {
   const typeElement = document.querySelector<HTMLSelectElement>("[data-field-id='pngx_lossy_type']");
   const maxColorsInput = document.querySelector<HTMLInputElement>("[data-field-id='pngx_lossy_max_colors']");
   const ditherInput = document.querySelector<HTMLInputElement>("[data-field-id='pngx_lossy_dither_level']");
@@ -1772,18 +1788,16 @@ function updatePngxLossyMaxColorsState(userInitiated = false): void {
       noteElement.classList.remove('warning');
     }
     if (ditherInput) {
-      const shouldDisable = autoDitherActive;
-      ditherInput.disabled = shouldDisable;
-      if (shouldDisable) {
+      ditherInput.disabled = autoDitherActive;
+      if (autoDitherActive) {
         ditherInput.setAttribute('aria-disabled', 'true');
-        if (ditherInput.value !== '0') {
-          ditherInput.value = '0';
-          ditherInput.dispatchEvent(new Event('input', { bubbles: true }));
-        } else {
-          syncRangeValueDisplay(ditherInput);
-        }
       } else {
         ditherInput.removeAttribute('aria-disabled');
+      }
+
+      if (switchDitherAuto(ditherInput, autoDitherActive)) {
+        ditherInput.dispatchEvent(new Event('input', { bubbles: true }));
+      } else {
         syncRangeValueDisplay(ditherInput);
       }
     }

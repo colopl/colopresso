@@ -16,6 +16,11 @@ Security fixes are listed first in each release and marked **[SECURITY]**.
   value set before Reduced RGBA32 was selected is restored now, or 256 when there is none. Settings and
   profiles already saved with 2 colors are not changed; set them back to 256 if that was not intended
   (#379).
+- **Fixed:** In the advanced settings of PNG, selecting Limited RGBA4444 or enabling "Auto estimate
+  dithering" set the dither level to 0%, and it stayed at 0% after switching back. The level set before is
+  restored now. Settings saved with automatic dithering do not contain that level, so they switch back to
+  60%. Settings and profiles already saved with 0% are not changed; set the level again if that was not
+  intended (#379).
 - **Fixed:** A PNG dither level of 1% was applied as 100%. Settings that were saved as 100% this way stay
   at 100% (#379).
 - **Fixed:** PNG profiles that store the dither level in the older 0.0-1.0 form were shown as 0% or 1% in
