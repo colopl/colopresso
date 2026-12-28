@@ -86,6 +86,11 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -quiet -project prototype/native-gui/macos/ColopressoPrototype.xcodeproj -scheme ColopressoPrototype \
             -configuration Release -derivedDataPath build/xcode -destination "platform=macOS" CORE_DIR="${PWD}/build/gui-core"
+      - name: Report app size
+        run: |
+          cd build/xcode/Build/Products/Release
+          du -sk ColopressoPrototype.app
+          ditto -c -k --keepParent ColopressoPrototype.app "${RUNNER_TEMP}/size.zip" && ls -l "${RUNNER_TEMP}/size.zip"
       # Metal fails in the virtual machine of the Intel runner, so the Dock hangs and blocks every accessibility query.
       - name: Stop the Dock
         if: matrix.arch.slug == 'intel'
@@ -171,6 +176,10 @@ jobs:
           dotnet build prototype/native-gui/windows/App/ColopressoPrototype.csproj -c Release -r "win-${{ matrix.arch.name }}" \
             -p:Platform="${{ matrix.arch.platform }}" -p:CoreDir="$(cygpath -w "${PWD}/build/gui-core/Release")" -o build/winui
           dotnet build prototype/native-gui/windows/E2E/ColopressoE2E.csproj -c Release -o build/winui-e2e
+      - name: Report app size
+        run: |
+          du -sk build/winui
+          7z a -mx=7 -bso0 "${RUNNER_TEMP}/size.7z" ./build/winui/* && ls -l "${RUNNER_TEMP}/size.7z"
       # The arm64 image signs in for the first time, so the privacy settings and the Start menu cover every app.
       - name: Close the first-run screens of Windows
         shell: pwsh

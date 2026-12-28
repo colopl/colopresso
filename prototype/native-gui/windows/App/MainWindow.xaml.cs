@@ -10,6 +10,7 @@
  */
 
 using System.Collections.ObjectModel;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -132,6 +133,8 @@ public sealed partial class MainWindow : Window
     private void OnThemeClick(object sender, RoutedEventArgs args)
     {
         Root.RequestedTheme = Root.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+        // The caption buttons belong to the system and do not follow the theme of the content.
+        AppWindow.TitleBar.PreferredTheme = Root.RequestedTheme == ElementTheme.Dark ? TitleBarTheme.Dark : TitleBarTheme.Light;
     }
 
     private async void OnSelectFolderClick(object sender, RoutedEventArgs args)
