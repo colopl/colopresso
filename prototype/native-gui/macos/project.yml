@@ -62,23 +62,8 @@ targets:
           mkdir -p "${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}"
           cp "${CORE_DIR}/libcolopresso_gui_core.dylib" "${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/"
           codesign --force --sign - "${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/libcolopresso_gui_core.dylib"
-  ColopressoUITests:
-    type: bundle.ui-testing
-    platform: macOS
-    sources:
-      - path: UITests
-    dependencies:
-      - target: ColopressoPrototype
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: jp.colopl.colopresso.prototype.uitests
-        GENERATE_INFOPLIST_FILE: YES
 schemes:
   ColopressoPrototype:
     build:
       targets:
         ColopressoPrototype: all
-        ColopressoUITests: [test]
-    test:
-      targets:
-        - ColopressoUITests

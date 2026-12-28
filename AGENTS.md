@@ -41,7 +41,7 @@
 - `/prototype/native-gui`: Electron 版からの置き換えを検討している、ネイティブ GUI の試作です。守ることは「ネイティブ GUI (macOS / Windows) の整合」にあります
     - `core/`: 両アプリが読み込む C の共有ライブラリです。 `COLOPRESSO_NATIVE_GUI_CORE=ON` の時のみビルドされます
     - `shared/`: 両アプリが読み込む共通の定義 (設定項目, 出力形式, 文言) です
-    - `macos/`: SwiftUI アプリと XCUITest です
+    - `macos/`: SwiftUI アプリと、 Accessibility API を使う E2E ドライバ (`E2E/`) です
     - `windows/`: WinUI 3 アプリと FlaUI の E2E ドライバです
     - `tests/`: 両アプリのずれを見つける検査です
     - `FEATURES_ja.md`: Electron 版を含む、機能ごとの対応状況の表です
@@ -141,13 +141,14 @@ macOS 版と Windows 版は、同じ機能, 同じ文言, 同じ変換結果に�
 2. macOS 版と Windows 版は同じ Pull Request で変えます。片方しか実装できない場合は、 `FEATURES_ja.md` に「未対応」と理由を書き、 Pull Request の説明にも書いてください
 3. 機能の追加, 削除, 対応状況の変化は、同じ変更の中で `FEATURES_ja.md` に反映します
 4. 操作できる部品には、両アプリで同じ ID を付けます (`accessibilityIdentifier` / `AutomationId`)
-5. E2E のシナリオは両アプリに同じ名前で追加します (`Run("theme-switch", ...)` と `testThemeSwitch`)。 Windows では、マウスやキーボードを使わず UI Automation で部品を直接操作し (`Press` など)、画像はウィンドウ自体から取ります。ランナーでは、ほかのウィンドウがアプリに重なることがあるためです
+5. E2E のシナリオは両アプリに同じ名前で追加します (Windows は `Run("theme-switch", ...)`、 macOS は `run("theme-switch", ...)`)。どちらも、マウスやキーボードを使わず UI Automation / Accessibility API で部品を直接操作し (`Press` / `press` など)、画像はアプリのウィンドウだけから取ります。ほかのウィンドウがアプリに重なることがあるためです。本物のクリックやドラッグは、この方法では確かめられません
 6. 設定の状態の計算を変えたら、 `tests/settings_cases.txt` にその操作を足し、期待値を更新します。期待値の差分は、意図した変化だけであることを確かめてください
 7. Electron 版を配布している間は、設定項目と範囲を `app/shared/formats/*.ts` とも一致させます
 
 ### 確認
 - `python3 -I prototype/native-gui/tests/check_consistency.py`: 文言の直書き, 使われない文言や誤ったキー, 片方にしかない ID と E2E シナリオ, core や Electron 版と合わない設定項目を見つけます
 - `prototype/native-gui/tests/check_settings_macos.sh build/gui-core`: 同じ操作をした時の設定の状態を期待値と比べます (`--update` で期待値を更新)。 Windows では CI が `windows/SettingsDump` で同じ比較をします
+- `prototype/native-gui/macos/E2E`: `swiftc` でまとめてビルドし、アプリ, `e2e/prepare_inputs.sh` で作ったフォルダ, 画像の保存先を渡して実行します (末尾にシナリオ名を足すと、それだけを実行します)。呼び出し元のターミナルに、アクセシビリティと画面収録の権限が必要です
 - 違反が出たらアプリか共通の定義を直してください。意図した差だけを、理由を添えて `check_consistency.py` の `PLATFORM_ONLY_IDS` に書きます。検査を緩めるのは、規約そのものを変えるときだけです
 - Windows 版の画面は macOS や Linux ではビルドできません。手元で確かめられない OS については、 CI の結果とスクリーンショットを見るまで「確認済み」と報告しないでください
 

@@ -91,10 +91,10 @@ jobs:
           cd prototype/native-gui/macos && "${RUNNER_TEMP}/xcodegen/bin/xcodegen" generate
       - name: Prepare update feed
         run: node prototype/native-gui/e2e/prepare_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}"
-      - name: Build app and UI tests
+      - name: Build app and E2E driver
         run: |
-          set -o pipefail
-          xcodebuild build-for-testing -quiet -project prototype/native-gui/macos/ColopressoPrototype.xcodeproj -scheme ColopressoPrototype \
+          xcrun swiftc -swift-version 5 prototype/native-gui/macos/E2E/*.swift -o build/ColopressoE2E
+          xcodebuild build -quiet -project prototype/native-gui/macos/ColopressoPrototype.xcodeproj -scheme ColopressoPrototype \
             -configuration Release -derivedDataPath build/xcode -destination "platform=macOS" CORE_DIR="${PWD}/build/gui-core" \
             UPDATE_PUBLIC_KEY="$(cat "${RUNNER_TEMP}/update/public-key.txt")"
       - name: Report app size
@@ -105,21 +105,15 @@ jobs:
       - name: E2E
         timeout-minutes: 30
         env:
-          TEST_RUNNER_E2E_DIR: ${{ runner.temp }}/e2e
-          TEST_RUNNER_E2E_FEED: ${{ env.UPDATE_SERVER }}/appcast-macos.xml
+          E2E_FEED: ${{ env.UPDATE_SERVER }}/appcast-macos.xml
         run: |
           prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
           node prototype/native-gui/e2e/serve_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" &
           trap "kill $!" EXIT
           status=0
-          xcodebuild test-without-building -project prototype/native-gui/macos/ColopressoPrototype.xcodeproj -scheme ColopressoPrototype \
-            -configuration Release -derivedDataPath build/xcode -destination "platform=macOS" -resultBundlePath "${RUNNER_TEMP}/result.xcresult" \
-            CORE_DIR="${PWD}/build/gui-core" || status=$?
+          build/ColopressoE2E build/xcode/Build/Products/Release/ColopressoPrototype.app "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" || status=$?
           python3 -I prototype/native-gui/e2e/check_outputs.py "${RUNNER_TEMP}/e2e" || status=$?
           exit "${status}"
-      - name: Export screenshots
-        if: always()
-        run: xcrun xcresulttool export attachments --path "${RUNNER_TEMP}/result.xcresult" --output-path "${RUNNER_TEMP}/shots" || true
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7

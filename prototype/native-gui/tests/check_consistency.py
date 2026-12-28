@@ -115,14 +115,12 @@ def check_automation_ids():
 
 
 def check_scenarios():
-    tests = "".join(read(path) for path in sorted((ROOT / "macos/UITests").glob("*.swift")))
-    swift = {re.sub(r"(?<!^)(?=[A-Z])", "-", name).lower() for name in re.findall(r"func test(\w+)\(", tests)}
-
+    macos = set(re.findall(r'^run\("([\w-]+)"', read(ROOT / "macos/E2E/main.swift"), re.M))
     windows = set(re.findall(r'^Run\("([\w-]+)"', read(ROOT / "windows/E2E/Program.cs"), re.M))
 
     for name in sorted(WINDOWS_ONLY_SCENARIOS - windows):
         report("windows", f"E2E scenario {name} is listed in WINDOWS_ONLY_SCENARIOS but does not exist")
-    compare("E2E scenario", swift, windows - WINDOWS_ONLY_SCENARIOS)
+    compare("E2E scenario", macos, windows - WINDOWS_ONLY_SCENARIOS)
 
 
 def check_settings():

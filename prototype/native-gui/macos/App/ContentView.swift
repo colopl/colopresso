@@ -227,6 +227,8 @@ struct ContentView: View {
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [.png, .folder]
+        // Without a folder, the panel starts where it was closed the last time.
+        panel.directoryURL = ProcessInfo.processInfo.environment["COLOPRESSO_E2E_FOLDER"].map { URL(fileURLWithPath: $0) }
         panel.begin { response in
             if response == .OK {
                 model.start(panel.urls)

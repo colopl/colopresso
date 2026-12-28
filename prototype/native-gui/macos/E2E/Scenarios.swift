@@ -1,0 +1,228 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * This file is part of colopresso
+ *
+ * Copyright (C) 2025-2026 COLOPL, Inc.
+ *
+ * Author: Go Kudo <g-kudo@colopl.co.jp>
+ * Developed with AI (LLM) code assistance. See `NOTICE` for details.
+ */
+
+import AppKit
+
+/// Every start gets settings of its own, unless a scenario passes a folder.
+func withApp(
+    input: String? = nil, data: String? = nil, feed: String? = nil, archive: String? = nil, folder: String? = nil, _ action: (App) throws -> Void
+) throws {
+    var environment = ["COLOPRESSO_E2E_DATA_DIR": data ?? newDataFolder()]
+
+    environment[feed == nil ? "COLOPRESSO_DISABLE_UPDATER" : "COLOPRESSO_E2E_FEED"] = feed ?? "1"
+    environment["COLOPRESSO_E2E_INPUT"] = input
+    environment["COLOPRESSO_E2E_ZIP"] = archive
+    environment["COLOPRESSO_E2E_FOLDER"] = folder
+
+    let app = try App(bundle, environment: environment)
+    defer { app.quit() }
+    do {
+        try app.find("selectFolder", timeout: 60)
+        try action(app)
+    } catch {
+        // Recorded before the app closes, so it shows what the scenario saw.
+        try? app.outline().write(to: shots.appendingPathComponent("FAILED-\(current).txt"), atomically: true, encoding: .utf8)
+        try? shoot(app, "FAILED-\(current)")
+        throw error
+    }
+}
+
+func newDataFolder() -> String {
+    root + "/data-" + UUID().uuidString
+}
+
+func convertFolder(_ scenario: String, format: String, mode: String? = nil) throws {
+    try withApp(input: root + "/" + scenario) { app in
+        try app.select("format-" + format)
+        if let mode {
+            try app.choose(mode, in: "pngMode")
+        }
+        try app.press("selectFolder")
+        try app.waitForText("statusText", "完了: 4 件", timeout: 600)
+        try shoot(app, scenario)
+    }
+}
+
+/// Uses the real NSOpenPanel, which starts in the folder and returns it.
+func realFolderDialog() throws {
+    try withApp(folder: root + "/dialog") { app in
+        try app.press("selectFolder")
+        try app.find("OKButton", timeout: 90)
+        try shoot(app, "dialog")
+        try app.press("OKButton")
+        try app.waitForText("statusText", "完了: 1 件", timeout: 120)
+    }
+}
+
+func themeSwitch() throws {
+    try withApp { app in
+        let before = try brightness(app)
+
+        try app.press("themeButton")
+        Thread.sleep(forTimeInterval: 1)
+        let after = try brightness(app)
+        try shoot(app, "theme-switched")
+        try expect(abs(before - after) > 0.3, "brightness \(before) -> \(after)")
+    }
+}
+
+func advancedSettings() throws {
+    try withApp { app in
+        try app.select("format-PNG")
+        try app.press("advancedSettings")
+        let level = try app.find("setting-pngx_level")
+        try shoot(app, "advanced-settings")
+
+        try level.set(kAXValueAttribute, to: "9" as CFString)
+        _ = try app.find("disabled settingsApply for an out-of-range value", timeout: 10) { $0.identifier == "settingsApply" && !$0.isEnabled }
+        try level.set(kAXValueAttribute, to: "3" as CFString)
+        try app.press("settingsApply")
+        try app.waitForText("changedCount", "1 項目を変更")
+    }
+}
+
+func profiles() throws {
+    try withApp { app in
+        try app.select("format-PNG")
+        try app.press("advancedSettings")
+        try app.find("setting-pngx_level").set(kAXValueAttribute, to: "3" as CFString)
+        try app.waitForText("settingsChanged", "1 項目を変更")
+        try app.press("profileSave")
+        try app.find("the field for the name") { $0.role == kAXTextFieldRole && $0.sheetDepth == 2 }.set(kAXValueAttribute, to: "fast" as CFString)
+        try app.answer("保存")
+        try app.waitForText("settingsMessage", "プロファイル \"fast\" を保存しました")
+
+        try app.press("settingsReset")
+        try app.waitForText("settingsChanged", "すべて既定値")
+        try app.choose("fast", in: "profiles")
+        try app.waitForText("settingsChanged", "1 項目を変更")
+        try shoot(app, "profiles")
+
+        try app.press("profileDelete")
+        try app.answer("削除")
+        try app.waitForText("settingsMessage", "プロファイル \"fast\" を削除しました")
+    }
+}
+
+func settingsPersistence() throws {
+    let data = newDataFolder()
+
+    try withApp(data: data) { app in
+        try app.select("format-PNG")
+        try app.press("lossless")
+        try app.waitForText("changedCount", "1 項目を変更")
+        // The app saves a moment after the last change.
+        Thread.sleep(forTimeInterval: 2)
+    }
+    try withApp(data: data) { app in
+        try app.find("pngMode")
+        try app.waitForText("changedCount", "1 項目を変更")
+    }
+}
+
+/// The first start takes over the settings that the Electron app exported.
+func electronSettings() throws {
+    try withApp(data: root + "/data-electron") { app in
+        try app.waitForText("changedCount", "2 項目を変更")
+        try shoot(app, "electron-settings")
+        let brightness = try brightness(app)
+        try expect(brightness < 0.5, "the dark theme was not taken over: \(brightness)")
+    }
+}
+
+/// The settings of the Electron app name the folder. They also ask for the originals to be deleted, which the folder turns off.
+func outputFolder() throws {
+    try withApp(input: root + "/output-folder", data: root + "/data-output-folder") { app in
+        try app.waitForText("optionsSummary", "出力先: \(root)/output-folder-results")
+        try app.press("selectFolder")
+        try app.waitForText("statusText", "完了: 2 件", timeout: 120)
+    }
+}
+
+func deleteOriginals() throws {
+    try withApp(input: root + "/delete-originals") { app in
+        try app.select("format-PNG")
+        try app.press("conversionOptions")
+        try app.press("deleteOriginals")
+        try app.press("specifyThreads")
+        try app.find("threadCount")
+        try shoot(app, "conversion-options")
+        try app.press("optionsClose")
+        try app.waitForText("optionsSummary", "元のファイルと同じ場所に出力 / 元の PNG を削除")
+        try app.press("selectFolder")
+        try app.waitForText("statusText", "完了: 2 件", timeout: 120)
+        try shoot(app, "delete-originals")
+    }
+}
+
+func zip() throws {
+    try withApp(input: root + "/zip/128x128.png\n" + root + "/zip/example.png", archive: root + "/results.zip") { app in
+        try app.press("conversionOptions")
+        try app.press("createZip")
+        try app.press("optionsClose")
+        try app.press("selectFolder")
+        try app.waitForText("statusText", "ZIP ファイルを作成しました", timeout: 120)
+    }
+}
+
+func copyError() throws {
+    try withApp(input: root + "/copy-error") { app in
+        let before = NSPasteboard.general.changeCount
+
+        try app.press("selectFolder")
+        try app.waitForText("statusText", "完了: 0 件 / 失敗: 1 件", timeout: 60)
+        try shoot(app, "copy-error")
+        try app.press("copyError")
+        try app.waitForText("statusText", "エラーメッセージをクリップボードにコピーしました")
+        try expect(NSPasteboard.general.changeCount > before, "nothing was copied")
+    }
+}
+
+/// The window of Sparkle appears by itself and shows the text of the GitHub release.
+func updateNotes() throws {
+    guard let feed = ProcessInfo.processInfo.environment["E2E_FEED"] else { throw Failure("E2E_FEED is not set") }
+
+    try withApp(feed: feed) { app in
+        let notes = try app.find("the release notes", timeout: 60) { $0.role == kAXTextAreaRole }
+        let text = notes.text
+
+        try shoot(app, "update-notes")
+        for expected in ["What's Changed", "Add Electron GUI E2E smoke test", "#352", "v14.2.2...v15.0.0"] {
+            try expect(text.contains(expected), "\"\(expected)\" is not in: \(text)")
+        }
+    }
+}
+
+func expect(_ condition: Bool, _ message: String) throws {
+    if !condition {
+        throw Failure(message)
+    }
+}
+
+func shoot(_ app: App, _ name: String) throws {
+    Thread.sleep(forTimeInterval: 0.5)
+    try app.picture().representation(using: .png, properties: [:])?.write(to: shots.appendingPathComponent(name + ".png"))
+}
+
+func brightness(_ app: App) throws -> Double {
+    let picture = try app.picture()
+    var total = 0.0
+    var count = 0.0
+
+    for y in stride(from: 0, to: picture.pixelsHigh, by: 20) {
+        for x in stride(from: 0, to: picture.pixelsWide, by: 20) {
+            guard let color = picture.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
+            total += (color.redComponent + color.greenComponent + color.blueComponent) / 3
+            count += 1
+        }
+    }
+    return total / max(count, 1)
+}
