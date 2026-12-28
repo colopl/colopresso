@@ -14,7 +14,8 @@ match the input. PNG outputs are fully parsed (chunk CRCs, zlib stream and
 the expected amount of image data); WebP and AVIF outputs are checked from
 their container headers. Where `sips` exists (macOS), every output is also
 decoded. The drop scenario must have produced one WebP of the right size and
-a ZIP with one WebP per dropped file. Exits 1 when anything is wrong.
+a ZIP with one WebP per dropped file. The replace scenario must still have both
+files, with other contents. Exits 1 when anything is wrong.
 """
 
 import os
@@ -36,6 +37,7 @@ FOLDER_SCENARIOS = {
     "pngx-limited": "_optimized.png",
     "pngx-reduced": "_optimized.png",
 }
+REPLACED_FILES = ["lower.png", "upper.PNG"]
 DROP_ZIP_ENTRIES = {"example.webp", "128x128.webp", "banding.webp"}
 
 
@@ -156,6 +158,19 @@ def main():
                 failures += 1
                 continue
             failures += check(f"{scenario}/{os.path.basename(output)}", output, sizes[name])
+
+    folder = os.path.join(root, "replace")
+    names = sorted(os.listdir(folder))
+    if names != REPLACED_FILES:
+        print(f"BAD replace contains {names} instead of {REPLACED_FILES}")
+        failures += 1
+    for name in names:
+        output = os.path.join(folder, name)
+        failures += check(f"replace/{name}", output, sizes.get("example.png"))
+        with open(output, "rb") as handle, open(os.path.join(root, "webp", "example.png"), "rb") as original:
+            if handle.read() == original.read():
+                print(f"BAD replace/{name} is still the original")
+                failures += 1
 
     single = os.path.join(root, "drop", "example-single.webp")
     if os.path.exists(single):

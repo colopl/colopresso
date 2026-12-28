@@ -438,9 +438,9 @@ jobs:
         env:
           COLOPRESSO_NATIVE_ADDON_PATH: ${{ github.workspace }}/build/electron/native/colopresso_native.node
           COLOPRESSO_TEST_ASSETS_DIR: ${{ github.workspace }}/assets
-      - name: Test settings export
+      - name: Test settings export and folder output
         shell: pwsh
-        run: node --test "app/electron/app/settingsExport.test.mjs"
+        run: node --test "app/electron/app/settingsExport.test.mjs" "app/electron/app/folderOutput.test.mjs"
       - name: Electron E2E
         shell: bash
         timeout-minutes: 45
@@ -563,8 +563,8 @@ jobs:
         env:
           COLOPRESSO_NATIVE_ADDON_PATH: ${{ github.workspace }}/build/electron/native/colopresso_native.node
           COLOPRESSO_TEST_ASSETS_DIR: ${{ github.workspace }}/assets
-      - name: Test settings export
-        run: node --test "app/electron/app/settingsExport.test.mjs"
+      - name: Test settings export and folder output
+        run: node --test "app/electron/app/settingsExport.test.mjs" "app/electron/app/folderOutput.test.mjs"
       - name: Electron E2E
         if: matrix.arch.e2e
         timeout-minutes: 45
