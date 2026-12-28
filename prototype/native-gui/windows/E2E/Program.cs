@@ -10,7 +10,7 @@
  */
 
 // Drives the real app through UI Automation. Every action addresses an element of the app instead of a place on the
-// screen, so other windows on top, the mouse and the focus do not matter. Real clicks are not covered. Usage: ColopressoE2E <app.exe> <input root> <screenshot dir>
+// screen, so other windows on top, the mouse and the focus do not matter. Only the drop needs the mouse. Usage: ColopressoE2E <app.exe> <input root> <screenshot dir>
 // The input root holds one prepared folder per scenario; e2e/check_outputs.py validates the results.
 // E2E_FEED is the address of the appcast that e2e/prepare_update.mjs wrote.
 
@@ -20,6 +20,7 @@ using System.Runtime.InteropServices;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
+using FlaUI.Core.Input;
 using FlaUI.Core.Tools;
 using FlaUI.UIA3;
 
@@ -46,6 +47,7 @@ Run("output-folder", OutputFolder);
 Run("delete-originals", DeleteOriginals);
 Run("zip", Zip);
 Run("copy-error", CopyError);
+Run("drop", Drop);
 
 Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} scenario(s) failed");
 return failures == 0 ? 0 : 1;
@@ -274,6 +276,54 @@ void CopyError() => WithApp(Path.Combine(root, "copy-error"), (_, window) =>
     WaitForStatus(window, "エラーメッセージをクリップボードにコピーしました", TimeSpan.FromSeconds(10));
 });
 
+// Windows has no way to hand files to the drop handling of another process, so this is a real drag from a small window
+// of the driver. Both windows stay on top of all others meanwhile.
+void Drop() => WithApp(null, (_, window) =>
+{
+    var folder = Path.Combine(root, "drop");
+    string[] results = [Path.Combine(folder, "128x128.webp"), Path.Combine(folder, "folder", "128x128.webp")];
+
+    window.Move(0, 0);
+    if (!SetWindowPos(window.Properties.NativeWindowHandle.Value, HwndTopmost, 0, 0, 0, 0, KeepPositionAndSize))
+    {
+        throw new InvalidOperationException("the app could not be kept on top");
+    }
+
+    // The point is in the drop zone, above its button.
+    var button = Find(window, "selectFolder").BoundingRectangle;
+    var target = new Point(button.Left + (button.Width / 2), button.Top - 50);
+    var start = new Point(window.BoundingRectangle.Left + 60, window.BoundingRectangle.Bottom - 160);
+    using var source = new DragSource([Path.Combine(folder, "128x128.png"), Path.Combine(folder, "folder")], start);
+
+    Mouse.Position = start;
+    Mouse.Down(MouseButton.Left);
+    try
+    {
+        // The target decides while the mouse moves, and answers from another process.
+        for (var step = 1; step <= 20; ++step)
+        {
+            Mouse.Position = new Point(start.X + ((target.X - start.X) * step / 20), start.Y + ((target.Y - start.Y) * step / 20));
+            Thread.Sleep(50);
+        }
+        for (var step = 0; step < 10; ++step)
+        {
+            Mouse.Position = new Point(target.X + (step % 2), target.Y);
+            Thread.Sleep(50);
+        }
+    }
+    finally
+    {
+        Mouse.Up(MouseButton.Left);
+    }
+
+    WaitForStatus(window, "完了: 2 件", TimeSpan.FromMinutes(1));
+    Shoot(window, "drop");
+    if (results.FirstOrDefault(path => !File.Exists(path)) is { } missing)
+    {
+        throw new InvalidOperationException($"{missing} is missing");
+    }
+});
+
 // The dialog appears by itself and shows the text of the GitHub release.
 void UpdateNotes() => WithApp(null, (_, window) =>
 {
@@ -412,4 +462,52 @@ internal static partial class Program
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool PrintWindow(nint window, nint context, uint flags);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetWindowPos(nint window, nint insertAfter, int x, int y, int width, int height, uint flags);
+
+    private const nint HwndTopmost = -1;
+    // SWP_NOSIZE, SWP_NOMOVE and SWP_NOACTIVATE
+    private const uint KeepPositionAndSize = 0x13;
+}
+
+/// <summary>A small window that starts a drag with files, like Explorer, when the mouse is pressed on it.</summary>
+internal sealed class DragSource : IDisposable
+{
+    private readonly System.Windows.Forms.Form _form = new()
+    {
+        FormBorderStyle = System.Windows.Forms.FormBorderStyle.None,
+        StartPosition = System.Windows.Forms.FormStartPosition.Manual,
+        ShowInTaskbar = false,
+        TopMost = true,
+        BackColor = Color.Orange,
+    };
+
+    private readonly Thread _thread;
+
+    public DragSource(string[] paths, Point center)
+    {
+        using var shown = new ManualResetEventSlim();
+
+        _form.Bounds = new Rectangle(center.X - 30, center.Y - 30, 60, 60);
+        _form.Shown += (_, _) => shown.Set();
+        _form.MouseDown += (_, _) => _form.DoDragDrop(
+            new System.Windows.Forms.DataObject(System.Windows.Forms.DataFormats.FileDrop, paths), System.Windows.Forms.DragDropEffects.Copy);
+
+        // OLE needs a thread of its own kind with a message loop.
+        _thread = new Thread(() => System.Windows.Forms.Application.Run(_form)) { IsBackground = true };
+        _thread.SetApartmentState(ApartmentState.STA);
+        _thread.Start();
+        if (!shown.Wait(TimeSpan.FromSeconds(20)))
+        {
+            throw new InvalidOperationException("the source of the drag did not appear");
+        }
+    }
+
+    public void Dispose()
+    {
+        _form.BeginInvoke(_form.Close);
+        _thread.Join(TimeSpan.FromSeconds(10));
+    }
 }

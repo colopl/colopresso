@@ -76,6 +76,8 @@ jobs:
         run: |
           prototype/native-gui/tests/check_settings_macos.sh build/gui-core
           python3 -I prototype/native-gui/tests/check_zip.py build/gui-core/libcolopresso_gui_core.dylib
+      - name: Drop files on the window
+        run: prototype/native-gui/tests/check_drop_macos.sh build/gui-core
       - name: Generate Xcode project
         env:
           XCODEGEN_VERSION: '2.49.1'
@@ -95,6 +97,20 @@ jobs:
           xcodebuild build-for-testing -quiet -project prototype/native-gui/macos/ColopressoPrototype.xcodeproj -scheme ColopressoPrototype \
             -configuration Release -derivedDataPath build/xcode -destination "platform=macOS" CORE_DIR="${PWD}/build/gui-core" \
             UPDATE_PUBLIC_KEY="$(cat "${RUNNER_TEMP}/update/public-key.txt")"
+      - name: Probe (temporary)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          APP="${PWD}/build/xcode/Build/Products/Release/ColopressoPrototype.app"
+          xcrun swiftc -swift-version 5 prototype/native-gui/macos/probe.swift -o "${RUNNER_TEMP}/probe"
+          open -g -n --env COLOPRESSO_E2E_DATA_DIR="${RUNNER_TEMP}/probe-data" --env COLOPRESSO_DISABLE_UPDATER=1 "${APP}" --args -ApplePersistenceIgnoreState YES
+          sleep 5
+          PID="$(pgrep -f "${APP}/Contents/MacOS")"
+          "${RUNNER_TEMP}/probe" "${PID}" || true
+          echo "--- AppleScript"
+          time osascript -e 'tell application "System Events" to tell (first process whose unix id is '"${PID}"') to get name of windows' || true
+          time osascript -e 'with timeout of 60 seconds' -e 'tell application "System Events" to tell (first process whose unix id is '"${PID}"') to get count of (entire contents of window 1)' -e 'end timeout' || true
+          kill "${PID}"
       - name: Report app size
         run: |
           cd build/xcode/Build/Products/Release

@@ -30,6 +30,8 @@ PLATFORM_ONLY_IDS = {
     "macos": {"settingsApply", "settingsCancel", "settingsReset", "optionsClose"},
     "windows": {"checkForUpdates", "releaseNotes", "updateMessage"},
 }
+# tests/check_drop_macos.sh covers the drop on macOS, inside the app and without the mouse.
+WINDOWS_ONLY_SCENARIOS = {"drop"}
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef\u3000-\u303f]")
 # These helpers take one key, or the keys of a text and its note, and look them up themselves.
 KEY_HELPERS = "CreateButton|CreateSection|ProfileError|ProfileException"
@@ -116,7 +118,11 @@ def check_scenarios():
     tests = "".join(read(path) for path in sorted((ROOT / "macos/UITests").glob("*.swift")))
     swift = {re.sub(r"(?<!^)(?=[A-Z])", "-", name).lower() for name in re.findall(r"func test(\w+)\(", tests)}
 
-    compare("E2E scenario", swift, set(re.findall(r'^Run\("([\w-]+)"', read(ROOT / "windows/E2E/Program.cs"), re.M)))
+    windows = set(re.findall(r'^Run\("([\w-]+)"', read(ROOT / "windows/E2E/Program.cs"), re.M))
+
+    for name in sorted(WINDOWS_ONLY_SCENARIOS - windows):
+        report("windows", f"E2E scenario {name} is listed in WINDOWS_ONLY_SCENARIOS but does not exist")
+    compare("E2E scenario", swift, windows - WINDOWS_ONLY_SCENARIOS)
 
 
 def check_settings():
