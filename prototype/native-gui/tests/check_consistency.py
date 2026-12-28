@@ -30,7 +30,7 @@ PLATFORM_ONLY_IDS = {
     "macos": {"settingsApply", "settingsCancel", "settingsReset", "optionsClose"},
     "windows": {"checkForUpdates", "releaseNotes", "updateMessage"},
 }
-# tests/check_drop_macos.sh covers the drop on macOS, inside the app and without the mouse.
+# tests/check_drop_macos.sh covers the drop on macOS.
 WINDOWS_ONLY_SCENARIOS = {"drop"}
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef\u3000-\u303f]")
 # These helpers take one key, or the keys of a text and its note, and look them up themselves.

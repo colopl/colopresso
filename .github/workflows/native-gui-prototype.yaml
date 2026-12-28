@@ -194,6 +194,13 @@ jobs:
         run: |
           du -sk build/winui
           7z a -mx=7 -bso0 "${RUNNER_TEMP}/size.7z" ./build/winui/* && ls -l "${RUNNER_TEMP}/size.7z"
+      # For trying what the runners cannot, such as dropping files with the mouse.
+      - name: Upload app
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-gui-app-windows-${{ matrix.arch.name }}
+          path: build/winui
+          retention-days: 7
       # The arm64 image signs in for the first time, so the privacy settings and the Start menu cover every app.
       - name: Close the first-run screens of Windows
         shell: pwsh

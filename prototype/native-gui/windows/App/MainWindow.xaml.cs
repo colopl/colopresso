@@ -20,6 +20,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.Windows.Storage.Pickers;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Graphics;
+using Windows.Storage;
 
 namespace Colopresso.Prototype;
 
@@ -267,6 +268,12 @@ public sealed partial class MainWindow : Window
 
     private async void OnSelectFolderClick(object sender, RoutedEventArgs args)
     {
+        if (Environment.GetEnvironmentVariable("COLOPRESSO_E2E_DROP") is { } dropped)
+        {
+            await ConvertDroppedAsync(await SimulateDropAsync(dropped.Split('\n')));
+            return;
+        }
+
         var path = Environment.GetEnvironmentVariable("COLOPRESSO_E2E_INPUT");
 
         if (string.IsNullOrEmpty(path))
@@ -295,11 +302,29 @@ public sealed partial class MainWindow : Window
     {
         DropOutline.StrokeThickness = 1.5;
 
-        if (args.DataView.Contains(StandardDataFormats.StorageItems))
+        await ConvertDroppedAsync(args.DataView);
+    }
+
+    private async Task ConvertDroppedAsync(DataPackageView data)
+    {
+        if (data.Contains(StandardDataFormats.StorageItems))
         {
-            var items = await args.DataView.GetStorageItemsAsync();
+            var items = await data.GetStorageItemsAsync();
             await ConvertAsync(items.Select(item => item.Path));
         }
+    }
+
+    private static async Task<DataPackageView> SimulateDropAsync(IEnumerable<string> paths)
+    {
+        var package = new DataPackage();
+        var items = new List<IStorageItem>();
+
+        foreach (var path in paths)
+        {
+            items.Add(Directory.Exists(path) ? await StorageFolder.GetFolderFromPathAsync(path) : await StorageFile.GetFileFromPathAsync(path));
+        }
+        package.SetStorageItems(items);
+        return package.GetView();
     }
 
     private void OnCancelClick(object sender, RoutedEventArgs args)
