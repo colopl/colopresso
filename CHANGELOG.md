@@ -8,6 +8,19 @@ Changes are grouped by build type: Library (libcolopresso and its public API), C
 Build / CI, Documentation and General. Each entry is tagged Added, Changed, Fixed or Removed.
 Security fixes are listed first in each release and marked **[SECURITY]**.
 
+## [Unreleased]
+
+### GUI
+- **Fixed:** In the advanced settings of PNG, switching the reduction type from Reduced RGBA32 back to
+  Palette (256 colors) left the maximum number of colors at 2, so images were reduced to 2 colors. The
+  value set before Reduced RGBA32 was selected is restored now, or 256 when there is none. Settings and
+  profiles already saved with 2 colors are not changed; set them back to 256 if that was not intended.
+- **Fixed:** A PNG dither level of 1% was applied as 100%. Settings that were saved as 100% this way stay
+  at 100%.
+- **Fixed:** PNG profiles that store the dither level in the older 0.0-1.0 form were shown as 0% or 1% in
+  the advanced settings, and applying them could change the level to 100%. They are shown and applied
+  with their original level now.
+
 ## [15.0.2] - 2026-11-25
 
 ### Security

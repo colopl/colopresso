@@ -10,6 +10,7 @@
  */
 
 import { getFormat, getFormatDisplayName } from '../formats';
+import { ditherLevelToPercent, percentToDitherLevel } from '../formats/pngx';
 import Storage from './storage';
 import { t, addLanguageChangeListener } from '../i18n';
 import { FormatDefinition, FormatOptions, FormatField, ColorValue, SETTINGS_SCHEMA_VERSION } from '../types';
@@ -1358,8 +1359,7 @@ function readConfigFromModal(format: FormatDefinition): FormatOptions {
   );
 
   if (typeof result['pngx_lossy_dither_level'] === 'number' && Number.isFinite(result['pngx_lossy_dither_level'] as number)) {
-    const value = result['pngx_lossy_dither_level'] as number;
-    result['pngx_lossy_dither_level'] = Math.min(100, Math.max(0, Math.round(value)));
+    result['pngx_lossy_dither_level'] = percentToDitherLevel(result['pngx_lossy_dither_level'] as number);
   }
 
   const lossyTypeValue = Number(result['pngx_lossy_type'] ?? 0);
@@ -1475,7 +1475,8 @@ function applyConfigToModalFields(format: FormatDefinition, rawConfig: FormatOpt
         case 'range': {
           const input = element as HTMLInputElement;
           const rawValue = (config as any)[field.id];
-          const numericValue = typeof rawValue === 'number' ? rawValue : Number(rawValue);
+          const parsedValue = typeof rawValue === 'number' ? rawValue : Number(rawValue);
+          const numericValue = field.id === 'pngx_lossy_dither_level' ? ditherLevelToPercent(parsedValue) : parsedValue;
           const min = (field as { min?: number }).min ?? 0;
           const max = (field as { max?: number }).max ?? 100;
           let clamped = Number.isFinite(numericValue) ? numericValue : min;
@@ -1513,6 +1514,32 @@ function applyConfigToModalFields(format: FormatDefinition, rawConfig: FormatOpt
 
   updatePngxLossyMaxColorsState();
   ensureRangeFieldHandlers();
+}
+
+// Reduced RGBA32 reads the field on its own scale, where 1 means automatic, so its value must not carry
+// over to the other types. The value they had is kept while Reduced RGBA32 is selected.
+export function switchMaxColorsLossyType(input: Pick<HTMLInputElement, 'value' | 'dataset'>, lossyType: string, userInitiated: boolean): boolean {
+  const defaultValue = String(getFormat('pngx')?.getDefaultOptions()['pngx_lossy_max_colors'] ?? 256);
+  const previousValue = input.value;
+  const leavingReduced = input.dataset.lossyType === '2' && lossyType !== '2';
+
+  input.dataset.lossyType = lossyType;
+
+  if (!userInitiated) {
+    delete input.dataset.paletteValue;
+  } else if (lossyType === '2') {
+    input.dataset.paletteValue = previousValue;
+    input.value = '1';
+  } else if (leavingReduced) {
+    input.value = input.dataset.paletteValue || defaultValue;
+    delete input.dataset.paletteValue;
+  }
+
+  if (input.value.trim() === '') {
+    input.value = lossyType === '2' ? '1' : defaultValue;
+  }
+
+  return input.value !== previousValue;
 }
 
 function updatePngxLossyMaxColorsState(userInitiated = false): void {
@@ -1639,12 +1666,11 @@ function updatePngxLossyMaxColorsState(userInitiated = false): void {
     maxColorsInput.min = String(min);
     maxColorsInput.max = String(max);
 
-    if (maxColorsActive) {
-      if (reducedSelected && userInitiated) {
-        maxColorsInput.value = '1';
-        maxColorsInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
+    if (switchMaxColorsLossyType(maxColorsInput, typeElement.value, userInitiated)) {
+      maxColorsInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
 
+    if (maxColorsActive) {
       const currentValue = Number(maxColorsInput.value);
       if (!Number.isFinite(currentValue)) {
         maxColorsInput.value = String(min);
