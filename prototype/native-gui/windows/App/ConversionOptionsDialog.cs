@@ -29,7 +29,7 @@ internal sealed class ConversionOptionsDialog
     private readonly ToggleSwitch _deleteOriginals = CreateSwitch();
     private readonly ToggleSwitch _createZip = CreateSwitch();
     private readonly ToggleSwitch _specifyThreads = CreateSwitch();
-    private readonly NumberBox _threadCount = new() { Minimum = 1, Maximum = NativeCore.MaxThreadCount, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Inline, Width = 170 };
+    private readonly NumberBox _threadCount = new() { Minimum = 1, Maximum = NativeCore.MaxThreadCount, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Inline, Width = 170, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly ToggleSwitch _disableWebpThreads = CreateSwitch();
     private ConversionOptions _options;
     private bool _refreshing;
