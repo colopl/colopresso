@@ -197,7 +197,9 @@ jobs:
         shell: pwsh
         run: |
           reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f
-          # Without this, the folder dialog starts wsl.exe for its Linux entry, which asks to update WSL for a minute.
+          # Windows starts wsl.exe by itself, for the Linux entry of the folder dialog and at other times. It asks to
+          # update WSL for a minute, in a window on top of the app. systray.exe, which runs instead, ends at once.
+          reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe" /v Debugger /t REG_SZ /d "C:\Windows\System32\systray.exe" /f
           reg add "HKCU\Software\Classes\CLSID\{B2B4A4D1-2754-4140-A2EB-9A76D9D7CDC6}" /v System.IsPinnedToNameSpaceTree /t REG_DWORD /d 0 /f
           Get-Process | Where-Object { $_.MainWindowTitle } | Format-Table Id, ProcessName, MainWindowTitle
           Get-Process -Name WWAHost, CloudExperienceHostBroker, UserOOBEBroker, StartMenuExperienceHost -ErrorAction SilentlyContinue | ForEach-Object {
