@@ -125,6 +125,7 @@ printf '%s\n' launch "format avif" "mock-folder /tmp/in" pick "wait 600" files "
 | `drop <file> [...]` | PNG ファイルをドロップゾーンにドロップする |
 | `settings` / `field <id> <値>` / `apply` / `close-settings` | 詳細設定を開き、`data-field-id` の項目を変え、適用する。例: `field pngx_lossy_type 1` (0 = 256 色パレット, 1 = Limited, 2 = Reduced) |
 | `wait [秒]` | 変換の終了 (キャンセルボタンが消える) を待つ |
+| `exported <キー> <JSON の値>` | アプリが `userData` に保存する `exported-settings.json` の値を確かめる。例: `exported formats.pngx.config.pngx_lossy_type 2` |
 | `files` / `status` / `text [セレクタ]` | ファイル一覧、ステータス、任意の要素の文字列を表示する |
 | `ss [名前]` | スクリーンショットを撮る |
 | `eval <式>` | レンダラーで式を評価する (例: `eval window.electronAPI.isNativeConversionAvailable()`) |

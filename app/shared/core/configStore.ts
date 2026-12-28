@@ -23,7 +23,7 @@ export async function loadSelectedFormatId(): Promise<string | null> {
   return value ?? null;
 }
 
-function configKey(formatId: string): string {
+export function configKey(formatId: string): string {
   return `currentConfig_${formatId}`;
 }
 

@@ -12,6 +12,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import ElectronApp from '../app/ElectronApp';
+import { startSettingsExport } from '../app/settingsExport';
 
 function mountApp(): void {
   const container = document.getElementById('root');
@@ -22,6 +23,7 @@ function mountApp(): void {
 
   const root = createRoot(container);
   root.render(<ElectronApp />);
+  startSettingsExport();
 }
 
 document.addEventListener('DOMContentLoaded', mountApp);

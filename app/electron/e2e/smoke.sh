@@ -106,6 +106,9 @@ commands() {
   echo "wait 300"
   echo "status"
   echo "ss 03-drop-zip"
+  echo "exported selectedFormat \"webp\""
+  echo "exported settings.createZip true"
+  echo "exported formats.pngx.config.pngx_lossy_type 2"
   echo "logs 200"
   echo "quit"
 }
