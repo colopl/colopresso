@@ -8,7 +8,7 @@ Changes are grouped by build type: Library (libcolopresso and its public API), C
 Build / CI, Documentation and General. Each entry is tagged Added, Changed, Fixed or Removed.
 Security fixes are listed first in each release and marked **[SECURITY]**.
 
-## [Unreleased]
+## [15.0.3] - 2026-12-28
 
 ### Security
 - **[SECURITY]** **Fixed:** GUI: Electron is updated from 45.5.0 to 45.8.2, which moves Chromium from
