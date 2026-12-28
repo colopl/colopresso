@@ -18,34 +18,34 @@ Documentation、General。各項目には 追加 / 変更 / 修正 / 削除 の�
   リリースで、TLS, HTTP/2, crypto の問題 (CVE-2026-143941, CVE-2026-143942, CVE-2026-143943,
   CVE-2026-143948 ほか、重大度は最大で high) が修正されています。あわせて Electron 45.6.1, 45.7.0, 45.8.0
   で ANGLE, Chromium, Dawn, dxc, ICU, leveldb, PDFium, Skia, V8, WebRTC 由来の修正のバックポートを
-  取り込みます (#380)。
+  取り込みます (#382)。
 - **[SECURITY]** **修正:** Build / CI: pnpm を 12.23.0 から 12.31.0 に更新しました。主な修正として、pnpm
   12.26.0 ではライフサイクルスクリプトを `/bin/sh` で実行し、`sh` という名前の bin を含む依存がシェルを
   置き換えられないようにしました。pnpm 12.28.0 では、悪意のあるレジストリの応答など、細工された JSON による
   スタックオーバーフロー (RUSTSEC-2026-0650) を修正しました。pnpm 12.31.0 では、レジストリが一部の版の
-  公開日時を返さない時も、日時の分かるすべての版に `minimumReleaseAge` を適用します (#380)。
+  公開日時を返さない時も、日時の分かるすべての版に `minimumReleaseAge` を適用します (#382)。
 - **[SECURITY]** **修正:** Build / CI: 脆弱性のある推移的なビルドツールの依存を修正版に更新しました:
   cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m、重大度 critical、ほか high 2 件。Windows でのコマンドと引数の
   インジェクション)、tar 7.5.24 (GHSA-ph3c-p786-j4rp)、semver 5.7.3 / 6.3.2 / 7.8.6
   (GHSA-rfgr-cjwv-66j6)。electron-builder 26 とその依存が受け付ける範囲の外でしか直っていない勧告は
   残ります: tar のほかの勧告は tar 8 でだけ、minimatch の勧告 (GHSA-g3hv-75wg-m249,
-  GHSA-c859-jr93-m5j4) は minimatch 11 でだけ修正されています (#380)。
+  GHSA-c859-jr93-m5j4) は minimatch 11 でだけ修正されています (#382)。
 - **[SECURITY]** **変更:** GUI: electron-updater が `~7.7.3` を要求するため、範囲の解析での正規表現による
   サービス拒否の勧告 (GHSA-rfgr-cjwv-66j6、重大度 medium) がある semver 7.7.4 が残ります。
   electron-updater のコードはバージョンの比較だけを行い、範囲は解析していないように見えますが、ソースを
-  読んだだけで未検証です (#380)。
+  読んだだけで未検証です (#382)。
 - **[SECURITY]** **修正:** Build / CI: cbindgen が `pngx_bridge` の C ヘッダの生成に使う serde_json を
   1.0.154 から 1.0.157 に更新しました (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659)。
-  ライブラリにはリンクされません (#380)。
+  ライブラリにはリンクされません (#382)。
 - **[SECURITY]** **修正:** Build / CI: CI の Valgrind ジョブと Dev Container で使う Valgrind を 3.28.0 から
   3.28.1 に更新しました。細工されたライブラリや PE のパスによるコマンドインジェクションが修正されています
-  (#380)。
+  (#382)。
 
 ### Build / CI
 - **変更:** `pngx_bridge` がキャッシュする Rayon のスレッドプールに対する Valgrind の抑制規則を、`Arc` の定義場所が
-  変わった Rust 1.101 の標準ライブラリにも一致するようにしました (#380)。
+  変わった Rust 1.101 の標準ライブラリにも一致するようにしました (#382)。
 - **削除:** pnpm の 1 日の `minimumReleaseAge` からの `electron@45.5.0` の除外を、待機期間が明けたため
-  外しました (#380)。
+  外しました (#382)。
 
 ### Dependencies
 - Electron 45.8.2, pnpm 12.31.0, Rust 1.101.0, wasm-pack 0.15.2, emsdk 7.0.5, Valgrind 3.28.1, Alpine

@@ -17,34 +17,34 @@ Security fixes are listed first in each release and marked **[SECURITY]**.
   9 medium and 6 low. The bundled Node.js goes from 24.22.3 to 24.24.0, a security release that fixes
   TLS, HTTP/2 and crypto issues (CVE-2026-143941, CVE-2026-143942, CVE-2026-143943, CVE-2026-143948
   and others, up to high). Electron 45.6.1, 45.7.0 and 45.8.0 also bring backported upstream fixes from
-  ANGLE, Chromium, Dawn, dxc, ICU, leveldb, PDFium, Skia, V8 and WebRTC (#380).
+  ANGLE, Chromium, Dawn, dxc, ICU, leveldb, PDFium, Skia, V8 and WebRTC (#382).
 - **[SECURITY]** **Fixed:** Build / CI: pnpm is updated from 12.23.0 to 12.31.0. Among other fixes, pnpm
   12.26.0 runs lifecycle scripts with `/bin/sh`, so a dependency that ships a bin named `sh` cannot
   replace the shell; pnpm 12.28.0 fixes a stack overflow on crafted JSON such as a malicious registry
   response (RUSTSEC-2026-0650); and pnpm 12.31.0 applies `minimumReleaseAge` to every version the
-  registry dates, even when it leaves out the time of other versions (#380).
+  registry dates, even when it leaves out the time of other versions (#382).
 - **[SECURITY]** **Fixed:** Build / CI: vulnerable transitive build-tool dependencies are updated to
   patched releases: cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m, critical, and two rated high: command and
   argument injection on Windows), tar 7.5.24 (GHSA-ph3c-p786-j4rp) and semver 5.7.3, 6.3.2 and 7.8.6
   (GHSA-rfgr-cjwv-66j6). Some advisories remain because the fixes are outside the ranges
   electron-builder 26 and its dependencies accept: the other tar advisories are fixed only in tar 8,
-  and those of minimatch (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) only in minimatch 11 (#380).
+  and those of minimatch (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) only in minimatch 11 (#382).
 - **[SECURITY]** **Changed:** GUI: electron-updater still brings semver 7.7.4, which has an advisory for
   a regular expression denial of service in range parsing (GHSA-rfgr-cjwv-66j6, medium), because it
   requires `~7.7.3`. Its code compares versions and does not appear to parse ranges; this was read from
-  the source and not tested (#380).
+  the source and not tested (#382).
 - **[SECURITY]** **Fixed:** Build / CI: serde_json, which cbindgen uses to generate the C header of
   `pngx_bridge`, is updated from 1.0.154 to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650,
-  RUSTSEC-2026-0659). It is not linked into the library (#380).
+  RUSTSEC-2026-0659). It is not linked into the library (#382).
 - **[SECURITY]** **Fixed:** Build / CI: Valgrind, used by the Valgrind CI job and the Dev Container, is
   updated from 3.28.0 to 3.28.1, which fixes command injection through crafted library and PE paths
-  (#380).
+  (#382).
 
 ### Build / CI
 - **Changed:** The Valgrind suppression for the cached Rayon thread pools of `pngx_bridge` also matches the
-  Rust 1.101 standard library, which defines `Arc` at another path (#380).
+  Rust 1.101 standard library, which defines `Arc` at another path (#382).
 - **Removed:** The exemption of `electron@45.5.0` from pnpm's one-day `minimumReleaseAge`; its waiting
-  period is over (#380).
+  period is over (#382).
 
 ### Dependencies
 - Electron 45.8.2, pnpm 12.31.0, Rust 1.101.0, wasm-pack 0.15.2, emsdk 7.0.5, Valgrind 3.28.1, Alpine
