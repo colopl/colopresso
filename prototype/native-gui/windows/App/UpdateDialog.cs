@@ -62,6 +62,8 @@ internal sealed class UpdateDialog
             PrimaryButtonText = Strings.Text("download"),
             CloseButtonText = Strings.Text("later"),
             DefaultButton = ContentDialogButton.Primary,
+            // The accent color of the default button does not come back after the button was disabled.
+            PrimaryButtonStyle = FindStyle("AccentButtonStyle"),
         };
         _dialog.Resources["ContentDialogMaxWidth"] = 640.0;
         _dialog.PrimaryButtonClick += async (_, args) =>
@@ -102,9 +104,6 @@ internal sealed class UpdateDialog
         _downloading = false;
         _progress.Visibility = Visibility.Collapsed;
         _dialog.IsPrimaryButtonEnabled = true;
-        // The button loses its accent color while it is disabled and gets it back only when this value changes.
-        _dialog.DefaultButton = ContentDialogButton.None;
-        _dialog.DefaultButton = ContentDialogButton.Primary;
     }
 
     private static TextBlock CreateBlock(NoteBlock block)
