@@ -67,6 +67,16 @@ internal static partial class NormalUser
         }
     }
 
+    public static bool IsElevated(int process)
+    {
+        using var target = Process.GetProcessById(process);
+
+        Check(OpenProcessToken(target.Handle, 8, out var token));
+        Check(GetTokenInformation(token, TokenElevation, out var isElevated, sizeof(int), out _));
+        CloseHandle(token);
+        return isElevated != 0;
+    }
+
     private static void Check(bool succeeded)
     {
         if (!succeeded)

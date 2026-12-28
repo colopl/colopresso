@@ -29,12 +29,12 @@ internal sealed partial class FileDrop
     // Windows calls it, so it must not be collected.
     private readonly SubclassProcedure _procedure;
 
-    public FileDrop(nint window, Action<string[]> onDrop)
+    public FileDrop(nint window, Action<string[]> onDrop, bool isFiltered = true)
     {
         _onDrop = onDrop;
         _procedure = OnMessage;
         // Explorer has fewer rights than an elevated app, so its messages are blocked unless the window asks for them.
-        foreach (var message in new[] { DropFilesMessage, CopyDataMessage, CopyGlobalDataMessage })
+        foreach (var message in isFiltered ? new[] { DropFilesMessage, CopyDataMessage, CopyGlobalDataMessage } : [])
         {
             ChangeWindowMessageFilterEx(window, message, AllowMessage, 0);
         }

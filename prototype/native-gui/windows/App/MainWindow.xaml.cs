@@ -138,7 +138,7 @@ public sealed partial class MainWindow : Window
             }
             if (mode is not "xaml")
             {
-                _drops.Add(new FileDrop(window, Take));
+                _drops.Add(new FileDrop(window, Take, mode is not "nofilter"));
             }
             await Task.Delay(300);
             File.AppendAllText(log, $"after\n{FileDrop.Describe(window)}");

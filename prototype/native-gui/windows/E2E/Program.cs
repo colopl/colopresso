@@ -38,13 +38,12 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 Directory.CreateDirectory(shots);
 
 Console.WriteLine("EnableLUA = " + Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "EnableLUA", "?"));
-Run("post", () => Drop("top", true, false, false));
-Run("user-to-user-xaml", () => Drop("xaml", false, true, true));
-Run("user-to-user-both", () => Drop("top", false, true, true));
-Run("user-to-admin-top", () => Drop("top", false, true, false));
-Run("user-to-admin-children", () => Drop("children", false, true, false));
-Run("admin-to-admin-top", () => Drop("top", false, false, false));
-Run("admin-to-admin-children", () => Drop("children", false, false, false));
+Run("user-to-admin-xaml", () => Drop("xaml", false, true, false));
+Run("admin-to-user-xaml", () => Drop("xaml", false, false, true));
+Run("user-to-admin-nofilter", () => Drop("nofilter", false, true, false));
+Run("explorer-to-user-xaml", () => FromExplorer("xaml", true));
+Run("explorer-to-admin-xaml", () => FromExplorer("xaml", false));
+Run("explorer-to-admin-top", () => FromExplorer("top", false));
 
 Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} scenario(s) failed");
 return failures == 0 ? 0 : 1;
@@ -354,6 +353,65 @@ void Drop(string mode, bool isPosted, bool isUserSource, bool isUserApp) => With
     if (results.FirstOrDefault(path => !File.Exists(path)) is { } missing)
     {
         throw new InvalidOperationException($"{missing} is missing");
+    }
+}, probe: mode, isUser: isUserApp);
+
+// Drags a folder from a real window of Explorer that covers the lower part of the app.
+void FromExplorer(string mode, bool isUserApp) => WithApp(null, (automation, window) =>
+{
+    var folder = Path.Combine(root, "drop");
+    foreach (var old in Directory.GetFiles(folder, "*.webp", SearchOption.AllDirectories))
+    {
+        File.Delete(old);
+    }
+    Thread.Sleep(3000);
+    window.Move(0, 0);
+
+    Process.Start("explorer.exe", folder);
+    var explorer = Retry.WhileNull(() => automation.GetDesktop().FindFirstChild(cf => cf.ByClassName("CabinetWClass")), TimeSpan.FromSeconds(40), TimeSpan.FromMilliseconds(500)).Result
+        ?? throw new InvalidOperationException("Explorer did not open");
+    try
+    {
+        var handle = explorer.Properties.NativeWindowHandle.Value;
+        Thread.Sleep(3000);
+        SetWindowPos(handle, -1, 0, 330, 980, 410, 0x10);
+        Thread.Sleep(1500);
+        var item = Retry.WhileNull(() => explorer.FindFirstDescendant(cf => cf.ByName("folder").And(cf.ByControlType(FlaUI.Core.Definitions.ControlType.ListItem))), TimeSpan.FromSeconds(20)).Result
+            ?? throw new InvalidOperationException("the folder is not listed");
+        var bounds = item.BoundingRectangle;
+        Console.WriteLine($"  Explorer is elevated: {NormalUser.IsElevated(explorer.Properties.ProcessId.Value)}, item at {bounds}");
+        var start = new Point(bounds.Left + Math.Min(40, bounds.Width / 2), bounds.Top + (bounds.Height / 2));
+        var button = Find(window, "selectFolder").BoundingRectangle;
+        var target = new Point(button.Left + (button.Width / 2), button.Top - 50);
+
+        Mouse.Position = start;
+        Thread.Sleep(300);
+        Mouse.Down(MouseButton.Left);
+        try
+        {
+            for (var step = 1; step <= 30; ++step)
+            {
+                Mouse.Position = new Point(start.X + ((target.X - start.X) * step / 30), start.Y + ((target.Y - start.Y) * step / 30));
+                Thread.Sleep(50);
+            }
+            for (var step = 0; step < 20; ++step)
+            {
+                Mouse.Position = new Point(target.X + (step % 2), target.Y);
+                Thread.Sleep(50);
+            }
+            using var over = Capture.Screen();
+            over.ToFile(Path.Combine(shots, current + "-over.png"));
+        }
+        finally
+        {
+            Mouse.Up(MouseButton.Left);
+        }
+        WaitForStatus(window, "完了: 1 件", TimeSpan.FromSeconds(10));
+        Shoot(window, current);
+    }
+    finally
+    {
+        explorer.AsWindow().Close();
     }
 }, probe: mode, isUser: isUserApp);
 
