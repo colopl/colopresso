@@ -7,6 +7,3 @@ ignoredBuiltDependencies:
 
 onlyBuiltDependencies:
   - electron
-
-minimumReleaseAgeExclude:
-  - electron@45.5.0
