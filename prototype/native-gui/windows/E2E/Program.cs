@@ -87,7 +87,7 @@ string Describe(AutomationElement element) => string.Join(' ',
     $"id={element.Properties.AutomationId.ValueOrDefault}", $"\"{element.Properties.Name.ValueOrDefault}\"");
 
 // Every start gets settings of its own, unless a scenario passes a folder.
-void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null, string? feed = null, string? archive = null)
+void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null, string? feed = null, string? archive = null, bool asNormalUser = false)
 {
     var start = new ProcessStartInfo(exe) { UseShellExecute = false };
 
@@ -103,7 +103,7 @@ void WithApp(string? input, Action<UIA3Automation, Window> action, string? data 
     }
 
     using var automation = new UIA3Automation();
-    using var app = Application.Launch(start);
+    using var app = asNormalUser ? Application.Attach(NormalUser.Start(start)) : Application.Launch(start);
     try
     {
         var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(60)) ?? throw new InvalidOperationException("no main window");
@@ -322,7 +322,7 @@ void Drop() => WithApp(null, (_, window) =>
     {
         throw new InvalidOperationException($"{missing} is missing");
     }
-});
+}, asNormalUser: true);
 
 // The dialog appears by itself and shows the text of the GitHub release.
 void UpdateNotes() => WithApp(null, (_, window) =>
