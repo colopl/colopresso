@@ -15,12 +15,19 @@ import UniformTypeIdentifiers
 
 @main
 struct ColopressoPrototypeApp: App {
+    @StateObject private var updater = Updater()
+
     var body: some Scene {
         Window("colopresso", id: "main") {
             ContentView()
                 .frame(minWidth: 820, minHeight: 600)
         }
         .defaultSize(width: 900, height: 680)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button(Strings.text("checkForUpdates"), action: updater.check).disabled(!updater.canCheck)
+            }
+        }
     }
 }
 

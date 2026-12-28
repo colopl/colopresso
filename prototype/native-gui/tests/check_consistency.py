@@ -24,8 +24,12 @@ SOURCES = {
     "macos": sorted((ROOT / "macos/App").glob("*.swift")),
     "windows": sorted([*(ROOT / "windows/App").glob("*.cs"), *(ROOT / "windows/App").glob("*.xaml")]),
 }
-# ContentDialog names its own buttons, so the Windows app cannot set these.
-PLATFORM_ONLY_IDS = {"macos": {"settingsApply", "settingsCancel", "settingsReset"}, "windows": set()}
+# ContentDialog names its own buttons, so the Windows app cannot set these. On macOS Sparkle shows the update
+# window, and the check is a command of the app menu.
+PLATFORM_ONLY_IDS = {
+    "macos": {"settingsApply", "settingsCancel", "settingsReset"},
+    "windows": {"checkForUpdates", "releaseNotes", "updateMessage"},
+}
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef\u3000-\u303f]")
 # CreateButton, ProfileError and ProfileException take a key and look it up themselves.
 STRING_CALL = re.compile(

@@ -32,6 +32,10 @@ public sealed partial class MainWindow : Window
     private readonly ObservableCollection<FileItem> _items = [];
     private readonly SettingsStore _store = new();
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
+    private readonly DispatcherTimer _updateTimer = new() { Interval = Updater.CheckInterval };
+    // Only one dialog can be open at a time.
+    private readonly SemaphoreSlim _dialogs = new(1, 1);
+    private readonly Updater? _updater;
     private readonly FormatSettings[] _settings;
     private CancellationTokenSource? _cancellation;
     private int _format;
@@ -78,6 +82,66 @@ public sealed partial class MainWindow : Window
             _saveTimer.Start();
         };
         Closed += (_, _) => _store.Flush();
+
+        _updater = Updater.Create(_store.Folder, () => DispatcherQueue.TryEnqueue(Close));
+        if (_updater is not null)
+        {
+            CheckForUpdates.Visibility = Visibility.Visible;
+            Root.Loaded += async (_, _) => await CheckForUpdatesAsync(false);
+            _updateTimer.Tick += async (_, _) => await CheckForUpdatesAsync(false);
+            _updateTimer.Start();
+        }
+    }
+
+    private async void OnCheckForUpdatesClick(object sender, RoutedEventArgs args) => await CheckForUpdatesAsync(true);
+
+    /// <summary>Only a check that the user asked for reports that there is no update or that it failed.</summary>
+    private async Task CheckForUpdatesAsync(bool isRequested)
+    {
+        CheckForUpdates.IsEnabled = false;
+        try
+        {
+            if (await _updater!.CheckAsync() is { } item)
+            {
+                await ShowDialogAsync(() => new UpdateDialog(_updater, item, Root.XamlRoot, Root.ActualTheme).ShowAsync());
+            }
+            else if (isRequested)
+            {
+                await ShowDialogAsync(() => ShowMessageAsync(Strings.Text("noUpdate")));
+            }
+        }
+        catch (Exception error)
+        {
+            if (isRequested)
+            {
+                await ShowDialogAsync(() => ShowMessageAsync(error.Message));
+            }
+        }
+        CheckForUpdates.IsEnabled = true;
+    }
+
+    private async Task ShowMessageAsync(string text)
+    {
+        await new ContentDialog
+        {
+            XamlRoot = Root.XamlRoot,
+            RequestedTheme = Root.ActualTheme,
+            Content = text,
+            CloseButtonText = Strings.Text("close"),
+        }.ShowAsync();
+    }
+
+    private async Task ShowDialogAsync(Func<Task> show)
+    {
+        await _dialogs.WaitAsync();
+        try
+        {
+            await show();
+        }
+        finally
+        {
+            _dialogs.Release();
+        }
     }
 
     private void SaveSettings()
@@ -159,11 +223,14 @@ public sealed partial class MainWindow : Window
         var format = _format;
         var dialog = new AdvancedSettingsDialog(_settings[format], _store, AppWindow.Id, Root.XamlRoot, Root.ActualTheme);
 
-        if (await dialog.ShowAsync() is { } settings)
+        await ShowDialogAsync(async () =>
         {
-            _settings[format] = settings;
-            SaveSettings();
-        }
+            if (await dialog.ShowAsync() is { } settings)
+            {
+                _settings[format] = settings;
+                SaveSettings();
+            }
+        });
     }
 
     private void OnThemeClick(object sender, RoutedEventArgs args)

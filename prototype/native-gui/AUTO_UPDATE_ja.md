@@ -1,6 +1,6 @@
 # 自動アップデートの設計メモ
 
-SwiftUI / WinUI 3 版へ置き換えるときの、自動アップデートの方式と、既存の Electron 版からの移行方法の案です。まだ実装していません。
+SwiftUI / WinUI 3 版へ置き換えるときの、自動アップデートの方式と、既存の Electron 版からの移行方法です。アプリ側の確認、更新内容の表示、ダウンロードと、更新情報を作るスクリプトは試作に入っています。リリースのワークフロー、インストーラー、移行はまだです。
 
 ## 守ること
 
@@ -11,18 +11,48 @@ SwiftUI / WinUI 3 版へ置き換えるときの、自動アップデートの�
 - チャネル: `latest`、`canary`、Windows の社内版 (`colopl_internal`、`colopl_internal_canary`)
 - `COLOPRESSO_DISABLE_UPDATER=1` で止められる
 
-## 方式の案
+## 方式
 
 | | macOS | Windows |
 |---|---|---|
 | 更新の仕組み | Sparkle 2 | NetSparkle 3 (画面は WinUI で自作) |
 | 配布物 | 署名・公証済みの zip | NSIS のインストーラー (`.exe`) |
-| 更新情報 | `appcast.xml` | `appcast.xml` |
+| 更新情報 | `appcast-macos-{x64,arm64}.xml` | `appcast-windows-{x64,arm64}.xml` |
+| 更新内容の表示 | Sparkle の標準画面 | WinUI の自作画面 |
 | 改ざんの検査 | Ed25519 署名 + Developer ID | Ed25519 署名 (社内版は Authenticode も) |
 
 - どちらも appcast と Ed25519 署名を使うので、鍵と更新情報の作り方を 1 つにまとめられる
 - Windows の公開版にはコード署名がなく、いまは SHA-512 の一致しか確かめていない。Ed25519 署名を加えると、配布元の確認までできる
 - Velopack は見送る。Electron 版は更新時にインストーラーを `--updated --force-run` 付きで起動するため、この引数を受け取り、Electron 版を消して入れ替えるインストーラーが必要になる
+
+### 更新情報 (appcast)
+
+`utils/create_appcast.mjs` が、OS とアーキテクチャの組み合わせごとに 1 ファイルずつ作ります。
+
+- アプリは `https://github.com/colopl/colopresso/releases/latest/download/` から、PC に合うアーキテクチャのものを読む。x64 版が arm64 の PC で動いているときも arm64 用を読む
+- `latest` にはプレリリースが含まれないので、canary と社内版には別の置き場所が必要になる (未定)
+- 署名の検査に使う公開鍵は、ビルド時に `UPDATE_PUBLIC_KEY` で渡す。渡さないビルドはアップデートを確認しない
+- 秘密鍵は `UPDATE_PRIVATE_KEY` で渡す。値は Sparkle の `generate_keys -x` が書き出すものと同じ形式で、リポジトリには置かない
+- 署名で守るのは配布物だけで、更新情報そのものは HTTPS に頼る
+
+### 更新内容の表示
+
+アップデートの画面には、GitHub Release の本文をそのまま表示します。
+
+- 本文は appcast の `<description sparkle:format="markdown">` に埋め込む。スクリプトは、GitHub が画面上で省略している PR と比較のリンクを `#123` の形に直し、コメントを取り除く
+- Windows の画面が対応する書式は、見出し、箇条書き、太字、コード、リンクだけ。リンクは `http` と `https` だけを開く
+- 本文は埋め込んだ時点のもの。公開後に Release の本文を直したら、更新情報を作り直して添付し直す
+- 自動で作る本文は英語の PR 一覧になる。利用者向けの説明を見せたいときは、更新情報を作る前に Release の本文を書き換える
+
+リリースのワークフローでは、Release を作ったあとに次の順で実行します。
+
+1. `gh release view <タグ> --json body --jq .body` で本文を取り出す
+2. 配布物ごとに `utils/create_appcast.mjs` を実行する
+3. できた appcast を Release に添付する
+
+### 確認の仕方
+
+`e2e/prepare_update.mjs` が、使い捨ての鍵、更新情報、配布物を 1 つのフォルダに作ります。この鍵でビルドしたアプリを、`COLOPRESSO_E2E_FEED` にそのフォルダを配る HTTP サーバーの URL を入れて起動します。E2E の `update-notes` はこの方法で動きます。
 
 ## 既存の利用者の移行
 
@@ -59,7 +89,7 @@ Electron 版の設定は Chromium の `localStorage` にあり、ネイティブ
 
 ## 確かめること
 
-1. Sparkle で、ローカルの appcast を使って旧版から新版へ更新できる
+1. Sparkle で、ローカルの appcast を使って旧版から新版へ更新できる (確認済み。未署名のアプリで、入れ替えと再起動まで)
 2. 署名済みの Electron 版から、`latest-mac.yml` を通してネイティブ版へ入れ替わる
 3. Windows の Electron 版 (公開版と社内版) から、`latest.yml` / `colopl-internal.yml` を通して入れ替わる。古いファイルとショートカットが残らない
 4. 下限より古い OS には更新が出ない

@@ -33,17 +33,29 @@
         <NavigationViewItemHeader Content="{x:Bind local:Strings.Text('outputFormat')}" />
       </NavigationView.MenuItems>
       <NavigationView.PaneFooter>
-        <Button
-            x:Name="ThemeButton"
-            Margin="12"
-            HorizontalAlignment="Stretch"
-            AutomationProperties.AutomationId="themeButton"
-            Click="OnThemeClick">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <FontIcon FontSize="14" Glyph="&#xE793;" />
-            <TextBlock Text="{x:Bind local:Strings.Text('toggleTheme')}" />
-          </StackPanel>
-        </Button>
+        <StackPanel Margin="12" Spacing="8">
+          <Button
+              x:Name="CheckForUpdates"
+              HorizontalAlignment="Stretch"
+              AutomationProperties.AutomationId="checkForUpdates"
+              Click="OnCheckForUpdatesClick"
+              Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon FontSize="14" Glyph="&#xE895;" />
+              <TextBlock Text="{x:Bind local:Strings.Text('checkForUpdates')}" />
+            </StackPanel>
+          </Button>
+          <Button
+              x:Name="ThemeButton"
+              HorizontalAlignment="Stretch"
+              AutomationProperties.AutomationId="themeButton"
+              Click="OnThemeClick">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon FontSize="14" Glyph="&#xE793;" />
+              <TextBlock Text="{x:Bind local:Strings.Text('toggleTheme')}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
       </NavigationView.PaneFooter>
 
       <Grid Padding="24,16,24,12" RowSpacing="12">

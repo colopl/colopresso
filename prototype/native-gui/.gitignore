@@ -1,3 +1,5 @@
 *.xcodeproj
 bin/
 obj/
+# Written by XcodeGen.
+macos/Info.plist

@@ -11,6 +11,7 @@
 
 // Drives the real app through UI Automation. Usage: ColopressoE2E <app.exe> <input root> <screenshot dir>
 // The input root holds one prepared folder per scenario; e2e/check_outputs.py validates the results.
+// E2E_FEED is the address of the appcast that e2e/prepare_update.mjs wrote.
 
 using System.Diagnostics;
 using System.Drawing;
@@ -40,6 +41,7 @@ Run("advanced-settings", AdvancedSettings);
 Run("profiles", Profiles);
 Run("settings-persistence", SettingsPersistence);
 Run("electron-settings", ElectronSettings);
+Run("update-notes", UpdateNotes);
 
 Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} scenario(s) failed");
 return failures == 0 ? 0 : 1;
@@ -79,11 +81,12 @@ string Describe(AutomationElement element) => string.Join(' ',
     $"id={element.Properties.AutomationId.ValueOrDefault}", $"\"{element.Properties.Name.ValueOrDefault}\"");
 
 // Every start gets settings of its own, unless a scenario passes a folder.
-void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null)
+void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null, string? feed = null)
 {
     var start = new ProcessStartInfo(exe) { UseShellExecute = false };
 
     start.Environment["COLOPRESSO_E2E_DATA_DIR"] = data ?? Path.Combine(root, "data-" + Guid.NewGuid());
+    start.Environment[feed is null ? "COLOPRESSO_DISABLE_UPDATER" : "COLOPRESSO_E2E_FEED"] = feed ?? "1";
     if (input is not null)
     {
         start.Environment["COLOPRESSO_E2E_INPUT"] = input;
@@ -245,6 +248,27 @@ void ElectronSettings() => WithApp(null, (_, window) =>
         throw new InvalidOperationException($"the dark theme was not taken over: {brightness:0.00}");
     }
 }, Path.Combine(root, "data-electron"));
+
+// The dialog appears by itself and shows the text of the GitHub release.
+void UpdateNotes() => WithApp(null, (_, window) =>
+{
+    var notes = Find(window, "releaseNotes");
+    var texts = notes.FindAllDescendants().Select(element => element.Properties.Name.ValueOrDefault ?? "").ToList();
+
+    Shoot(window, "update-notes");
+    foreach (var expected in new[] { "What's Changed", "Add Electron GUI E2E smoke test", "#352", "v14.2.2...v15.0.0" })
+    {
+        if (!texts.Any(text => text.Contains(expected)))
+        {
+            throw new InvalidOperationException($"\"{expected}\" is not among: {string.Join(" | ", texts)}");
+        }
+    }
+
+    // The archive is not an installer, but its signature is valid, so the app offers the restart.
+    Find(window, "PrimaryButton").Click();
+    WaitForText(window, "updateMessage", "バージョン 99.0.0 のインストールを完了するために再起動します。続行しますか？");
+    Shoot(window, "update-ready");
+}, feed: Environment.GetEnvironmentVariable("E2E_FEED") ?? throw new InvalidOperationException("E2E_FEED is not set"));
 
 void WaitForText(Window window, string id, string expected)
 {

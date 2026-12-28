@@ -87,14 +87,14 @@ internal sealed class AdvancedSettingsDialog
     /// <summary>Returns the edited settings, or null when the user cancelled.</summary>
     public async Task<FormatSettings?> ShowAsync() => await _dialog.ShowAsync() == ContentDialogResult.Primary ? _draft : null;
 
-    private static Style FindStyle(string key) => (Style)Application.Current.Resources[key];
+    internal static Style FindStyle(string key) => (Style)Application.Current.Resources[key];
 
-    private static TextBlock CreateText(string text, string style) =>
+    internal static TextBlock CreateText(string text, string style) =>
         new() { Text = text, Style = FindStyle(style), TextWrapping = TextWrapping.Wrap };
 
     private static Button CreateButton(string key) => new() { Content = Strings.Text(key) };
 
-    private static void SetId(FrameworkElement element, string id, string? name)
+    internal static void SetId(FrameworkElement element, string id, string? name)
     {
         AutomationProperties.SetAutomationId(element, id);
         if (name is not null)

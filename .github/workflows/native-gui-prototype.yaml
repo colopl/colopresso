@@ -10,6 +10,9 @@ on:
 permissions:
   contents: read
 
+env:
+  UPDATE_SERVER: http://127.0.0.1:8765
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -82,11 +85,14 @@ jobs:
           unzip -q "${RUNNER_TEMP}/xcodegen.zip" -d "${RUNNER_TEMP}"
           xcodebuild -version
           cd prototype/native-gui/macos && "${RUNNER_TEMP}/xcodegen/bin/xcodegen" generate
+      - name: Prepare update feed
+        run: node prototype/native-gui/e2e/prepare_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}"
       - name: Build app and UI tests
         run: |
           set -o pipefail
           xcodebuild build-for-testing -quiet -project prototype/native-gui/macos/ColopressoPrototype.xcodeproj -scheme ColopressoPrototype \
-            -configuration Release -derivedDataPath build/xcode -destination "platform=macOS" CORE_DIR="${PWD}/build/gui-core"
+            -configuration Release -derivedDataPath build/xcode -destination "platform=macOS" CORE_DIR="${PWD}/build/gui-core" \
+            UPDATE_PUBLIC_KEY="$(cat "${RUNNER_TEMP}/update/public-key.txt")"
       - name: Report app size
         run: |
           cd build/xcode/Build/Products/Release
@@ -96,8 +102,11 @@ jobs:
         timeout-minutes: 30
         env:
           TEST_RUNNER_E2E_DIR: ${{ runner.temp }}/e2e
+          TEST_RUNNER_E2E_FEED: ${{ env.UPDATE_SERVER }}/appcast-macos.xml
         run: |
           prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
+          python3 -I -m http.server "${UPDATE_SERVER##*:}" --bind 127.0.0.1 --directory "${RUNNER_TEMP}/update" &
+          trap "kill $!" EXIT
           status=0
           xcodebuild test-without-building -project prototype/native-gui/macos/ColopressoPrototype.xcodeproj -scheme ColopressoPrototype \
             -configuration Release -derivedDataPath build/xcode -destination "platform=macOS" -resultBundlePath "${RUNNER_TEMP}/result.xcresult" \
@@ -168,8 +177,11 @@ jobs:
           dotnet build prototype/native-gui/windows/SettingsDump/SettingsDump.csproj -c Release -o build/settings-dump \
             -p:CoreFile="$(cygpath -w "${PWD}/build/gui-core/Release/colopresso_gui_core.dll")"
           build/settings-dump/SettingsDump.exe prototype/native-gui/tests/settings_cases.txt prototype/native-gui/tests/config_cases.json prototype/native-gui/tests/profile_cases.json | diff --strip-trailing-cr prototype/native-gui/tests/settings_expected.txt -
+      - name: Prepare update feed
+        run: node prototype/native-gui/e2e/prepare_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}"
       - name: Build app and E2E driver
         run: |
+          export UPDATE_PUBLIC_KEY="$(cat "${RUNNER_TEMP}/update/public-key.txt")"
           dotnet build prototype/native-gui/windows/App/ColopressoPrototype.csproj -c Release -r "win-${{ matrix.arch.name }}" \
             -p:Platform="${{ matrix.arch.platform }}" -p:CoreDir="$(cygpath -w "${PWD}/build/gui-core/Release")" -o build/winui
           dotnet build prototype/native-gui/windows/E2E/ColopressoE2E.csproj -c Release -o build/winui-e2e
@@ -192,8 +204,12 @@ jobs:
           exit 0
       - name: E2E
         timeout-minutes: 30
+        env:
+          E2E_FEED: ${{ env.UPDATE_SERVER }}/appcast-windows.xml
         run: |
           prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
+          python -I -m http.server "${UPDATE_SERVER##*:}" --bind 127.0.0.1 --directory "${RUNNER_TEMP}/update" &
+          trap "kill $!" EXIT
           status=0
           build/winui-e2e/ColopressoE2E.exe build/winui/ColopressoPrototype.exe "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" || status=$?
           python -I prototype/native-gui/e2e/check_outputs.py "${RUNNER_TEMP}/e2e" || status=$?

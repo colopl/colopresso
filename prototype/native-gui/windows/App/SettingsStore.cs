@@ -37,9 +37,12 @@ public sealed class SettingsStore
         var directory = environment ?? Path.Combine(support, "jp.colopl.colopresso.prototype");
         var electron = environment ?? Path.Combine(support, "colopresso");
 
+        Folder = directory;
         _file = Path.Combine(directory, "settings.json");
         _document = Read(_file) ?? Read(Path.Combine(electron, "exported-settings.json")) ?? new JsonObject { ["version"] = Version };
     }
+
+    public string Folder { get; }
 
     /// <summary>Raised after every change. The app calls Flush a little later, so a slider does not write on every step.</summary>
     public event Action? Changed;

@@ -13,7 +13,8 @@ import AppKit
 import XCTest
 
 /// Drives the real app through accessibility. E2E_DIR holds one prepared input folder per scenario;
-/// the converted files are validated afterwards by e2e/check_outputs.py.
+/// the converted files are validated afterwards by e2e/check_outputs.py. E2E_FEED is the address of the appcast that
+/// e2e/prepare_update.mjs wrote.
 final class ColopressoUITests: XCTestCase {
     private static let pngModes = ["256 色パレット", "Limited RGBA4444", "Reduced RGBA32"]
 
@@ -140,6 +141,20 @@ final class ColopressoUITests: XCTestCase {
         attach(app.windows.firstMatch.screenshot(), "electron-settings")
     }
 
+    /// The window of Sparkle appears by itself and shows the text of the GitHub release.
+    func testUpdateNotes() throws {
+        let feed = try XCTUnwrap(ProcessInfo.processInfo.environment["E2E_FEED"], "E2E_FEED is not set")
+        let app = launch(input: nil, feed: feed)
+
+        let notes = app.windows.textViews.firstMatch
+        XCTAssertTrue(notes.waitForExistence(timeout: 60), "the update window did not appear")
+        let text = notes.value as? String ?? ""
+        attach(XCUIScreen.main.screenshot(), "update-notes")
+        for expected in ["What's Changed", "Add Electron GUI E2E smoke test", "#352", "v14.2.2...v15.0.0"] {
+            XCTAssertTrue(text.contains(expected), "\"\(expected)\" is not in: \(text)")
+        }
+    }
+
     private func waitForText(_ app: XCUIApplication, _ identifier: String, _ expected: String) {
         let element = window(app).staticTexts[identifier].firstMatch
         let matches = NSPredicate(format: "value == %@ OR label == %@", expected, expected)
@@ -147,9 +162,10 @@ final class ColopressoUITests: XCTestCase {
     }
 
     /// Every start gets settings of its own, unless a test passes a folder.
-    private func launch(input: String?, data: String? = nil) -> XCUIApplication {
+    private func launch(input: String?, data: String? = nil, feed: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["COLOPRESSO_E2E_DATA_DIR"] = data ?? root + "/data-" + UUID().uuidString
+        app.launchEnvironment[feed == nil ? "COLOPRESSO_DISABLE_UPDATER" : "COLOPRESSO_E2E_FEED"] = feed ?? "1"
         if let input {
             app.launchEnvironment["COLOPRESSO_E2E_INPUT"] = input
         }

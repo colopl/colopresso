@@ -53,7 +53,8 @@
     "profileOtherVersion": "設定ファイルのバージョンが現在のアプリケーションと互換性がありません。",
     "profileOtherFormat": "このプロファイルは {profileFormat} 用です。現在選択中のフォーマット ({currentFormat}) では読み込めません。",
     "profileNoFormat": "プロファイルファイルにフォーマット情報がありません",
-    "profileInvalid": "プロファイルファイルの形式が不正です"
+    "profileInvalid": "プロファイルファイルの形式が不正です",
+    "checkForUpdates": "アップデートを確認…"
   },
   "macos": {
     "settingsSection": "変換設定",
@@ -62,5 +63,21 @@
     "expanded": "開いています",
     "collapsed": "閉じています"
   },
-  "windows": {}
+  "windows": {
+    "updateTitle": "新しいバージョンが見つかりました",
+    "updateMessage": "バージョン {version} が利用可能です。アップデートをダウンロードしますか？",
+    "currentVersion": "現在のバージョン: {version}",
+    "releaseNotes": "更新内容",
+    "download": "ダウンロード",
+    "later": "あとで",
+    "downloading": "ダウンロード中…",
+    "updateReady": "アップデートの準備ができました",
+    "updateReadyMessage": "バージョン {version} のインストールを完了するために再起動します。続行しますか？",
+    "restartNow": "今すぐアプリを再起動",
+    "updateFailed": "アップデートのダウンロードに失敗しました: {error}",
+    "updateInvalid": "配布元の署名を確認できませんでした",
+    "noUpdate": "最新のバージョンです",
+    "updateCheckFailed": "アップデートを確認できませんでした",
+    "close": "閉じる"
+  }
 }
