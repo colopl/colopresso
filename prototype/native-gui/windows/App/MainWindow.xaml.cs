@@ -88,6 +88,7 @@ public sealed partial class MainWindow : Window
         };
         Closed += (_, _) => _store.Flush();
 
+        ProbeDrop();
         _updater = Updater.Create(_store.Folder, () => DispatcherQueue.TryEnqueue(Close));
         if (_updater is not null)
         {
@@ -96,6 +97,52 @@ public sealed partial class MainWindow : Window
             _updateTimer.Tick += async (_, _) => await CheckForUpdatesAsync(false);
             _updateTimer.Start();
         }
+    }
+
+    private readonly List<FileDrop> _drops = [];
+
+    /// <summary>Temporary: compares the ways to receive files.</summary>
+    private void ProbeDrop()
+    {
+        var mode = Environment.GetEnvironmentVariable("COLOPRESSO_DROP_PROBE");
+        var log = Environment.GetEnvironmentVariable("COLOPRESSO_DROP_LOG");
+
+        if (mode is null || log is null)
+        {
+            return;
+        }
+        Root.Loaded += async (_, _) =>
+        {
+            var window = WinRT.Interop.WindowNative.GetWindowHandle(this);
+            void Take(string[] paths)
+            {
+                File.AppendAllText(log, $"message with {paths.Length} path(s): {string.Join(" | ", paths)}\n");
+                DispatcherQueue.TryEnqueue(async () => await ConvertAsync(paths));
+            }
+
+            await Task.Delay(1500);
+            File.AppendAllText(log, $"mode={mode} elevated={Environment.IsPrivilegedProcess}\n{FileDrop.Describe(window)}");
+            if (mode is "unlisted" or "children")
+            {
+                DropZone.AllowDrop = false;
+            }
+            if (mode is "children")
+            {
+                foreach (var child in FileDrop.Children(window).ToList())
+                {
+                    var revoked = FileDrop.RevokeDragDrop(child);
+                    var drop = new FileDrop(child, Take);
+                    _drops.Add(drop);
+                    File.AppendAllText(log, $"revoke {revoked:x} subclassed={drop.Subclassed}\n");
+                }
+            }
+            if (mode is not "xaml")
+            {
+                _drops.Add(new FileDrop(window, Take));
+            }
+            await Task.Delay(300);
+            File.AppendAllText(log, $"after\n{FileDrop.Describe(window)}");
+        };
     }
 
     private async void OnCheckForUpdatesClick(object sender, RoutedEventArgs args) => await CheckForUpdatesAsync(true);
@@ -301,6 +348,10 @@ public sealed partial class MainWindow : Window
     private async void OnDrop(object sender, DragEventArgs args)
     {
         DropOutline.StrokeThickness = 1.5;
+        if (Environment.GetEnvironmentVariable("COLOPRESSO_DROP_LOG") is { } log)
+        {
+            File.AppendAllText(log, "XAML drop\n");
+        }
 
         await ConvertDroppedAsync(args.DataView);
     }
