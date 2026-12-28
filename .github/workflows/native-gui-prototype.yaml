@@ -107,39 +107,12 @@ jobs:
         env:
           E2E_FEED: ${{ env.UPDATE_SERVER }}/appcast-macos.xml
         run: |
-          exit 0
           prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
           node prototype/native-gui/e2e/serve_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" &
           trap "kill $!" EXIT
           status=0
           build/ColopressoE2E build/xcode/Build/Products/Release/ColopressoPrototype.app "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" || status=$?
           python3 -I prototype/native-gui/e2e/check_outputs.py "${RUNNER_TEMP}/e2e" || status=$?
-          exit "${status}"
-      - name: E2E behind another window (temporary)
-        timeout-minutes: 20
-        env:
-          E2E_FEED: ${{ env.UPDATE_SERVER }}/appcast-macos.xml
-        run: |
-          cat > "${RUNNER_TEMP}/cover.swift" <<'EOF'
-          import AppKit
-          NSApplication.shared.setActivationPolicy(.accessory)
-          let window = NSWindow(contentRect: NSScreen.main!.frame, styleMask: .borderless, backing: .buffered, defer: false)
-          window.level = .screenSaver
-          window.backgroundColor = .systemRed
-          window.orderFrontRegardless()
-          NSApplication.shared.run()
-          EOF
-          xcrun swiftc -swift-version 5 "${RUNNER_TEMP}/cover.swift" -o "${RUNNER_TEMP}/cover"
-          "${RUNNER_TEMP}/cover" &
-          COVER=$!
-          node prototype/native-gui/e2e/serve_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" &
-          trap "kill ${COVER} $!" EXIT
-          status=0
-          for round in $(seq 1 20); do
-            prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/covered-${round}"
-            build/ColopressoE2E build/xcode/Build/Products/Release/ColopressoPrototype.app "${RUNNER_TEMP}/covered-${round}" "${RUNNER_TEMP}/shots/covered-${round}" real-folder-dialog || status=$?
-          done
-          kill -0 "${COVER}" || status=1
           exit "${status}"
       - name: Upload results
         if: always()
@@ -149,7 +122,6 @@ jobs:
           path: ${{ runner.temp }}/shots
           if-no-files-found: ignore
   Windows:
-    if: false
     name: Windows WinUI 3 (${{ matrix.arch.name }})
     strategy:
       fail-fast: false
