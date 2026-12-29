@@ -88,6 +88,7 @@ pnpm run e2e:electron [作業ディレクトリ]
 
 `assets/` の `example.png`, `128x128.png`, `16bit.png`, `banding.png` のコピーを、WebP, AVIF,
 PNGX の 3 モードでフォルダ変換し、`example.png` 1 枚のドロップと 3 枚のドロップ (ZIP 保存) も行う。
+元の PNG を削除する設定での PNG の最適化も、拡張子が小文字と大文字のファイルで行い、どちらも残ることを確かめる。
 その後 `check_outputs.py` が出力を確かめる。PNG はチャンクの CRC と、展開した画素データの長さまで、
 WebP と AVIF はコンテナのヘッダから読んだ寸法を元画像と比べる (OS に依存しない)。macOS では `sips`
 でのデコードも確かめる。ドライバのエラー、要素が見つからない、待ち時間切れ、レンダラーの例外が
@@ -125,6 +126,7 @@ printf '%s\n' launch "format avif" "mock-folder /tmp/in" pick "wait 600" files "
 | `drop <file> [...]` | PNG ファイルをドロップゾーンにドロップする |
 | `settings` / `field <id> <値>` / `apply` / `close-settings` | 詳細設定を開き、`data-field-id` の項目を変え、適用する。例: `field pngx_lossy_type 1` (0 = 256 色パレット, 1 = Limited, 2 = Reduced) |
 | `wait [秒]` | 変換の終了 (キャンセルボタンが消える) を待つ |
+| `exported <キー> <JSON の値>` | アプリが `userData` に保存する `exported-settings.json` の値を確かめる。例: `exported formats.pngx.config.pngx_lossy_type 2` |
 | `files` / `status` / `text [セレクタ]` | ファイル一覧、ステータス、任意の要素の文字列を表示する |
 | `ss [名前]` | スクリーンショットを撮る |
 | `eval <式>` | レンダラーで式を評価する (例: `eval window.electronAPI.isNativeConversionAvailable()`) |

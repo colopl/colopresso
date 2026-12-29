@@ -26,9 +26,10 @@ import { createConversionWorkerClient, ConversionWorkerClient } from '../../shar
 import { readFileAsArrayBuffer } from '../../shared/core/files';
 import { FileEntry, FormatDefinition, FormatOptions, SettingsState, StatusMessage, BuildInfoPayload, SETTINGS_SCHEMA_VERSION, SETTINGS_SCHEMA_VERSION_STORAGE_KEY } from '../../shared/types';
 import BuildInfoPanel from '../../shared/components/BuildInfoPanel';
+import { planFolderOutput } from './folderOutput';
+import { ELECTRON_SETTINGS_STORAGE_KEY } from './settingsExport';
 import { AppHeader, DropZone, FileList, ProgressBar, SettingsPanel, StatusMessage as StatusMessageComponent, SettingItemConfig } from '../../shared/components';
 
-const ELECTRON_SETTINGS_STORAGE_KEY = 'settings';
 const CHECK_FOR_UPDATES_AFTER_RELOAD_KEY = 'checkForUpdatesAfterReload';
 const COLOPRESSO_MODULE_URL = new URL(/* @vite-ignore */ './colopresso.js', import.meta.url);
 const COLOPRESSO_WORKER_URL = new URL(/* @vite-ignore */ './conversionWorker.js', import.meta.url);
@@ -1475,8 +1476,7 @@ const ElectronAppInner: React.FC = () => {
         updateProgress(0, files.length);
         applyStatus({ type: 'info', messageKey: 'common.conversionRunning', durationMs: 0 });
 
-        const deleteOriginal = !isFixedOutputActive && Boolean(state.settings.deletePng);
-        const overwriteOriginalForPngx = deleteOriginal && format.id === 'pngx';
+        const deleteOriginals = !isFixedOutputActive && Boolean(state.settings.deletePng);
 
         for (let index = 0; index < files.length; index += 1) {
           if (cancelRequestedRef.current) {
@@ -1495,7 +1495,6 @@ const ElectronAppInner: React.FC = () => {
 
           try {
             const { result: resultBytes, conversionTimeMs } = await convertPngBytes(file.data);
-            let outputPath: string | null = null;
 
             if (isFixedOutputActive) {
               const relativeCandidate = sanitizeRelativeOutputPath(file.name);
@@ -1503,24 +1502,18 @@ const ElectronAppInner: React.FC = () => {
 
               await writeToFixedDirectory(relativePath, resultBytes);
             } else {
-              if (format.id === 'pngx' && !overwriteOriginalForPngx) {
-                outputPath = file.path.replace(/\.png$/i, '_optimized.png');
-              } else {
-                outputPath = file.path.replace(/\.png$/i, `.${format.outputExtension}`);
-              }
-
+              const { outputPath, deletesOriginal } = planFolderOutput(file.path, format, deleteOriginals);
               const writeResult = await electron.writeFile(outputPath, resultBytes);
               if (!writeResult.success) {
                 applyStatus({ type: 'error', messageKey: 'common.fileWriteFailed', durationMs: 5000, params: { path: outputPath } });
                 throw new Error(writeResult.error || 'Failed to write file');
               }
-            }
 
-            const shouldDeleteOriginalFile = deleteOriginal && outputPath !== null && outputPath !== file.path;
-            if (shouldDeleteOriginalFile) {
-              const deleteResult = await electron.deleteFile(file.path);
-              if (!deleteResult.success) {
-                applyStatus({ type: 'error', messageKey: 'common.deletePngFailed', durationMs: 5000, params: { path: file.path } });
+              if (deletesOriginal) {
+                const deleteResult = await electron.deleteFile(file.path);
+                if (!deleteResult.success) {
+                  applyStatus({ type: 'error', messageKey: 'common.deletePngFailed', durationMs: 5000, params: { path: file.path } });
+                }
               }
             }
 

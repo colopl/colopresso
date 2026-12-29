@@ -8,6 +8,87 @@ Changes are grouped by build type: Library (libcolopresso and its public API), C
 Build / CI, Documentation and General. Each entry is tagged Added, Changed, Fixed or Removed.
 Security fixes are listed first in each release and marked **[SECURITY]**.
 
+## [15.0.4] - 2026-12-28
+
+### GUI
+- **Fixed:** Optimizing the PNG files of a folder with "Delete original PNG files after folder processing"
+  deleted both the original and the result if the extension was in capital letters, such as `image.PNG`.
+  The result now takes the place of the original, as for `image.png`. The bug has existed since 11.0.0 and
+  concerns only the output format PNG (#383).
+
+## [15.0.3] - 2026-12-28
+
+### Security
+- **[SECURITY]** **Fixed:** GUI: Electron is updated from 45.5.0 to 45.8.2, which moves Chromium from
+  156.0.8078.109 to 156.0.8078.159. Google lists the matching Chrome Extended Stable updates
+  (156.0.8078.114, .129, .149, .157 and .159) with 203 security fixes: 21 rated critical, 167 high,
+  9 medium and 6 low. The bundled Node.js goes from 24.22.3 to 24.24.0, a security release that fixes
+  TLS, HTTP/2 and crypto issues (CVE-2026-143941, CVE-2026-143942, CVE-2026-143943, CVE-2026-143948
+  and others, up to high). Electron 45.6.1, 45.7.0 and 45.8.0 also bring backported upstream fixes from
+  ANGLE, Chromium, Dawn, dxc, ICU, leveldb, PDFium, Skia, V8 and WebRTC (#382).
+- **[SECURITY]** **Fixed:** Build / CI: pnpm is updated from 12.23.0 to 12.31.0. Among other fixes, pnpm
+  12.26.0 runs lifecycle scripts with `/bin/sh`, so a dependency that ships a bin named `sh` cannot
+  replace the shell; pnpm 12.28.0 fixes a stack overflow on crafted JSON such as a malicious registry
+  response (RUSTSEC-2026-0650); and pnpm 12.31.0 applies `minimumReleaseAge` to every version the
+  registry dates, even when it leaves out the time of other versions (#382).
+- **[SECURITY]** **Fixed:** Build / CI: vulnerable transitive build-tool dependencies are updated to
+  patched releases: cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m, critical, and two rated high: command and
+  argument injection on Windows), tar 7.5.24 (GHSA-ph3c-p786-j4rp) and semver 5.7.3, 6.3.2 and 7.8.6
+  (GHSA-rfgr-cjwv-66j6). Some advisories remain because the fixes are outside the ranges
+  electron-builder 26 and its dependencies accept: the other tar advisories are fixed only in tar 8,
+  and those of minimatch (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) only in minimatch 11 (#382).
+- **[SECURITY]** **Changed:** GUI: electron-updater still brings semver 7.7.4, which has an advisory for
+  a regular expression denial of service in range parsing (GHSA-rfgr-cjwv-66j6, medium), because it
+  requires `~7.7.3`. Its code compares versions and does not appear to parse ranges; this was read from
+  the source and not tested (#382).
+- **[SECURITY]** **Fixed:** Build / CI: serde_json, which cbindgen uses to generate the C header of
+  `pngx_bridge`, is updated from 1.0.154 to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650,
+  RUSTSEC-2026-0659). It is not linked into the library (#382).
+- **[SECURITY]** **Fixed:** Build / CI: Valgrind, used by the Valgrind CI job and the Dev Container, is
+  updated from 3.28.0 to 3.28.1, which fixes command injection through crafted library and PE paths
+  (#382).
+
+### GUI
+- **Fixed:** In the advanced settings of PNG, switching the reduction type from Reduced RGBA32 back to
+  Palette (256 colors) left the maximum number of colors at 2, so images were reduced to 2 colors. The
+  value set before Reduced RGBA32 was selected is restored now, or 256 when there is none. Settings and
+  profiles already saved with 2 colors are not changed; set them back to 256 if that was not intended
+  (#379).
+- **Fixed:** In the advanced settings of PNG, selecting Limited RGBA4444 or enabling "Auto estimate
+  dithering" set the dither level to 0%, and it stayed at 0% after switching back. The level set before is
+  restored now. Settings saved with automatic dithering do not contain that level, so they switch back to
+  60%. Settings and profiles already saved with 0% are not changed; set the level again if that was not
+  intended (#379).
+- **Fixed:** A PNG dither level of 1% was applied as 100%. Settings that were saved as 100% this way stay
+  at 100% (#379).
+- **Fixed:** PNG profiles that store the dither level in the older 0.0-1.0 form were shown as 0% or 1% in
+  the advanced settings, and applying them could change the level to 100%. They are shown and applied
+  with their original level now (#379).
+- **Changed:** The default AVIF speed is 6 instead of 5, the same as in the library, the CLI and Python.
+  Encoding is faster, and the output differs from before. AVIF settings that were already applied, and
+  saved profiles, keep their speed (#379).
+- **Added:** The app keeps a copy of its settings in `exported-settings.json` in its user data folder:
+  the settings, the selected format, the theme, the language, and the advanced settings and profiles of
+  each format. The storage of Chromium cannot be read by other apps, so this lets a later version that is
+  not based on Electron take the settings over. The file follows every change and a reset (#380).
+
+### Build / CI
+- **Changed:** The Valgrind suppression for the cached Rayon thread pools of `pngx_bridge` also matches the
+  Rust 1.101 standard library, which defines `Arc` at another path (#382).
+- **Removed:** The exemption of `electron@45.5.0` from pnpm's one-day `minimumReleaseAge`; its waiting
+  period is over (#382).
+
+### Documentation
+- **Added:** README describes the copy of the GUI settings, `exported-settings.json`, and where to find it.
+- **Fixed:** README still called the library C99-based; its sources are C11 since 15.0.0. The example in
+  the Python README gave 1.4.0 as the libwebp version of 67072, which is 1.6.0.
+
+### Dependencies
+- Electron 45.8.2, pnpm 12.31.0, Rust 1.101.0, wasm-pack 0.15.2, emsdk 7.0.5, Valgrind 3.28.1, Alpine
+  3.25, clang-format 23.1.8, Vite 8.4.6, `@vitejs/plugin-react` 6.4.0, TypeScript 7.1.2, Prettier
+  3.10.3, playwright-core 1.66.1, `@reduxjs/toolkit` 2.17.0, react-redux 9.3.3, Rust crates in
+  `Cargo.lock` (libdeflater 1.27.1, wasm-bindgen 0.2.131, cc 1.16.0 and others).
+
 ## [15.0.2] - 2026-11-25
 
 ### Security

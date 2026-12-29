@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg" alt="License: GPL-3.0-or-later" /></a>
-  <img src="https://img.shields.io/badge/C99-Library-green.svg" alt="C99 library" />
+  <img src="https://img.shields.io/badge/C11-Library-green.svg" alt="C11 library" />
   <img src="https://img.shields.io/badge/Rust-Used-green.svg" alt="Rust used" />
   <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg" alt="Platforms" />
 </p>
@@ -33,7 +33,7 @@
 
 ## ✨ 特長
 
-- 🚀 **高速変換** — C99 ベースのネイティブライブラリによる高速処理
+- 🚀 **高速変換** — C11 ベースのネイティブライブラリによる高速処理
 - 📦 **複数フォーマット対応** — WebP, AVIF, 最適化 PNG (256色, Reduced RGBA32, Limited RGBA4444)
 - 🖥️ **マルチプラットフォーム** — Windows, macOS, Linux に対応
 - 🎛️ **柔軟な利用形態** — CLI, Electron アプリ, Node.js から選択可能
@@ -93,7 +93,11 @@ cd colopresso
 - ✅ フォルダ内のすべての PNG ファイルを一括変換
 - ✅ 変換後に元ファイルを自動削除するオプション
 - ✅ プロファイル機能でワークフローを効率化
+- ✅ ほかのアプリからも読める、設定とプロファイルの写しを保存
 - ✅ WebP / AVIF / PNG 変換に native Node-API addon を利用
+
+> [!NOTE]
+> 写しは `~/Library/Application Support/colopresso/` (macOS) または `%APPDATA%\colopresso\` (Windows) の `exported-settings.json` です。設定を変えるたびに更新されますが、アプリはこのファイルを読まないため、編集しても設定は変わりません。
 
 ### Node.js (WebAssembly)
 

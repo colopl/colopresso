@@ -28,6 +28,7 @@ const api: ElectronAPI = {
   selectFolder: () => ipcRenderer.invoke('select-folder'),
   saveFileDialog: (defaultFileName) => ipcRenderer.invoke('save-file-dialog', defaultFileName),
   saveZipDialog: (defaultFileName) => ipcRenderer.invoke('save-zip-dialog', defaultFileName),
+  exportSettings: (settings) => ipcRenderer.invoke('export-settings', settings),
   saveJsonDialog: (defaultFileName) => ipcRenderer.invoke('save-json-dialog', defaultFileName),
   onUpdateDownloadStart: (handler) => {
     const listener = (_event: unknown, payload: unknown) => handler(payload as unknown as Record<string, unknown>);
