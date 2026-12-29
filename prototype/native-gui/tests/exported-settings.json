@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "theme": "dark",
+  "language": "ja-jp",
+  "selectedFormat": "avif",
+  "settings": {
+    "createZip": true
+  },
+  "formats": {
+    "webp": {
+      "config": {
+        "quality": 42
+      },
+      "profiles": {
+        "My profile": {
+          "quality": 10
+        }
+      }
+    },
+    "avif": {
+      "config": {
+        "quality": 30,
+        "speed": 2
+      },
+      "profiles": {}
+    },
+    "pngx": {
+      "profiles": {}
+    }
+  },
+  "appVersion": "15.0.3"
+}

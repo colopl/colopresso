@@ -38,9 +38,16 @@
         - `/app/electron/native`: Electron から `libcolopresso` を呼び出す Node-API ネイティブアドオン (`colopresso_native.c`) です
         - `/app/electron/e2e`: パッケージした Electron アプリを Playwright で操作する E2E テスト (`smoke.sh`, `driver.mjs`) です。 CI の `WindowsElectron` (x64 / arm64) と `macOSElectron` (Apple Silicon) で実行され、手順は `colopresso-electron-e2e` スキルにまとめています
     - `/app/shared`: Electron アプリケーションが利用する共通実装 (React コンポーネント, フォーマット定義 `formats/`, i18n 等) です。 CMake ビルド時に Vite で `build/electron` へバンドルされます
+- `/prototype/native-gui`: Electron 版からの置き換えを検討している、ネイティブ GUI の試作です。守ることは「ネイティブ GUI (macOS / Windows) の整合」にあります
+    - `core/`: 両アプリが読み込む C の共有ライブラリです。 `COLOPRESSO_NATIVE_GUI_CORE=ON` の時のみビルドされます
+    - `shared/`: 両アプリが読み込む共通の定義 (設定項目, 出力形式, 文言) です
+    - `macos/`: SwiftUI アプリと、 Accessibility API を使う E2E ドライバ (`E2E/`) です
+    - `windows/`: WinUI 3 アプリと FlaUI の E2E ドライバ、インストーラーの定義 (`installer.yml`) です
+    - `tests/`: 両アプリのずれを見つける検査です
+    - `FEATURES_ja.md`: Electron 版を含む、機能ごとの対応状況の表です
 - `/python`: Python バインディング (`colopresso` パッケージ) です。 C 拡張 `_colopresso_ext.c` と `core.py` で構成され、 API は `python/README.md` に記載されています
 - `/cmake`: CMakeLists.txt から参照される CMake の構成ファイルです
-- `/utils`: リリース用更新メタデータ生成スクリプト (`*.mjs` とそのテスト), Electron 構成スクリプト, ライセンスヘッダ更新スクリプトです
+- `/utils`: リリース用更新メタデータ生成スクリプト (`*.mjs` とそのテスト。 `create_appcast.mjs` と `create_release_appcasts.mjs` はネイティブ GUI 用), Electron 構成スクリプト, ライセンスヘッダ更新スクリプトです
 - `/assets`: エンコーダーのテストに用いる画像ファイルを置いたディレクトリです
 - `/resources`: アイコンやスクリーンショットなどのリソースです
 - `/suppressions`: Valgrind の抑制ファイルです
@@ -110,6 +117,43 @@
 - 上の規約のうち機械的に確かめられるもの (宣言の位置・まとめ方・順序、空行、`{}`、`_t`、関数の並び、`#define` の位置、SPDX ヘッダ) は `utils/check_style.py` が検査します (`python3 -I utils/check_style.py`)。 CI で必須です。違反が出たら規約に合わせて直してください (チェッカー側を緩めるのは、規約そのものを変えるときだけ)
 - ライブラリのデフォルト値は `library/include/colopresso.h` の `COLOPRESSO_*_DEFAULT_*` マクロが唯一の定義です。 CLI のヘルプ表示などアプリケーション側でデフォルト値を扱う時はこのマクロを参照し、数値を重複して記述しないでください
 - TypeScript や React.js, Vite の構成を記述する時は、必ず現状のベストプラクティスを調査し、それに則った実装を行ってください
+
+## ネイティブ GUI (macOS / Windows) の整合
+macOS 版と Windows 版は、同じ機能, 同じ文言, 同じ変換結果にします。違ってよいのは、各 OS の作法に合わせた見た目と操作だけです。
+
+### どこに書くか
+同じでなければならないものは 1 か所にだけ書き、 Swift と C# / XAML には書かないでください。
+
+| 内容 | 書く場所 |
+|---|---|
+| 変換, 設定値の解釈, 既定値の取得, サイズや割合の整形 | `core/` |
+| 設定項目の表示名, 範囲, 説明, 表示と有効の条件, 項目どうしの連動 | `shared/settings.json` |
+| 出力形式の名前, 説明, 出力ファイル名の末尾, 主画面の品質とロスレスの対応先 | `shared/formats.json` |
+| そのほかの画面の文言 (ツールチップと読み上げ用の名前を含む) | `shared/strings.json` |
+| 画面の部品と配置, アイコン, OS との連携 (ダイアログ, ドロップ, テーマ, 自動アップデート) | 各アプリ |
+
+- 既定値は `library/include/colopresso.h` のマクロが唯一の定義です。 `shared/` には数値を書かず、 core の `cgui_option_default` で読みます
+- 片方の OS だけで使う文言は `strings.json` の `macos` / `windows` に置きます。両方で使うものは `common` に置きます
+- `shared/` の文言は `{"ja": "品質", "en": "Quality"}` のように、日本語と英語を並べて書きます。どちらの言語でも同じ文言だけ、文字列をそのまま書きます。言語を足す時は、両アプリの `Language` と `check_consistency.py` の `LANGUAGES` にも足します
+- 画面に出したまま残る文言 (状態の表示など) は、文字列ではなくキーと引数で持ちます。言語を切り替えた時に、表示し直すためです
+- 両方のアプリに同じ処理を書くのは、設定の状態の計算 (`Settings.swift` / `Settings.cs`) と、ファイルの集め方, 進行状況の管理だけです。増やす前に core へ置けないか検討し、置けない場合は両方を同じ順序と名前で書いてください
+
+### 機能を追加・変更する時
+1. 先に `core/` と `shared/` を変え、そのあと両アプリの画面を変えます
+2. macOS 版と Windows 版は同じ Pull Request で変えます。片方しか実装できない場合は、 `FEATURES_ja.md` に「未対応」と理由を書き、 Pull Request の説明にも書いてください
+3. 機能の追加, 削除, 対応状況の変化は、同じ変更の中で `FEATURES_ja.md` に反映します
+4. 操作できる部品には、両アプリで同じ ID を付けます (`accessibilityIdentifier` / `AutomationId`)
+5. E2E のシナリオは両アプリに同じ名前で追加します (Windows は `Run("theme-switch", ...)`、 macOS は `run("theme-switch", ...)`)。どちらも、マウスやキーボードを使わず UI Automation / Accessibility API で部品を直接操作し (`Press` / `press` など)、画像はアプリのウィンドウだけから取ります。ほかのウィンドウがアプリに重なることがあるためです。本物のクリックやドラッグは、この方法では確かめられません
+6. 設定の状態の計算を変えたら、 `tests/settings_cases.txt` にその操作を足し、期待値を更新します。期待値の差分は、意図した変化だけであることを確かめてください
+7. Electron 版を配布している間は、設定項目と範囲を `app/shared/formats/*.ts` とも一致させます
+
+### 確認
+- `python3 -I prototype/native-gui/tests/check_consistency.py`: 文言の直書き, 使われない文言や誤ったキー, 片方の言語にしかない文言, 片方にしかない ID と E2E シナリオ, core や Electron 版と合わない設定項目を見つけます
+- `prototype/native-gui/tests/check_settings_macos.sh build/gui-core`: 同じ操作をした時の設定の状態を期待値と比べます (`--update` で期待値を更新)。 Windows では CI が `windows/SettingsDump` で同じ比較をします
+- `prototype/native-gui/macos/E2E`: `swiftc` でまとめてビルドし、アプリ, `e2e/prepare_inputs.sh` で作ったフォルダ, 画像の保存先を渡して実行します (末尾にシナリオ名を足すと、それだけを実行します)。呼び出し元のターミナルに、アクセシビリティと画面収録の権限が必要です
+- 違反が出たらアプリか共通の定義を直してください。意図した差だけを、理由を添えて `check_consistency.py` の `PLATFORM_ONLY_IDS` に書きます。検査を緩めるのは、規約そのものを変えるときだけです
+- `prototype/native-gui/windows/E2E`: `migration` と `install-update` は、実行した人の環境にアプリをインストールし、最後に消します。手元の PC では実行せず、 CI に任せてください
+- Windows 版の画面は macOS や Linux ではビルドできません。手元で確かめられない OS については、 CI の結果とスクリーンショットを見るまで「確認済み」と報告しないでください
 
 ## 変更履歴の記載
 - 利用者やビルド担当者に伝えるべき変更 (機能追加, 挙動やデフォルト値の変更, 不具合修正, オプションや公開 API の追加・削除, ビルド要件やツールチェーンの変更, 依存関係のメジャー更新やセキュリティ更新など) を行った時は、同じ変更の中で `CHANGELOG.md` (英語) と `CHANGELOG_ja.md` (日本語) の両方の `## [Unreleased]` 節に追記してください

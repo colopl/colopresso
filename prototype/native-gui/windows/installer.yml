@@ -1,0 +1,14 @@
+# Puts the finished app folder into an installer (electron-builder --prepackaged). It is the installer of the Electron
+# version with other contents: the same appId and productName lead to the same folder, uninstall entry and shortcuts,
+# so it replaces an installed Electron version, and an updater can start it with the same arguments.
+# The name of the .exe must be the productName.
+appId: jp.colopl.colopresso
+productName: colopresso
+# electron-builder wants to know a version, although the app contains no Electron.
+electronVersion: 45.0.0
+win:
+  icon: app/electron/colopresso.ico
+nsis:
+  artifactName: ${productName}_windows_gui_${arch}.${ext}
+  differentialPackage: false
+  packElevateHelper: false

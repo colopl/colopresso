@@ -77,7 +77,7 @@ async function inspectInstaller(filePath, architecture) {
 // x64 is listed first and used for the legacy path/sha512 fields: updaters that
 // do not pick a file by architecture take the first entry, and the x64 build
 // also runs on arm64 Windows through emulation.
-function renderMetadata(version, files, releaseDate) {
+function renderMetadata(version, files, releaseDate, minimumSystemVersion) {
   const fallback = files.find((file) => file.url.endsWith('_x64.exe'));
   if (!fallback) {
     throw new Error('Missing x64 fallback installer');
@@ -92,20 +92,27 @@ function renderMetadata(version, files, releaseDate) {
   lines.push(`path: ${quoteYamlString(fallback.url)}`);
   lines.push(`sha512: ${quoteYamlString(fallback.sha512)}`);
   lines.push(`releaseDate: ${quoteYamlString(releaseDate)}`);
+  if (minimumSystemVersion) {
+    lines.push(`minimumSystemVersion: ${quoteYamlString(minimumSystemVersion)}`);
+  }
 
   return `${lines.join('\n')}\n`;
 }
 
-export async function createWindowsUpdateMetadata({ version, arm64, x64, output, releaseDate = new Date().toISOString() }) {
+// The updater compares minimumSystemVersion with os.release(), so it is a version of the kernel, such as 10.0.19041 for Windows 10 2004.
+export async function createWindowsUpdateMetadata({ version, arm64, x64, output, minimumSystemVersion, releaseDate = new Date().toISOString() }) {
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
     throw new Error(`Invalid version: ${version}`);
+  }
+  if (minimumSystemVersion && !/^\d+\.\d+\.\d+$/.test(minimumSystemVersion)) {
+    throw new Error(`Invalid minimum system version: ${minimumSystemVersion}`);
   }
   if (Number.isNaN(Date.parse(releaseDate))) {
     throw new Error(`Invalid release date: ${releaseDate}`);
   }
 
   const [x64File, arm64File] = await Promise.all([inspectInstaller(x64, 'x64'), inspectInstaller(arm64, 'arm64')]);
-  const metadata = renderMetadata(version, [x64File, arm64File], releaseDate);
+  const metadata = renderMetadata(version, [x64File, arm64File], releaseDate, minimumSystemVersion);
   await writeFile(output, metadata, 'utf8');
 
   return metadata;
@@ -113,7 +120,7 @@ export async function createWindowsUpdateMetadata({ version, arm64, x64, output,
 
 async function main() {
   const options = parseArguments(process.argv.slice(2));
-  await createWindowsUpdateMetadata(options);
+  await createWindowsUpdateMetadata({ ...options, minimumSystemVersion: options['minimum-system-version'] });
 }
 
 function isExecutedDirectly() {

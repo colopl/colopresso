@@ -74,7 +74,7 @@ async function inspectArchive(filePath, architecture) {
   };
 }
 
-function renderMetadata(version, files, releaseDate) {
+function renderMetadata(version, files, releaseDate, minimumSystemVersion) {
   const fallback = files.find((file) => file.url.endsWith('_x64.zip'));
   if (!fallback) {
     throw new Error('Missing x64 fallback archive');
@@ -89,20 +89,27 @@ function renderMetadata(version, files, releaseDate) {
   lines.push(`path: ${quoteYamlString(fallback.url)}`);
   lines.push(`sha512: ${quoteYamlString(fallback.sha512)}`);
   lines.push(`releaseDate: ${quoteYamlString(releaseDate)}`);
+  if (minimumSystemVersion) {
+    lines.push(`minimumSystemVersion: ${quoteYamlString(minimumSystemVersion)}`);
+  }
 
   return `${lines.join('\n')}\n`;
 }
 
-export async function createMacosUpdateMetadata({ version, arm64, x64, output, releaseDate = new Date().toISOString() }) {
+// The updater compares minimumSystemVersion with os.release(), so it is a version of the kernel, such as 24.0.0 for macOS 15.
+export async function createMacosUpdateMetadata({ version, arm64, x64, output, minimumSystemVersion, releaseDate = new Date().toISOString() }) {
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
     throw new Error(`Invalid version: ${version}`);
+  }
+  if (minimumSystemVersion && !/^\d+\.\d+\.\d+$/.test(minimumSystemVersion)) {
+    throw new Error(`Invalid minimum system version: ${minimumSystemVersion}`);
   }
   if (Number.isNaN(Date.parse(releaseDate))) {
     throw new Error(`Invalid release date: ${releaseDate}`);
   }
 
   const [x64File, arm64File] = await Promise.all([inspectArchive(x64, 'x64'), inspectArchive(arm64, 'arm64')]);
-  const metadata = renderMetadata(version, [x64File, arm64File], releaseDate);
+  const metadata = renderMetadata(version, [x64File, arm64File], releaseDate, minimumSystemVersion);
   await writeFile(output, metadata, 'utf8');
 
   return metadata;
@@ -110,7 +117,7 @@ export async function createMacosUpdateMetadata({ version, arm64, x64, output, r
 
 async function main() {
   const options = parseArguments(process.argv.slice(2));
-  await createMacosUpdateMetadata(options);
+  await createMacosUpdateMetadata({ ...options, minimumSystemVersion: options['minimum-system-version'] });
 }
 
 function isExecutedDirectly() {

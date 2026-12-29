@@ -1,0 +1,259 @@
+# Temporary: checks whether the SwiftUI and WinUI prototypes can be built and driven end to end on
+# GitHub-hosted runners. Runs only on the prototype branch.
+name: Native GUI prototype
+
+on:
+  push:
+    branches:
+      - claude/zealous-ritchie-09bcec
+
+permissions:
+  contents: read
+
+env:
+  UPDATE_SERVER: http://127.0.0.1:8765
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  Consistency:
+    name: Consistency between the apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Check shared definitions, texts, automation ids and scenarios
+        run: python3 -I prototype/native-gui/tests/check_consistency.py
+  macOS:
+    name: macOS SwiftUI (${{ matrix.arch.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - name: Apple Silicon
+            slug: apple-silicon
+            runs-on: macos-26
+          # On macos-26-intel Metal fails in the virtual machine and the accessibility queries time out.
+          - name: Intel
+            slug: intel
+            runs-on: macos-15-intel
+    runs-on: ${{ matrix.arch.runs-on }}
+    timeout-minutes: 60
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '15.0'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Resolve conversion core key
+        id: core_key
+        run: echo "key=gui-core-${{ runner.os }}-${{ matrix.arch.slug }}-$(git rev-parse HEAD:library HEAD:third_party HEAD:cmake HEAD:CMakeLists.txt HEAD:prototype/native-gui/core | git hash-object --stdin)" >> "${GITHUB_OUTPUT}"
+      - name: Restore conversion core
+        id: core
+        uses: actions/cache/restore@v6
+        with:
+          path: build/gui-core
+          key: ${{ steps.core_key.outputs.key }}
+      - name: Restore libaom source
+        if: steps.core.outputs.cache-hit != 'true'
+        uses: ./.github/actions/libaom-source
+      - name: Build conversion core
+        if: steps.core.outputs.cache-hit != 'true'
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCOLOPRESSO_NATIVE_GUI_CORE=ON ${{ matrix.arch.slug == 'intel' && '-DAOM_TARGET_CPU=generic' || '' }}
+          cmake --build build --config Release --target colopresso_gui_core --parallel
+      - name: Save conversion core
+        if: steps.core.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: build/gui-core
+          key: ${{ steps.core.outputs.cache-primary-key }}
+      - name: Compare settings behaviour
+        run: |
+          prototype/native-gui/tests/check_settings_macos.sh build/gui-core
+          python3 -I prototype/native-gui/tests/check_zip.py build/gui-core/libcolopresso_gui_core.dylib
+      - name: Drop files on the window
+        run: prototype/native-gui/tests/check_drop_macos.sh build/gui-core
+      - name: Generate Xcode project
+        env:
+          XCODEGEN_VERSION: '2.49.1'
+          XCODEGEN_SHA256: '85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b'
+        # Homebrew has no bottle for Intel and would build XcodeGen from source for ten minutes.
+        run: |
+          curl -fsSL -o "${RUNNER_TEMP}/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  ${RUNNER_TEMP}/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "${RUNNER_TEMP}/xcodegen.zip" -d "${RUNNER_TEMP}"
+          xcodebuild -version
+          cd prototype/native-gui/macos && "${RUNNER_TEMP}/xcodegen/bin/xcodegen" generate
+      - name: Prepare update feed
+        run: node prototype/native-gui/e2e/prepare_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}"
+      - name: Build app and E2E driver
+        run: |
+          xcrun swiftc -swift-version 5 prototype/native-gui/macos/E2E/*.swift -o build/ColopressoE2E
+          xcodebuild build -quiet -project prototype/native-gui/macos/ColopressoPrototype.xcodeproj -scheme ColopressoPrototype \
+            -configuration Release -derivedDataPath build/xcode -destination "platform=macOS" CORE_DIR="${PWD}/build/gui-core" \
+            UPDATE_PUBLIC_KEY="$(cat "${RUNNER_TEMP}/update/public-key.txt")"
+      - name: Prepare the next version of the app
+        run: |
+          mkdir "${RUNNER_TEMP}/next" && cp -R build/xcode/Build/Products/Release/ColopressoPrototype.app "${RUNNER_TEMP}/next/"
+          for key in CFBundleShortVersionString CFBundleVersion; do
+            plutil -replace "${key}" -string 99.0.0 "${RUNNER_TEMP}/next/ColopressoPrototype.app/Contents/Info.plist"
+          done
+          codesign --force --sign - "${RUNNER_TEMP}/next/ColopressoPrototype.app"
+          ditto -c -k --keepParent "${RUNNER_TEMP}/next/ColopressoPrototype.app" "${RUNNER_TEMP}/next/update.zip"
+          node prototype/native-gui/e2e/prepare_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" "${RUNNER_TEMP}/next/update.zip"
+      - name: Report app size
+        run: |
+          cd build/xcode/Build/Products/Release
+          du -sk ColopressoPrototype.app
+          ditto -c -k --keepParent ColopressoPrototype.app "${RUNNER_TEMP}/size.zip" && ls -l "${RUNNER_TEMP}/size.zip"
+      - name: E2E
+        timeout-minutes: 30
+        env:
+          E2E_FEED: ${{ env.UPDATE_SERVER }}/appcast-macos.xml
+        run: |
+          prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
+          node prototype/native-gui/e2e/serve_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" &
+          trap "kill $!" EXIT
+          status=0
+          build/ColopressoE2E build/xcode/Build/Products/Release/ColopressoPrototype.app "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" || status=$?
+          python3 -I prototype/native-gui/e2e/check_outputs.py "${RUNNER_TEMP}/e2e" || status=$?
+          exit "${status}"
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-gui-macos-${{ matrix.arch.slug }}
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+  Windows:
+    name: Windows WinUI 3 (${{ matrix.arch.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - name: x64
+            platform: x64
+            runs-on: windows-latest
+          - name: arm64
+            platform: ARM64
+            runs-on: windows-11-arm
+    runs-on: ${{ matrix.arch.runs-on }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Resolve conversion core key
+        id: core_key
+        run: echo "key=gui-core-${{ runner.os }}-${{ matrix.arch.name }}-$(git rev-parse HEAD:library HEAD:third_party HEAD:cmake HEAD:CMakeLists.txt HEAD:prototype/native-gui/core | git hash-object --stdin)" >> "${GITHUB_OUTPUT}"
+      - name: Restore conversion core
+        id: core
+        uses: actions/cache/restore@v6
+        with:
+          path: build/gui-core
+          key: ${{ steps.core_key.outputs.key }}
+      - name: Restore libaom source
+        if: steps.core.outputs.cache-hit != 'true'
+        uses: ./.github/actions/libaom-source
+      - name: Build conversion core
+        if: steps.core.outputs.cache-hit != 'true'
+        run: |
+          cmake -B build -A "${{ matrix.arch.platform }}" -DCOLOPRESSO_NATIVE_GUI_CORE=ON
+          cmake --build build --config Release --target colopresso_gui_core --parallel
+      - name: Save conversion core
+        if: steps.core.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: build/gui-core
+          key: ${{ steps.core.outputs.cache-primary-key }}
+      - name: Compare settings behaviour
+        run: |
+          dotnet build prototype/native-gui/windows/SettingsDump/SettingsDump.csproj -c Release -o build/settings-dump \
+            -p:CoreFile="$(cygpath -w "${PWD}/build/gui-core/Release/colopresso_gui_core.dll")"
+          build/settings-dump/SettingsDump.exe prototype/native-gui/tests/settings_cases.txt prototype/native-gui/tests/config_cases.json prototype/native-gui/tests/profile_cases.json prototype/native-gui/tests/options_cases.json | diff --strip-trailing-cr prototype/native-gui/tests/settings_expected.txt -
+          python -I prototype/native-gui/tests/check_zip.py build/gui-core/Release/colopresso_gui_core.dll
+      - name: Prepare update feed
+        run: node prototype/native-gui/e2e/prepare_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}"
+      - name: Build app and E2E driver
+        run: |
+          export UPDATE_PUBLIC_KEY="$(cat "${RUNNER_TEMP}/update/public-key.txt")"
+          dotnet build prototype/native-gui/windows/App/ColopressoPrototype.csproj -c Release -r "win-${{ matrix.arch.name }}" \
+            -p:Platform="${{ matrix.arch.platform }}" -p:CoreDir="$(cygpath -w "${PWD}/build/gui-core/Release")" -o build/winui
+          dotnet build prototype/native-gui/windows/E2E/ColopressoE2E.csproj -c Release -o build/winui-e2e
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      # The second installer is the update for the first one. It holds the same app, so it needs no compression.
+      - name: Build installers
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          build_installer() {
+            pnpm exec electron-builder --win nsis "--${{ matrix.arch.name }}" --prepackaged build/winui --publish never \
+              --config prototype/native-gui/windows/installer.yml -c.extraMetadata.version="$1" -c.directories.output="build/installer-$1" "${@:2}"
+          }
+          build_installer 0.0.0
+          build_installer 99.0.0 -c.compression=store
+          ls -l build/installer-*
+          node prototype/native-gui/e2e/prepare_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" "build/installer-99.0.0/colopresso_windows_gui_${{ matrix.arch.name }}.exe"
+      # For trying what the runners cannot, such as dropping files with the mouse.
+      - name: Upload app
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-gui-app-windows-${{ matrix.arch.name }}
+          path: build/winui
+          retention-days: 7
+      # The arm64 image signs in for the first time, so the privacy settings and the Start menu cover every app.
+      - name: Close the first-run screens of Windows
+        shell: pwsh
+        run: |
+          reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f
+          # Without this, the folder dialog starts wsl.exe for its Linux entry, which asks to update WSL for a minute.
+          reg add "HKCU\Software\Classes\CLSID\{B2B4A4D1-2754-4140-A2EB-9A76D9D7CDC6}" /v System.IsPinnedToNameSpaceTree /t REG_DWORD /d 0 /f
+          Get-Process | Where-Object { $_.MainWindowTitle } | Format-Table Id, ProcessName, MainWindowTitle
+          Get-Process -Name WWAHost, CloudExperienceHostBroker, UserOOBEBroker, StartMenuExperienceHost -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "Stopping $($_.ProcessName) ($($_.Id))"
+            Stop-Process -Id $_.Id -Force
+          }
+          exit 0
+      # On the arm64 runner, the installers need more than ten minutes. They ask PowerShell for the running apps, which
+      # takes more than a minute each time there and a second on x64.
+      - name: E2E
+        timeout-minutes: 45
+        env:
+          E2E_FEED: ${{ env.UPDATE_SERVER }}/appcast-windows.xml
+          INSTALLER: colopresso_windows_gui_${{ matrix.arch.name }}.exe
+        run: |
+          # The public address, as the updater of the Electron version uses it. The API refuses the token of the runner.
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/electron-installer.exe" "https://github.com/${GITHUB_REPOSITORY}/releases/download/v15.0.4/${INSTALLER}"
+          export E2E_OLD_INSTALLER="$(cygpath -w "${RUNNER_TEMP}/electron-installer.exe")" E2E_INSTALLER="$(cygpath -w "${PWD}/build/installer-0.0.0/${INSTALLER}")"
+          prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
+          node prototype/native-gui/e2e/serve_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" &
+          trap "kill $!" EXIT
+          status=0
+          build/winui-e2e/ColopressoE2E.exe build/winui/colopresso.exe "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" || status=$?
+          python -I prototype/native-gui/e2e/check_outputs.py "${RUNNER_TEMP}/e2e" || status=$?
+          exit "${status}"
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-gui-windows-${{ matrix.arch.name }}
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore

@@ -90,3 +90,19 @@ test('rejects an invalid version string', async (context) => {
     /Invalid version/
   );
 });
+
+test('adds the lowest supported system only when it is given', async (context) => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'colopresso-update-metadata-'));
+  context.after(() => rm(directory, { recursive: true, force: true }));
+
+  const x64 = path.join(directory, 'colopresso_windows_gui_x64.exe');
+  const arm64 = path.join(directory, 'colopresso_windows_gui_arm64.exe');
+  const output = path.join(directory, 'metadata.yml');
+  await Promise.all([writeFile(x64, 'x64'), writeFile(arm64, 'arm64')]);
+
+  await execFileAsync(process.execPath, [scriptPath, '--version', '16.0.0', '--x64', x64, '--arm64', arm64, '--output', output, '--minimum-system-version', '10.0.19041']);
+  assert.match(await readFile(output, 'utf8'), /^minimumSystemVersion: '10\.0\.19041'$/m);
+
+  assert.doesNotMatch(await createWindowsUpdateMetadata({ version: '16.0.0', x64, arm64, output }), /minimumSystemVersion/);
+  await assert.rejects(createWindowsUpdateMetadata({ version: '16.0.0', x64, arm64, output, minimumSystemVersion: 'macOS 15' }), /Invalid minimum system version/);
+});

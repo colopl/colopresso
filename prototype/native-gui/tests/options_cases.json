@@ -1,0 +1,20 @@
+{
+  "settings": [
+    {"name": "defaults", "settings": {}},
+    {"name": "settings of the Electron app", "settings": {"conversionThreads": 6, "disableWebpMultithread": true, "useOriginalOutput": false, "outputDirectoryPath": null, "createZip": true, "deletePng": true, "other": "kept"}},
+    {"name": "output folder", "settings": {"useOriginalOutput": true, "outputDirectoryPath": " /out ", "createZip": true, "deletePng": true}},
+    {"name": "output folder without a path", "settings": {"useOriginalOutput": true, "outputDirectoryPath": "  "}},
+    {"name": "output folder with the originals", "settings": {"useOriginalOutput": true, "outputDirectoryPath": "/in"}},
+    {"name": "output folder with the originals in another form", "settings": {"useOriginalOutput": true, "outputDirectoryPath": "/x/../IN/"}},
+    {"name": "values of another type", "settings": {"conversionThreads": "8", "createZip": 1, "deletePng": "yes", "outputDirectoryPath": 5, "useOriginalOutput": true}},
+    {"name": "negative and fractional threads", "settings": {"conversionThreads": -3.5}},
+    {"name": "too many threads", "settings": {"conversionThreads": 1000000000000.0}}
+  ],
+  "inputs": [
+    {"name": "folder", "files": [["/in/a.png", "a.png", true], ["/in/sub/b.PNG", "sub/b.PNG", true]]},
+    {"name": "one file", "files": [["/in/a.png", "a.png", false]]},
+    {"name": "files", "files": [["/in/a.png", "a.png", false], ["/in/c.d.png", "c.d.png", false]]},
+    {"name": "same names", "files": [["/in/a.png", "a.png", false], ["/in/sub/A.png", "A.png", false], ["/x/a.png", "a.png", false]]},
+    {"name": "file and folder", "files": [["/in/a.png", "a.png", false], ["/x/b.png", "b.png", true]]}
+  ]
+}

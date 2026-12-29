@@ -1,0 +1,1876 @@
+## webp WebP 広い互換性 .webp
+# initial | すべて既定値 | quality=80 lossless=0
+quality value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+lossless value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+method value=6 baseline=6 visible=1 enabled=1 changed=0 range=0..6 note=大きいほど遅く、高品質になります。
+target_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+target_psnr value=0.0 baseline=0.0 visible=1 enabled=1 changed=0 range=0.0..100.0 note=-
+filter_strength value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=-
+filter_sharpness value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..7 note=-
+filter_type value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+autofilter value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_compression value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_filtering value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+segments value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..4 note=-
+sns_strength value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+pass value=1 baseline=1 visible=1 enabled=1 changed=0 range=1..10 note=-
+preprocessing value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2 note=-
+partitions value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..3 note=-
+partition_limit value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..100 note=-
+near_lossless value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+emulate_jpeg_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+low_memory value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+exact value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_delta_palette value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_sharp_yuv value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+## avif AVIF 最高の圧縮率 .avif
+# initial | すべて既定値 | quality=50 lossless=0
+quality value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+lossless value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+speed value=6 baseline=6 visible=1 enabled=1 changed=0 range=0..10 note=0 が最も高品質で、大きいほど高速です。
+## pngx PNG 減色で最適化 _optimized.png
+# initial | すべて既定値 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=256 baseline=256 visible=1 enabled=1 changed=0 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+# pngx pngx_lossy_type 2 | 1 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=2 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_max_colors value=1 baseline=1 visible=1 enabled=1 changed=0 range=1..32768 note=1 で自動、2〜32768 で色数を指定します。
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=0 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=0 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=0 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=0 enabled=1 changed=0 range=-1..100 note=-
+# pngx pngx_lossy_max_colors 500 | 2 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=2 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_max_colors value=500 baseline=1 visible=1 enabled=1 changed=1 range=1..32768 note=1 で自動、2〜32768 で色数を指定します。
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=0 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=0 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=0 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=0 enabled=1 changed=0 range=-1..100 note=-
+# pngx pngx_lossy_type 0 | すべて既定値 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=256 baseline=256 visible=1 enabled=1 changed=0 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+# pngx pngx_lossy_max_colors 16 | 1 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=1 enabled=1 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+# pngx pngx_lossy_type 1 | 1 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=1 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=0 enabled=1 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=0 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=0 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=0 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=0 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=0 enabled=1 changed=0 range=-1..100 note=-
+# pngx pngx_lossy_dither_auto 0 | 2 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=1 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=0 enabled=1 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=1 visible=1 enabled=1 changed=1 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=0 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=0 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=0 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=0 enabled=1 changed=0 range=-1..100 note=-
+# pngx pngx_lossy_dither_level 5 | 3 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=1 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=0 enabled=1 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=1 visible=1 enabled=1 changed=1 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=1 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=0 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=0 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=0 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=0 enabled=1 changed=0 range=-1..100 note=-
+# pngx !pngx_lossy_dither_auto | 2 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=1 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=0 enabled=1 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=0 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=0 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=0 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=0 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=0 enabled=1 changed=0 range=-1..100 note=-
+# pngx @lossless 1 | 3 項目を変更 | quality=95 lossless=1
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=0 baseline=1 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_type value=1 baseline=0 visible=1 enabled=0 changed=1 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=0 enabled=0 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=0 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=0 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=0 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=0 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=0 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=0 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=0 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=0 enabled=0 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=0 enabled=0 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=0 enabled=0 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=0 enabled=0 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=0 enabled=0 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=0 enabled=0 changed=0 range=-1..100 note=-
+# pngx !pngx_lossy_type | 3 項目を変更 | quality=95 lossless=1
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=0 baseline=1 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=1 enabled=0 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=0 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=0 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=0 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=0 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=0 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=0 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=0 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=0 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=0 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=0 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=0 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=0 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=0 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=0 changed=0 range=-1..100 note=-
+# pngx pngx_lossy_type 2 | 3 項目を変更 | quality=95 lossless=1
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=0 baseline=1 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_type value=2 baseline=0 visible=1 enabled=0 changed=1 range=0..2147483647 note=-
+pngx_lossy_max_colors value=1 baseline=1 visible=1 enabled=0 changed=0 range=1..32768 note=1 で自動、2〜32768 で色数を指定します。
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=1 enabled=0 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=1 enabled=0 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=0 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=0 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=0 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=0 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=0 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=0 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=0 enabled=0 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=0 enabled=0 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=0 enabled=0 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=0 enabled=0 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=0 enabled=0 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=0 enabled=0 changed=0 range=-1..100 note=-
+# pngx pngx_lossy_type 1 | 3 項目を変更 | quality=95 lossless=1
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=0 baseline=1 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_type value=1 baseline=0 visible=1 enabled=0 changed=1 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=0 enabled=0 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=0 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=0 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=0 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=0 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=0 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=0 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=0 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=0 enabled=0 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=0 enabled=0 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=0 enabled=0 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=0 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=0 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=0 enabled=0 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=0 enabled=0 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=0 enabled=0 changed=0 range=-1..100 note=-
+# pngx pngx_lossy_type 0 | 3 項目を変更 | quality=95 lossless=1
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=0 baseline=1 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=1 enabled=0 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=0 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=0 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=0 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=0 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=0 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=0 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=0 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=0 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=0 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=0 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=0 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=0 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=0 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=0 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=0 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=0 changed=0 range=-1..100 note=-
+# pngx @lossless 0 | 2 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=1 enabled=1 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=1 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+# pngx @quality 40.5 | 4 項目を変更 | quality=41 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=1 enabled=1 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=26 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+pngx_lossy_quality_max value=41 baseline=95 visible=1 enabled=1 changed=1 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=1 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+# pngx @quality 5 | 4 項目を変更 | quality=5 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=1 enabled=1 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=0 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+pngx_lossy_quality_max value=5 baseline=95 visible=1 enabled=1 changed=1 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=1 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+# pngx pngx_postprocess_smooth_importance_cutoff -1 | 5 項目を変更 | quality=5 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=1 enabled=1 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=0 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+pngx_lossy_quality_max value=5 baseline=95 visible=1 enabled=1 changed=1 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=1 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=-1.00 baseline=0.60 visible=1 enabled=1 changed=1 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+# pngx pngx_palette256_gradient_dither_floor 0.5 | 6 項目を変更 | quality=5 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=1 enabled=1 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=0 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+pngx_lossy_quality_max value=5 baseline=95 visible=1 enabled=1 changed=1 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=1 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=-1.00 baseline=0.60 visible=1 enabled=1 changed=1 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.50 baseline=0.78 visible=1 enabled=1 changed=1 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+# pngx !pngx_palette256_gradient_dither_floor | 5 項目を変更 | quality=5 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=16 baseline=256 visible=1 enabled=1 changed=1 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=0 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+pngx_lossy_quality_max value=5 baseline=95 visible=1 enabled=1 changed=1 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=5 baseline=60 visible=1 enabled=1 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=-1.00 baseline=0.60 visible=1 enabled=1 changed=1 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+# webp @quality 10 | 1 項目を変更 | quality=10 lossless=0
+quality value=10 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+lossless value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+method value=6 baseline=6 visible=1 enabled=1 changed=0 range=0..6 note=大きいほど遅く、高品質になります。
+target_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+target_psnr value=0.0 baseline=0.0 visible=1 enabled=1 changed=0 range=0.0..100.0 note=-
+filter_strength value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=-
+filter_sharpness value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..7 note=-
+filter_type value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+autofilter value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_compression value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_filtering value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+segments value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..4 note=-
+sns_strength value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+pass value=1 baseline=1 visible=1 enabled=1 changed=0 range=1..10 note=-
+preprocessing value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2 note=-
+partitions value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..3 note=-
+partition_limit value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..100 note=-
+near_lossless value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+emulate_jpeg_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+low_memory value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+exact value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_delta_palette value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_sharp_yuv value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+# webp target_psnr 42.5 | 2 項目を変更 | quality=10 lossless=0
+quality value=10 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+lossless value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+method value=6 baseline=6 visible=1 enabled=1 changed=0 range=0..6 note=大きいほど遅く、高品質になります。
+target_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+target_psnr value=42.5 baseline=0.0 visible=1 enabled=1 changed=1 range=0.0..100.0 note=-
+filter_strength value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=-
+filter_sharpness value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..7 note=-
+filter_type value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+autofilter value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_compression value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_filtering value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+segments value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..4 note=-
+sns_strength value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+pass value=1 baseline=1 visible=1 enabled=1 changed=0 range=1..10 note=-
+preprocessing value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2 note=-
+partitions value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..3 note=-
+partition_limit value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..100 note=-
+near_lossless value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+emulate_jpeg_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+low_memory value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+exact value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_delta_palette value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_sharp_yuv value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+# webp filter_type 0 | 3 項目を変更 | quality=10 lossless=0
+quality value=10 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+lossless value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+method value=6 baseline=6 visible=1 enabled=1 changed=0 range=0..6 note=大きいほど遅く、高品質になります。
+target_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+target_psnr value=42.5 baseline=0.0 visible=1 enabled=1 changed=1 range=0.0..100.0 note=-
+filter_strength value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=-
+filter_sharpness value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..7 note=-
+filter_type value=0 baseline=1 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+autofilter value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_compression value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_filtering value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+segments value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..4 note=-
+sns_strength value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+pass value=1 baseline=1 visible=1 enabled=1 changed=0 range=1..10 note=-
+preprocessing value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2 note=-
+partitions value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..3 note=-
+partition_limit value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..100 note=-
+near_lossless value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+emulate_jpeg_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+low_memory value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+exact value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_delta_palette value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_sharp_yuv value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+# webp !filter_type | 2 項目を変更 | quality=10 lossless=0
+quality value=10 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+lossless value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+method value=6 baseline=6 visible=1 enabled=1 changed=0 range=0..6 note=大きいほど遅く、高品質になります。
+target_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+target_psnr value=42.5 baseline=0.0 visible=1 enabled=1 changed=1 range=0.0..100.0 note=-
+filter_strength value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=-
+filter_sharpness value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..7 note=-
+filter_type value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+autofilter value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_compression value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_filtering value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+segments value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..4 note=-
+sns_strength value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+pass value=1 baseline=1 visible=1 enabled=1 changed=0 range=1..10 note=-
+preprocessing value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2 note=-
+partitions value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..3 note=-
+partition_limit value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..100 note=-
+near_lossless value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+emulate_jpeg_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+low_memory value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+exact value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_delta_palette value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_sharp_yuv value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+# webp @lossless 1 | 3 項目を変更 | quality=10 lossless=1
+quality value=10 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+lossless value=1 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+method value=6 baseline=6 visible=1 enabled=1 changed=0 range=0..6 note=大きいほど遅く、高品質になります。
+target_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+target_psnr value=42.5 baseline=0.0 visible=1 enabled=1 changed=1 range=0.0..100.0 note=-
+filter_strength value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=-
+filter_sharpness value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..7 note=-
+filter_type value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+autofilter value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_compression value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_filtering value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+segments value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..4 note=-
+sns_strength value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+pass value=1 baseline=1 visible=1 enabled=1 changed=0 range=1..10 note=-
+preprocessing value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2 note=-
+partitions value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..3 note=-
+partition_limit value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..100 note=-
+near_lossless value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+emulate_jpeg_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+low_memory value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+exact value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_delta_palette value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_sharp_yuv value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+# avif speed 0 | 1 項目を変更 | quality=50 lossless=0
+quality value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+lossless value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+speed value=0 baseline=6 visible=1 enabled=1 changed=1 range=0..10 note=0 が最も高品質で、大きいほど高速です。
+# avif @lossless 1 | 2 項目を変更 | quality=50 lossless=1
+quality value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+lossless value=1 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+speed value=0 baseline=6 visible=1 enabled=1 changed=1 range=0..10 note=0 が最も高品質で、大きいほど高速です。
+# avif !speed | 1 項目を変更 | quality=50 lossless=1
+quality value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+lossless value=1 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+speed value=6 baseline=6 visible=1 enabled=1 changed=0 range=0..10 note=0 が最も高品質で、大きいほど高速です。
+# config: numbers and switches | 5 項目を変更 | quality=42 lossless=1
+quality value=42 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+lossless value=1 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+method value=3 baseline=6 visible=1 enabled=1 changed=1 range=0..6 note=大きいほど遅く、高品質になります。
+target_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+target_psnr value=42.5 baseline=0.0 visible=1 enabled=1 changed=1 range=0.0..100.0 note=-
+filter_strength value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=-
+filter_sharpness value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..7 note=-
+filter_type value=0 baseline=1 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+autofilter value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_compression value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_filtering value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+segments value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..4 note=-
+sns_strength value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+pass value=1 baseline=1 visible=1 enabled=1 changed=0 range=1..10 note=-
+preprocessing value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2 note=-
+partitions value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..3 note=-
+partition_limit value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..100 note=-
+near_lossless value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+emulate_jpeg_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+low_memory value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+exact value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_delta_palette value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_sharp_yuv value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+quality => 42
+lossless => true
+method => 3
+target_size => 0
+target_psnr => 42.5
+filter_strength => 60
+filter_sharpness => 0
+filter_type => 0
+autofilter => true
+alpha_compression => true
+alpha_filtering => 1
+alpha_quality => 100
+segments => 4
+sns_strength => 50
+pass => 1
+preprocessing => 0
+partitions => 0
+partition_limit => 0
+near_lossless => 100
+emulate_jpeg_size => false
+low_memory => false
+exact => false
+use_delta_palette => false
+use_sharp_yuv => false
+reads its own output: 1
+# config: invalid values keep the default or the nearest allowed value | 2 項目を変更 | quality=100 lossless=0
+quality value=100 baseline=80 visible=1 enabled=1 changed=1 range=0..100 note=-
+lossless value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+method value=0 baseline=6 visible=1 enabled=1 changed=1 range=0..6 note=大きいほど遅く、高品質になります。
+target_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+target_psnr value=0.0 baseline=0.0 visible=1 enabled=1 changed=0 range=0.0..100.0 note=-
+filter_strength value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=-
+filter_sharpness value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..7 note=-
+filter_type value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+autofilter value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_compression value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+alpha_filtering value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2 note=-
+alpha_quality value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+segments value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..4 note=-
+sns_strength value=50 baseline=50 visible=1 enabled=1 changed=0 range=0..100 note=-
+pass value=1 baseline=1 visible=1 enabled=1 changed=0 range=1..10 note=-
+preprocessing value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2 note=-
+partitions value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..3 note=-
+partition_limit value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..100 note=-
+near_lossless value=100 baseline=100 visible=1 enabled=1 changed=0 range=0..100 note=-
+emulate_jpeg_size value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+low_memory value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+exact value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_delta_palette value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+use_sharp_yuv value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+quality => 100
+lossless => false
+method => 0
+target_size => 0
+target_psnr => 0
+filter_strength => 60
+filter_sharpness => 0
+filter_type => 1
+autofilter => true
+alpha_compression => true
+alpha_filtering => 1
+alpha_quality => 100
+segments => 4
+sns_strength => 50
+pass => 1
+preprocessing => 0
+partitions => 0
+partition_limit => 0
+near_lossless => 100
+emulate_jpeg_size => false
+low_memory => false
+exact => false
+use_delta_palette => false
+use_sharp_yuv => false
+reads its own output: 1
+# config: a fraction is a dither level of the older form | 1 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=256 baseline=256 visible=1 enabled=1 changed=0 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=50 baseline=60 visible=1 enabled=1 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_level => 5
+pngx_strip_safe => true
+pngx_optimize_alpha => true
+pngx_lossy_enable => true
+pngx_lossy_type => 0
+pngx_lossy_max_colors => 256
+pngx_lossy_reduced_bits_rgb => 4
+pngx_lossy_reduced_alpha_bits => 4
+pngx_lossy_quality_min => 80
+pngx_lossy_quality_max => 95
+pngx_lossy_speed => 3
+pngx_lossy_dither_auto => false
+pngx_lossy_dither_level => 50
+pngx_protected_colors => 
+pngx_saliency_map_enable => true
+pngx_chroma_anchor_enable => true
+pngx_adaptive_dither_enable => true
+pngx_gradient_boost_enable => true
+pngx_chroma_weight_enable => true
+pngx_postprocess_smooth_enable => true
+pngx_postprocess_smooth_importance_cutoff => 0.6
+pngx_palette256_alpha_bleed_enable => false
+pngx_palette256_alpha_bleed_max_distance => 64
+pngx_palette256_alpha_bleed_opaque_threshold => 248
+pngx_palette256_alpha_bleed_soft_limit => 160
+pngx_palette256_gradient_profile_enable => true
+pngx_palette256_gradient_dither_floor => 0.78
+pngx_palette256_profile_opaque_ratio_threshold => 0.9
+pngx_palette256_profile_gradient_mean_max => 0.16
+pngx_palette256_profile_saturation_mean_max => 0.42
+pngx_palette256_tune_opaque_ratio_threshold => 0.9
+pngx_palette256_tune_gradient_mean_max => 0.14
+pngx_palette256_tune_saturation_mean_max => 0.35
+pngx_palette256_tune_speed_max => 1
+pngx_palette256_tune_quality_min_floor => 90
+pngx_palette256_tune_quality_max_target => 100
+reads its own output: 1
+# config: one percent | 1 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=256 baseline=256 visible=1 enabled=1 changed=0 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=1 baseline=60 visible=1 enabled=1 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_level => 5
+pngx_strip_safe => true
+pngx_optimize_alpha => true
+pngx_lossy_enable => true
+pngx_lossy_type => 0
+pngx_lossy_max_colors => 256
+pngx_lossy_reduced_bits_rgb => 4
+pngx_lossy_reduced_alpha_bits => 4
+pngx_lossy_quality_min => 80
+pngx_lossy_quality_max => 95
+pngx_lossy_speed => 3
+pngx_lossy_dither_auto => false
+pngx_lossy_dither_level => 0.01
+pngx_protected_colors => 
+pngx_saliency_map_enable => true
+pngx_chroma_anchor_enable => true
+pngx_adaptive_dither_enable => true
+pngx_gradient_boost_enable => true
+pngx_chroma_weight_enable => true
+pngx_postprocess_smooth_enable => true
+pngx_postprocess_smooth_importance_cutoff => 0.6
+pngx_palette256_alpha_bleed_enable => false
+pngx_palette256_alpha_bleed_max_distance => 64
+pngx_palette256_alpha_bleed_opaque_threshold => 248
+pngx_palette256_alpha_bleed_soft_limit => 160
+pngx_palette256_gradient_profile_enable => true
+pngx_palette256_gradient_dither_floor => 0.78
+pngx_palette256_profile_opaque_ratio_threshold => 0.9
+pngx_palette256_profile_gradient_mean_max => 0.16
+pngx_palette256_profile_saturation_mean_max => 0.42
+pngx_palette256_tune_opaque_ratio_threshold => 0.9
+pngx_palette256_tune_gradient_mean_max => 0.14
+pngx_palette256_tune_saturation_mean_max => 0.35
+pngx_palette256_tune_speed_max => 1
+pngx_palette256_tune_quality_min_floor => 90
+pngx_palette256_tune_quality_max_target => 100
+reads its own output: 1
+# config: a stored 1 is 100 percent | 1 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=256 baseline=256 visible=1 enabled=1 changed=0 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=100 baseline=60 visible=1 enabled=1 changed=1 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_level => 5
+pngx_strip_safe => true
+pngx_optimize_alpha => true
+pngx_lossy_enable => true
+pngx_lossy_type => 0
+pngx_lossy_max_colors => 256
+pngx_lossy_reduced_bits_rgb => 4
+pngx_lossy_reduced_alpha_bits => 4
+pngx_lossy_quality_min => 80
+pngx_lossy_quality_max => 95
+pngx_lossy_speed => 3
+pngx_lossy_dither_auto => false
+pngx_lossy_dither_level => 100
+pngx_protected_colors => 
+pngx_saliency_map_enable => true
+pngx_chroma_anchor_enable => true
+pngx_adaptive_dither_enable => true
+pngx_gradient_boost_enable => true
+pngx_chroma_weight_enable => true
+pngx_postprocess_smooth_enable => true
+pngx_postprocess_smooth_importance_cutoff => 0.6
+pngx_palette256_alpha_bleed_enable => false
+pngx_palette256_alpha_bleed_max_distance => 64
+pngx_palette256_alpha_bleed_opaque_threshold => 248
+pngx_palette256_alpha_bleed_soft_limit => 160
+pngx_palette256_gradient_profile_enable => true
+pngx_palette256_gradient_dither_floor => 0.78
+pngx_palette256_profile_opaque_ratio_threshold => 0.9
+pngx_palette256_profile_gradient_mean_max => 0.16
+pngx_palette256_profile_saturation_mean_max => 0.42
+pngx_palette256_tune_opaque_ratio_threshold => 0.9
+pngx_palette256_tune_gradient_mean_max => 0.14
+pngx_palette256_tune_saturation_mean_max => 0.35
+pngx_palette256_tune_speed_max => 1
+pngx_palette256_tune_quality_min_floor => 90
+pngx_palette256_tune_quality_max_target => 100
+reads its own output: 1
+# config: automatic dither with Limited RGBA4444 | 1 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=1 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_max_colors value=256 baseline=256 visible=0 enabled=1 changed=0 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=0 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=0 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=0 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=0 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=0 enabled=1 changed=0 range=-1..100 note=-
+pngx_level => 5
+pngx_strip_safe => true
+pngx_optimize_alpha => true
+pngx_lossy_enable => true
+pngx_lossy_type => 1
+pngx_lossy_max_colors => 256
+pngx_lossy_reduced_bits_rgb => 4
+pngx_lossy_reduced_alpha_bits => 4
+pngx_lossy_quality_min => 80
+pngx_lossy_quality_max => 95
+pngx_lossy_speed => 3
+pngx_lossy_dither_auto => true
+pngx_lossy_dither_level => -1
+pngx_protected_colors => 
+pngx_saliency_map_enable => true
+pngx_chroma_anchor_enable => true
+pngx_adaptive_dither_enable => true
+pngx_gradient_boost_enable => true
+pngx_chroma_weight_enable => true
+pngx_postprocess_smooth_enable => true
+pngx_postprocess_smooth_importance_cutoff => 0.6
+pngx_palette256_alpha_bleed_enable => false
+pngx_palette256_alpha_bleed_max_distance => 64
+pngx_palette256_alpha_bleed_opaque_threshold => 248
+pngx_palette256_alpha_bleed_soft_limit => 160
+pngx_palette256_gradient_profile_enable => true
+pngx_palette256_gradient_dither_floor => 0.78
+pngx_palette256_profile_opaque_ratio_threshold => 0.9
+pngx_palette256_profile_gradient_mean_max => 0.16
+pngx_palette256_profile_saturation_mean_max => 0.42
+pngx_palette256_tune_opaque_ratio_threshold => 0.9
+pngx_palette256_tune_gradient_mean_max => 0.14
+pngx_palette256_tune_saturation_mean_max => 0.35
+pngx_palette256_tune_speed_max => 1
+pngx_palette256_tune_quality_min_floor => 90
+pngx_palette256_tune_quality_max_target => 100
+reads its own output: 1
+# config: automatic dither does not apply to the palette | すべて既定値 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=256 baseline=256 visible=1 enabled=1 changed=0 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_level => 5
+pngx_strip_safe => true
+pngx_optimize_alpha => true
+pngx_lossy_enable => true
+pngx_lossy_type => 0
+pngx_lossy_max_colors => 256
+pngx_lossy_reduced_bits_rgb => 4
+pngx_lossy_reduced_alpha_bits => 4
+pngx_lossy_quality_min => 80
+pngx_lossy_quality_max => 95
+pngx_lossy_speed => 3
+pngx_lossy_dither_auto => false
+pngx_lossy_dither_level => 60
+pngx_protected_colors => 
+pngx_saliency_map_enable => true
+pngx_chroma_anchor_enable => true
+pngx_adaptive_dither_enable => true
+pngx_gradient_boost_enable => true
+pngx_chroma_weight_enable => true
+pngx_postprocess_smooth_enable => true
+pngx_postprocess_smooth_importance_cutoff => 0.6
+pngx_palette256_alpha_bleed_enable => false
+pngx_palette256_alpha_bleed_max_distance => 64
+pngx_palette256_alpha_bleed_opaque_threshold => 248
+pngx_palette256_alpha_bleed_soft_limit => 160
+pngx_palette256_gradient_profile_enable => true
+pngx_palette256_gradient_dither_floor => 0.78
+pngx_palette256_profile_opaque_ratio_threshold => 0.9
+pngx_palette256_profile_gradient_mean_max => 0.16
+pngx_palette256_profile_saturation_mean_max => 0.42
+pngx_palette256_tune_opaque_ratio_threshold => 0.9
+pngx_palette256_tune_gradient_mean_max => 0.14
+pngx_palette256_tune_saturation_mean_max => 0.35
+pngx_palette256_tune_speed_max => 1
+pngx_palette256_tune_quality_min_floor => 90
+pngx_palette256_tune_quality_max_target => 100
+reads its own output: 1
+# config: the color range of Reduced RGBA32 | 2 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=2 baseline=0 visible=1 enabled=1 changed=1 range=0..2147483647 note=-
+pngx_lossy_max_colors value=5000 baseline=1 visible=1 enabled=1 changed=1 range=1..32768 note=1 で自動、2〜32768 で色数を指定します。
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=1 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=0 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=0 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=0 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=0 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=0 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=0 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=0 enabled=1 changed=0 range=-1..100 note=-
+pngx_level => 5
+pngx_strip_safe => true
+pngx_optimize_alpha => true
+pngx_lossy_enable => true
+pngx_lossy_type => 2
+pngx_lossy_max_colors => 5000
+pngx_lossy_reduced_bits_rgb => 4
+pngx_lossy_reduced_alpha_bits => 4
+pngx_lossy_quality_min => 80
+pngx_lossy_quality_max => 95
+pngx_lossy_speed => 3
+pngx_lossy_dither_auto => false
+pngx_lossy_dither_level => 60
+pngx_protected_colors => 
+pngx_saliency_map_enable => true
+pngx_chroma_anchor_enable => true
+pngx_adaptive_dither_enable => true
+pngx_gradient_boost_enable => true
+pngx_chroma_weight_enable => true
+pngx_postprocess_smooth_enable => true
+pngx_postprocess_smooth_importance_cutoff => 0.6
+pngx_palette256_alpha_bleed_enable => false
+pngx_palette256_alpha_bleed_max_distance => 64
+pngx_palette256_alpha_bleed_opaque_threshold => 248
+pngx_palette256_alpha_bleed_soft_limit => 160
+pngx_palette256_gradient_profile_enable => true
+pngx_palette256_gradient_dither_floor => 0.78
+pngx_palette256_profile_opaque_ratio_threshold => 0.9
+pngx_palette256_profile_gradient_mean_max => 0.16
+pngx_palette256_profile_saturation_mean_max => 0.42
+pngx_palette256_tune_opaque_ratio_threshold => 0.9
+pngx_palette256_tune_gradient_mean_max => 0.14
+pngx_palette256_tune_saturation_mean_max => 0.35
+pngx_palette256_tune_speed_max => 1
+pngx_palette256_tune_quality_min_floor => 90
+pngx_palette256_tune_quality_max_target => 100
+reads its own output: 1
+# config: the color range of the palette | すべて既定値 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=256 baseline=256 visible=1 enabled=1 changed=0 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=0 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_level => 5
+pngx_strip_safe => true
+pngx_optimize_alpha => true
+pngx_lossy_enable => true
+pngx_lossy_type => 0
+pngx_lossy_max_colors => 256
+pngx_lossy_reduced_bits_rgb => 4
+pngx_lossy_reduced_alpha_bits => 4
+pngx_lossy_quality_min => 80
+pngx_lossy_quality_max => 95
+pngx_lossy_speed => 3
+pngx_lossy_dither_auto => false
+pngx_lossy_dither_level => 60
+pngx_protected_colors => 
+pngx_saliency_map_enable => true
+pngx_chroma_anchor_enable => true
+pngx_adaptive_dither_enable => true
+pngx_gradient_boost_enable => true
+pngx_chroma_weight_enable => true
+pngx_postprocess_smooth_enable => true
+pngx_postprocess_smooth_importance_cutoff => 0.6
+pngx_palette256_alpha_bleed_enable => false
+pngx_palette256_alpha_bleed_max_distance => 64
+pngx_palette256_alpha_bleed_opaque_threshold => 248
+pngx_palette256_alpha_bleed_soft_limit => 160
+pngx_palette256_gradient_profile_enable => true
+pngx_palette256_gradient_dither_floor => 0.78
+pngx_palette256_profile_opaque_ratio_threshold => 0.9
+pngx_palette256_profile_gradient_mean_max => 0.16
+pngx_palette256_profile_saturation_mean_max => 0.42
+pngx_palette256_tune_opaque_ratio_threshold => 0.9
+pngx_palette256_tune_gradient_mean_max => 0.14
+pngx_palette256_tune_saturation_mean_max => 0.35
+pngx_palette256_tune_speed_max => 1
+pngx_palette256_tune_quality_min_floor => 90
+pngx_palette256_tune_quality_max_target => 100
+reads its own output: 1
+# config: protected colors | 1 項目を変更 | quality=95 lossless=0
+pngx_level value=5 baseline=5 visible=1 enabled=1 changed=0 range=0..6 note=-
+pngx_strip_safe value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_optimize_alpha value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_type value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_lossy_max_colors value=256 baseline=256 visible=1 enabled=1 changed=0 range=2..256 note=-
+pngx_lossy_reduced_bits_rgb value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=小さいほど圧縮率は上がりますが、バンディングが増えます。
+pngx_lossy_reduced_alpha_bits value=4 baseline=4 visible=0 enabled=1 changed=0 range=1..8 note=-
+pngx_lossy_quality_min value=80 baseline=80 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_quality_max value=95 baseline=95 visible=1 enabled=1 changed=0 range=0..100 note=-
+pngx_lossy_speed value=3 baseline=3 visible=1 enabled=1 changed=0 range=1..10 note=1 が高品質、10 が高速です。
+pngx_lossy_dither_auto value=0 baseline=0 visible=0 enabled=1 changed=0 range=0..2147483647 note=有効にすることを推奨します。
+pngx_lossy_dither_level value=60 baseline=60 visible=1 enabled=1 changed=0 range=0..100 note=0 で無効、100 で最も強くなります。
+pngx_protected_colors value=- baseline=- visible=1 enabled=1 changed=1 range=0..2147483647 note=減色から保護する色です。
+pngx_saliency_map_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_anchor_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_adaptive_dither_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_gradient_boost_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_chroma_weight_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_postprocess_smooth_importance_cutoff value=0.60 baseline=0.60 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-1 で無効です。
+pngx_palette256_alpha_bleed_enable value=0 baseline=0 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_alpha_bleed_max_distance value=64 baseline=64 visible=1 enabled=1 changed=0 range=0..65535 note=-
+pngx_palette256_alpha_bleed_opaque_threshold value=248 baseline=248 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_alpha_bleed_soft_limit value=160 baseline=160 visible=1 enabled=1 changed=0 range=0..255 note=-
+pngx_palette256_gradient_profile_enable value=1 baseline=1 visible=1 enabled=1 changed=0 range=0..2147483647 note=-
+pngx_palette256_gradient_dither_floor value=0.78 baseline=0.78 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_gradient_mean_max value=0.16 baseline=0.16 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_profile_saturation_mean_max value=0.42 baseline=0.42 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_opaque_ratio_threshold value=0.90 baseline=0.90 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_gradient_mean_max value=0.14 baseline=0.14 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_saturation_mean_max value=0.35 baseline=0.35 visible=1 enabled=1 changed=0 range=-1.00..1.00 note=-
+pngx_palette256_tune_speed_max value=1 baseline=1 visible=1 enabled=1 changed=0 range=-1..10 note=-
+pngx_palette256_tune_quality_min_floor value=90 baseline=90 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_palette256_tune_quality_max_target value=100 baseline=100 visible=1 enabled=1 changed=0 range=-1..100 note=-
+pngx_level => 5
+pngx_strip_safe => true
+pngx_optimize_alpha => true
+pngx_lossy_enable => true
+pngx_lossy_type => 0
+pngx_lossy_max_colors => 256
+pngx_lossy_reduced_bits_rgb => 4
+pngx_lossy_reduced_alpha_bits => 4
+pngx_lossy_quality_min => 80
+pngx_lossy_quality_max => 95
+pngx_lossy_speed => 3
+pngx_lossy_dither_auto => false
+pngx_lossy_dither_level => 60
+pngx_protected_colors => 255,0,16,128 255,0,0,255
+pngx_saliency_map_enable => true
+pngx_chroma_anchor_enable => true
+pngx_adaptive_dither_enable => true
+pngx_gradient_boost_enable => true
+pngx_chroma_weight_enable => true
+pngx_postprocess_smooth_enable => true
+pngx_postprocess_smooth_importance_cutoff => 0.6
+pngx_palette256_alpha_bleed_enable => false
+pngx_palette256_alpha_bleed_max_distance => 64
+pngx_palette256_alpha_bleed_opaque_threshold => 248
+pngx_palette256_alpha_bleed_soft_limit => 160
+pngx_palette256_gradient_profile_enable => true
+pngx_palette256_gradient_dither_floor => 0.78
+pngx_palette256_profile_opaque_ratio_threshold => 0.9
+pngx_palette256_profile_gradient_mean_max => 0.16
+pngx_palette256_profile_saturation_mean_max => 0.42
+pngx_palette256_tune_opaque_ratio_threshold => 0.9
+pngx_palette256_tune_gradient_mean_max => 0.14
+pngx_palette256_tune_saturation_mean_max => 0.35
+pngx_palette256_tune_speed_max => 1
+pngx_palette256_tune_quality_min_floor => 90
+pngx_palette256_tune_quality_max_target => 100
+reads its own output: 1
+profile: current file | 1 項目を変更 | reads its own output: 1
+profile: file of the first versions | 1 項目を変更 | reads its own output: 1
+profile: another format | このプロファイルは PNG 用です。現在選択中のフォーマット (WebP) では読み込めません。
+profile: another version | 設定ファイルのバージョンが現在のアプリケーションと互換性がありません。
+profile: no format | プロファイルファイルにフォーマット情報がありません
+profile: no settings | プロファイルファイルの形式が不正です
+profile: broken text | プロファイルファイルの形式が不正です
+profile: not an object | プロファイルファイルの形式が不正です
+options: defaults | 元のファイルと同じ場所に出力 | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/sub/A.webp | /x/a.webp
+  same names avif: /in/a.avif | /in/sub/A.avif | /x/a.avif
+  same names pngx: /in/a_optimized.png | /in/sub/A_optimized.png | /x/a_optimized.png
+  file and folder webp: /in/a.webp | /x/b.webp
+  file and folder avif: /in/a.avif | /x/b.avif
+  file and folder pngx: /in/a_optimized.png | /x/b_optimized.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: settings of the Electron app | 元のファイルと同じ場所に出力 / 元の PNG を削除 / 複数ファイルは ZIP で保存 | threads=1,6,6
+stored: threads=6 webpOff=1 delete=1 zip=1 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,other,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp! | /in/sub/b.webp!
+  folder avif: /in/a.avif! | /in/sub/b.avif!
+  folder pngx: /in/a.png | /in/sub/b.PNG
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp zip: a.webp | c.d.webp
+  files avif zip: a.avif | c.d.avif
+  files pngx zip: a.png | c.d.png
+  same names webp zip: a.webp | A (2).webp | a (3).webp
+  same names avif zip: a.avif | A (2).avif | a (3).avif
+  same names pngx zip: a.png | A (2).png | a (3).png
+  file and folder webp: /in/a.webp | /x/b.webp!
+  file and folder avif: /in/a.avif | /x/b.avif!
+  file and folder pngx: /in/a_optimized.png | /x/b.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: output folder | 出力先: /out | threads=0,0,0
+stored: threads=0 webpOff=0 delete=1 zip=1 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /out/a.webp | /out/sub/b.webp
+  folder avif: /out/a.avif | /out/sub/b.avif
+  folder pngx: /out/a.png | /out/sub/b.png
+  one file webp: /out/a.webp
+  one file avif: /out/a.avif
+  one file pngx: /out/a.png
+  files webp: /out/a.webp | /out/c.d.webp
+  files avif: /out/a.avif | /out/c.d.avif
+  files pngx: /out/a.png | /out/c.d.png
+  same names webp: /out/a.webp | /out/A (2).webp | /out/a (3).webp
+  same names avif: /out/a.avif | /out/A (2).avif | /out/a (3).avif
+  same names pngx: /out/a.png | /out/A (2).png | /out/a (3).png
+  file and folder webp: /out/a.webp | /out/b.webp
+  file and folder avif: /out/a.avif | /out/b.avif
+  file and folder pngx: /out/a.png | /out/b.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: output folder without a path | 元のファイルと同じ場所に出力 | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/sub/A.webp | /x/a.webp
+  same names avif: /in/a.avif | /in/sub/A.avif | /x/a.avif
+  same names pngx: /in/a_optimized.png | /in/sub/A_optimized.png | /x/a_optimized.png
+  file and folder webp: /in/a.webp | /x/b.webp
+  file and folder avif: /in/a.avif | /x/b.avif
+  file and folder pngx: /in/a_optimized.png | /x/b_optimized.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: output folder with the originals | 出力先: /in | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/A (2).webp | /in/a (3).webp
+  same names avif: /in/a.avif | /in/A (2).avif | /in/a (3).avif
+  same names pngx: /in/a_optimized.png | /in/A (2)_optimized.png | /in/a (3)_optimized.png
+  file and folder webp: /in/a.webp | /in/b.webp
+  file and folder avif: /in/a.avif | /in/b.avif
+  file and folder pngx: /in/a_optimized.png | /in/b.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: output folder with the originals in another form | 出力先: /x/../IN/ | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /x/../IN/a.webp | /x/../IN/sub/b.webp
+  folder avif: /x/../IN/a.avif | /x/../IN/sub/b.avif
+  folder pngx: /x/../IN/a_optimized.png | /x/../IN/sub/b_optimized.png
+  one file webp: /x/../IN/a.webp
+  one file avif: /x/../IN/a.avif
+  one file pngx: /x/../IN/a_optimized.png
+  files webp: /x/../IN/a.webp | /x/../IN/c.d.webp
+  files avif: /x/../IN/a.avif | /x/../IN/c.d.avif
+  files pngx: /x/../IN/a_optimized.png | /x/../IN/c.d_optimized.png
+  same names webp: /x/../IN/a.webp | /x/../IN/A (2).webp | /x/../IN/a (3).webp
+  same names avif: /x/../IN/a.avif | /x/../IN/A (2).avif | /x/../IN/a (3).avif
+  same names pngx: /x/../IN/a_optimized.png | /x/../IN/A (2)_optimized.png | /x/../IN/a (3)_optimized.png
+  file and folder webp: /x/../IN/a.webp | /x/../IN/b.webp
+  file and folder avif: /x/../IN/a.avif | /x/../IN/b.avif
+  file and folder pngx: /x/../IN/a_optimized.png | /x/../IN/b.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: values of another type | 元のファイルと同じ場所に出力 | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/sub/A.webp | /x/a.webp
+  same names avif: /in/a.avif | /in/sub/A.avif | /x/a.avif
+  same names pngx: /in/a_optimized.png | /in/sub/A_optimized.png | /x/a_optimized.png
+  file and folder webp: /in/a.webp | /x/b.webp
+  file and folder avif: /in/a.avif | /x/b.avif
+  file and folder pngx: /in/a_optimized.png | /x/b_optimized.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: negative and fractional threads | 元のファイルと同じ場所に出力 | threads=0,0,0
+stored: threads=0 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/sub/A.webp | /x/a.webp
+  same names avif: /in/a.avif | /in/sub/A.avif | /x/a.avif
+  same names pngx: /in/a_optimized.png | /in/sub/A_optimized.png | /x/a_optimized.png
+  file and folder webp: /in/a.webp | /x/b.webp
+  file and folder avif: /in/a.avif | /x/b.avif
+  file and folder pngx: /in/a_optimized.png | /x/b_optimized.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+options: too many threads | 元のファイルと同じ場所に出力 | threads=0,1024,1024
+stored: threads=1024 webpOff=0 delete=0 zip=0 keys=conversionThreads,createZip,deletePng,disableWebpMultithread,outputDirectoryPath,useOriginalOutput reads its own output: 1
+  folder webp: /in/a.webp | /in/sub/b.webp
+  folder avif: /in/a.avif | /in/sub/b.avif
+  folder pngx: /in/a_optimized.png | /in/sub/b_optimized.png
+  one file webp: /in/a.webp
+  one file avif: /in/a.avif
+  one file pngx: /in/a_optimized.png
+  files webp: /in/a.webp | /in/c.d.webp
+  files avif: /in/a.avif | /in/c.d.avif
+  files pngx: /in/a_optimized.png | /in/c.d_optimized.png
+  same names webp: /in/a.webp | /in/sub/A.webp | /x/a.webp
+  same names avif: /in/a.avif | /in/sub/A.avif | /x/a.avif
+  same names pngx: /in/a_optimized.png | /in/sub/A_optimized.png | /x/a_optimized.png
+  file and folder webp: /in/a.webp | /x/b.webp
+  file and folder avif: /in/a.avif | /x/b.avif
+  file and folder pngx: /in/a_optimized.png | /x/b_optimized.png
+  with a folder: 出力先: /new delete=0 zip=0
+  without it: 元のファイルと同じ場所に出力
+size 0 = 0 B
+size 1 = 1.0 B
+size 1023 = 1023.0 B
+size 1024 = 1.0 KiB
+size 18313 = 17.9 KiB
+size 1217261 = 1.2 MiB
+size 12967788 = 12.4 MiB
+size 5000000000 = 4.7 GiB
+change 18313 4888 = -73%
+change 56616 231611 = +309%
+change 1000 1000 = 0%
+change 1000 999 = 0%
+change 1000 1004 = 0%
+## webp Wide compatibility | All defaults
+basic: Basic settings | -
+quality: Quality | - | -
+lossless: Lossless compression | - | -
+method: Compression method | Higher values are slower and give better quality. | -
+target: Target | 0 sets no target.
+target_size: Target size (bytes) | - | -
+target_psnr: Target PSNR | - | -
+filter: Filter | -
+filter_strength: Strength | - | -
+filter_sharpness: Sharpness | - | -
+filter_type: Type | - | Simple, Strong
+autofilter: Auto adjust | - | -
+alpha: Alpha channel | -
+alpha_compression: Enable compression | - | -
+alpha_filtering: Filtering | - | -
+alpha_quality: Quality | - | -
+advanced: Advanced | -
+segments: Segment count | - | -
+sns_strength: SNS strength | - | -
+pass: Entropy passes | - | -
+preprocessing: Preprocessing | - | -
+partitions: Partitions | - | -
+partition_limit: Partition limit | - | -
+near_lossless: Near-lossless | - | -
+emulate_jpeg_size: Emulate JPEG size | - | -
+low_memory: Low memory mode | - | -
+exact: Preserve exact pixels | - | -
+use_delta_palette: Delta palette | - | -
+use_sharp_yuv: Sharp YUV | - | -
+## avif Best compression | All defaults
+basic: Basic settings | -
+quality: Quality | - | -
+alpha_quality: Alpha channel quality | - | -
+lossless: Lossless compression | - | -
+speed: Speed | 0 gives the best quality, and higher values are faster. | -
+## pngx Optimized by color reduction | All defaults
+basic: Basic settings | -
+pngx_level: Optimization level | - | -
+pngx_strip_safe: Strip safe chunks | - | -
+pngx_optimize_alpha: Optimize alpha | - | -
+lossy: Color reduction | -
+pngx_lossy_enable: Reduce colors | - | -
+pngx_lossy_type: Reduction type | - | 256-color palette, Limited RGBA4444, Reduced RGBA32
+pngx_lossy_max_colors: Max colors | - | -
+pngx_lossy_reduced_bits_rgb: RGB bits | Lower values compress better but increase banding. | -
+pngx_lossy_reduced_alpha_bits: Alpha bits | - | -
+pngx_lossy_quality_min: Minimum quality | - | -
+pngx_lossy_quality_max: Maximum quality | - | -
+pngx_lossy_speed: Speed | 1 gives the best quality, and 10 is the fastest. | -
+pngx_lossy_dither_auto: Auto estimate dithering | Turning this on is recommended. | -
+pngx_lossy_dither_level: Dither level | 0 turns it off, and 100 is the strongest. | -
+pngx_protected_colors: Protected colors | Colors that the reduction keeps. | -
+importance: Color reduction quality | Not used by Limited RGBA4444.
+pngx_saliency_map_enable: Saliency map | - | -
+pngx_chroma_anchor_enable: High chroma anchor | - | -
+pngx_adaptive_dither_enable: Adaptive dithering | - | -
+pngx_gradient_boost_enable: Gradient boost | - | -
+pngx_chroma_weight_enable: Chroma weighting | - | -
+pngx_postprocess_smooth_enable: Post-process smoothing | - | -
+pngx_postprocess_smooth_importance_cutoff: Smoothing importance cutoff | -1 turns it off. | -
+palette256_bleed: 256-color palette: alpha bleed (fringe mitigation) | Bleeds nearby colors to reduce color fringing around transparent edges.
+pngx_palette256_alpha_bleed_enable: Use alpha bleed | - | -
+pngx_palette256_alpha_bleed_max_distance: Max distance | - | -
+pngx_palette256_alpha_bleed_opaque_threshold: Opaque threshold | - | -
+pngx_palette256_alpha_bleed_soft_limit: Soft limit | - | -
+palette256_profile: 256-color palette: gradient profile | -1 uses the internal default.
+pngx_palette256_gradient_profile_enable: Use profile tuning | - | -
+pngx_palette256_gradient_dither_floor: Dither floor | - | -
+pngx_palette256_profile_opaque_ratio_threshold: Opaque ratio threshold | - | -
+pngx_palette256_profile_gradient_mean_max: Gradient mean max | - | -
+pngx_palette256_profile_saturation_mean_max: Saturation mean max | - | -
+palette256_tune: 256-color palette: automatic tuning | -1 uses the internal default.
+pngx_palette256_tune_opaque_ratio_threshold: Opaque ratio threshold | - | -
+pngx_palette256_tune_gradient_mean_max: Gradient mean max | - | -
+pngx_palette256_tune_saturation_mean_max: Saturation mean max | - | -
+pngx_palette256_tune_speed_max: Speed max | - | -
+pngx_palette256_tune_quality_min_floor: Quality min floor | - | -
+pngx_palette256_tune_quality_max_target: Quality max target | - | -

@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CoreDir must point to the directory with colopresso_gui_core.dll. Builds without UPDATE_PUBLIC_KEY do not look for updates. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <Version>0.0.0</Version>
+    <RootNamespace>Colopresso.Prototype</RootNamespace>
+    <!-- The name of the Electron version, which the installer replaces. -->
+    <AssemblyName>colopresso</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\..\..\app\electron\colopresso.ico</ApplicationIcon>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageReference Include="NetSparkleUpdater.SparkleUpdater" Version="3.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateFeed" Value="https://github.com/colopl/colopresso/releases/latest/download/appcast-windows-{arch}.xml" />
+    <AssemblyMetadata Include="UpdatePublicKey" Value="$(UPDATE_PUBLIC_KEY)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\shared\*.json" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\..\..\resources\icon.png" Link="Assets\icon.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(CoreDir)\colopresso_gui_core.dll" Link="colopresso_gui_core.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

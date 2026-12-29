@@ -1,0 +1,12 @@
+[
+  {"name": "numbers and switches", "format": "webp", "config": {"quality": 42, "lossless": true, "method": 3, "target_psnr": 42.5, "filter_type": 0}},
+  {"name": "invalid values keep the default or the nearest allowed value", "format": "webp", "config": {"quality": 500, "lossless": "yes", "method": -3, "filter_type": 7, "pass": "4", "unknown": 1}},
+  {"name": "a fraction is a dither level of the older form", "format": "pngx", "config": {"pngx_lossy_type": 0, "pngx_lossy_dither_level": 0.5}},
+  {"name": "one percent", "format": "pngx", "config": {"pngx_lossy_type": 0, "pngx_lossy_dither_level": 0.01}},
+  {"name": "a stored 1 is 100 percent", "format": "pngx", "config": {"pngx_lossy_type": 0, "pngx_lossy_dither_level": 1}},
+  {"name": "automatic dither with Limited RGBA4444", "format": "pngx", "config": {"pngx_lossy_type": 1, "pngx_lossy_dither_level": -1, "pngx_lossy_dither_auto": true}},
+  {"name": "automatic dither does not apply to the palette", "format": "pngx", "config": {"pngx_lossy_type": 0, "pngx_lossy_dither_level": -1, "pngx_lossy_dither_auto": true}},
+  {"name": "the color range of Reduced RGBA32", "format": "pngx", "config": {"pngx_lossy_max_colors": 5000, "pngx_lossy_type": 2}},
+  {"name": "the color range of the palette", "format": "pngx", "config": {"pngx_lossy_max_colors": 5000, "pngx_lossy_type": 0}},
+  {"name": "protected colors", "format": "pngx", "config": {"pngx_protected_colors": [{"r": 255, "g": 0, "b": 16, "a": 128}, {"r": 300, "g": -5}, "broken"]}}
+]
