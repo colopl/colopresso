@@ -13,7 +13,8 @@ import AppKit
 
 /// Every start gets settings of its own, unless a scenario passes a folder.
 func withApp(
-    input: String? = nil, data: String? = nil, feed: String? = nil, archive: String? = nil, folder: String? = nil, _ action: (App) throws -> Void
+    _ copy: URL? = nil, input: String? = nil, data: String? = nil, feed: String? = nil, archive: String? = nil, folder: String? = nil,
+    _ action: (App) throws -> Void
 ) throws {
     var environment = ["COLOPRESSO_E2E_DATA_DIR": try data ?? newDataFolder()]
 
@@ -22,7 +23,7 @@ func withApp(
     environment["COLOPRESSO_E2E_ZIP"] = archive
     environment["COLOPRESSO_E2E_FOLDER"] = folder
 
-    let app = try App(bundle, environment: environment)
+    let app = try App(copy ?? bundle, environment: environment)
     defer { app.quit() }
     do {
         try app.find("selectFolder", timeout: 60)
@@ -320,6 +321,33 @@ func updateNotes() throws {
             try expect(text.contains(expected), "\"\(expected)\" is not in: \(text)")
         }
     }
+}
+
+/// Sparkle replaces a copy of the app and starts the new version. The language of its window is the one of the Mac.
+func installUpdate() throws {
+    guard let feed = ProcessInfo.processInfo.environment["E2E_FEED"] else { throw Failure("E2E_FEED is not set") }
+
+    let folder = URL(fileURLWithPath: root + "/install-update")
+    let copy = folder.appendingPathComponent(bundle.lastPathComponent)
+    let info = copy.appendingPathComponent("Contents/Info.plist")
+
+    func version() -> String? { NSDictionary(contentsOf: info)?["CFBundleShortVersionString"] as? String }
+
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try FileManager.default.copyItem(at: bundle, to: copy)
+    try expect(version() == "0.0.0", "the version before is \(version() ?? "unknown")")
+    try withApp(copy, feed: feed) { app in
+        let labels = ["アップデートをインストール", "Install Update"]
+        try app.find("one of \(labels)", timeout: 60) { $0.role == kAXButtonRole && labels.contains($0.label) }.perform(kAXPressAction)
+        try app.press("SUStatusInstallAndRelaunch", timeout: 120)
+        try expect(poll(120) { app.isRunning ? nil : true } != nil, "the old version is still running")
+    }
+
+    let updated = try App(running: copy, timeout: 60)
+    defer { updated.quit() }
+    try updated.find("selectFolder", timeout: 60)
+    try expect(version() == "99.0.0", "the version afterwards is \(version() ?? "unknown")")
+    try shoot(updated, "install-update")
 }
 
 func expect(_ condition: Bool, _ message: String) throws {

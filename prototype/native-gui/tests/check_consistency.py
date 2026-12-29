@@ -31,8 +31,9 @@ PLATFORM_ONLY_IDS = {
     "macos": {"settingsApply", "settingsCancel", "settingsReset", "optionsClose"},
     "windows": {"checkForUpdates", "releaseNotes", "selectFiles", "updateMessage"},
 }
-# tests/check_drop_macos.sh covers the drop on macOS.
-WINDOWS_ONLY_SCENARIOS = {"drop"}
+# tests/check_drop_macos.sh covers the drop on macOS. There the update of the Electron version only accepts an app that
+# is signed with the same certificate, which the runners do not have.
+WINDOWS_ONLY_SCENARIOS = {"drop", "migration"}
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef\u3000-\u303f]")
 # These helpers take one key, or the keys of a text and its note, and look them up themselves.
 KEY_HELPERS = "CreateButton|CreateSection|Message|ProfileError|ProfileException|SetStatus"

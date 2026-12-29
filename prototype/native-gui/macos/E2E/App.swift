@@ -46,6 +46,20 @@ final class App {
         element = Element(reference: AXUIElementCreateApplication(process.processIdentifier))
     }
 
+    /// The copy of an app that something else started.
+    init(running bundle: URL, timeout: TimeInterval) throws {
+        let path = bundle.resolvingSymlinksInPath().path
+        let found = poll(timeout) {
+            NSWorkspace.shared.runningApplications.first { $0.bundleURL?.resolvingSymlinksInPath().path == path && !$0.isTerminated }
+        }
+
+        guard let found else { throw Failure("\(path) is not running") }
+        process = found
+        element = Element(reference: AXUIElementCreateApplication(process.processIdentifier))
+    }
+
+    var isRunning: Bool { kill(process.processIdentifier, 0) == 0 }
+
     func quit() {
         process.forceTerminate()
         _ = poll(10) { kill(process.processIdentifier, 0) == 0 ? nil : true }
@@ -113,7 +127,10 @@ final class App {
     /// Selects an entry of the file panel, unless there is nothing to select, and confirms the panel.
     func confirmPanel(_ entry: String? = nil) throws {
         if let entry {
-            try select(find("\(entry) in the panel", timeout: 90) { $0.role != kAXPopUpButtonRole && $0.text == entry })
+            let element = try find("\(entry) in the panel", timeout: 90) { $0.role != kAXPopUpButtonRole && $0.text == entry }
+            // The panel adds a preview and then reports an error, although it selected the file. The scenarios check
+            // what it opened.
+            try? select(element)
         }
         try press("OKButton", timeout: 90)
     }

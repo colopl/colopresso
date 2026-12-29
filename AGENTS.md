@@ -134,6 +134,8 @@ macOS 版と Windows 版は、同じ機能, 同じ文言, 同じ変換結果に�
 
 - 既定値は `library/include/colopresso.h` のマクロが唯一の定義です。 `shared/` には数値を書かず、 core の `cgui_option_default` で読みます
 - 片方の OS だけで使う文言は `strings.json` の `macos` / `windows` に置きます。両方で使うものは `common` に置きます
+- `shared/` の文言は `{"ja": "品質", "en": "Quality"}` のように、日本語と英語を並べて書きます。どちらの言語でも同じ文言だけ、文字列をそのまま書きます。言語を足す時は、両アプリの `Language` と `check_consistency.py` の `LANGUAGES` にも足します
+- 画面に出したまま残る文言 (状態の表示など) は、文字列ではなくキーと引数で持ちます。言語を切り替えた時に、表示し直すためです
 - 両方のアプリに同じ処理を書くのは、設定の状態の計算 (`Settings.swift` / `Settings.cs`) と、ファイルの集め方, 進行状況の管理だけです。増やす前に core へ置けないか検討し、置けない場合は両方を同じ順序と名前で書いてください
 
 ### 機能を追加・変更する時
@@ -146,7 +148,7 @@ macOS 版と Windows 版は、同じ機能, 同じ文言, 同じ変換結果に�
 7. Electron 版を配布している間は、設定項目と範囲を `app/shared/formats/*.ts` とも一致させます
 
 ### 確認
-- `python3 -I prototype/native-gui/tests/check_consistency.py`: 文言の直書き, 使われない文言や誤ったキー, 片方にしかない ID と E2E シナリオ, core や Electron 版と合わない設定項目を見つけます
+- `python3 -I prototype/native-gui/tests/check_consistency.py`: 文言の直書き, 使われない文言や誤ったキー, 片方の言語にしかない文言, 片方にしかない ID と E2E シナリオ, core や Electron 版と合わない設定項目を見つけます
 - `prototype/native-gui/tests/check_settings_macos.sh build/gui-core`: 同じ操作をした時の設定の状態を期待値と比べます (`--update` で期待値を更新)。 Windows では CI が `windows/SettingsDump` で同じ比較をします
 - `prototype/native-gui/macos/E2E`: `swiftc` でまとめてビルドし、アプリ, `e2e/prepare_inputs.sh` で作ったフォルダ, 画像の保存先を渡して実行します (末尾にシナリオ名を足すと、それだけを実行します)。呼び出し元のターミナルに、アクセシビリティと画面収録の権限が必要です
 - 違反が出たらアプリか共通の定義を直してください。意図した差だけを、理由を添えて `check_consistency.py` の `PLATFORM_ONLY_IDS` に書きます。検査を緩めるのは、規約そのものを変えるときだけです

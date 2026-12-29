@@ -6,6 +6,8 @@
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <Version>0.0.0</Version>
     <RootNamespace>Colopresso.Prototype</RootNamespace>
+    <!-- The name of the Electron version, which the installer replaces. -->
+    <AssemblyName>colopresso</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\..\..\app\electron\colopresso.ico</ApplicationIcon>
     <Platforms>x64;ARM64</Platforms>

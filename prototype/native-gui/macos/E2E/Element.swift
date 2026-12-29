@@ -88,7 +88,7 @@ struct Element {
         let result = AXUIElementPerformAction(reference, action as CFString)
 
         // A button that closes its own window is gone before it can answer. The scenarios check what it did.
-        if !role.isEmpty {
+        if result != .success && poll(2, { role.isEmpty ? true : nil }) == nil {
             try check(result, "perform \(action) on")
         }
     }

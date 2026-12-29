@@ -12,7 +12,9 @@
 // Drives the real app through UI Automation. Every action addresses an element of the app instead of a place on the
 // screen, so other windows on top, the mouse and the focus do not matter. Real clicks and drags are not covered. Usage: ColopressoE2E <app.exe> <input root> <screenshot dir>
 // The input root holds one prepared folder per scenario; e2e/check_outputs.py validates the results.
-// E2E_FEED is the address of the appcast that e2e/prepare_update.mjs wrote.
+// E2E_FEED is the address of the appcast that e2e/prepare_update.mjs wrote for the installer of version 99.0.0.
+// E2E_OLD_INSTALLER and E2E_INSTALLER are the installers of the last Electron version and of the app. The scenarios
+// migration and install-update install them for the current user, so they belong on a runner only.
 
 using System.Diagnostics;
 using System.Drawing;
@@ -20,8 +22,10 @@ using System.Runtime.InteropServices;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
+using FlaUI.Core.Definitions;
 using FlaUI.Core.Tools;
 using FlaUI.UIA3;
+using Microsoft.Win32;
 
 // The boxes for the path in the dialogs of the system.
 const string FolderBox = "1152";
@@ -54,6 +58,8 @@ Run("profiles", Profiles);
 Run("settings-persistence", SettingsPersistence);
 Run("electron-settings", ElectronSettings);
 Run("update-notes", UpdateNotes);
+Run("migration", Migration);
+Run("install-update", InstallUpdate);
 Run("output-folder", OutputFolder);
 Run("delete-originals", DeleteOriginals);
 Run("zip", Zip);
@@ -108,9 +114,9 @@ string NewDataFolder()
 }
 
 // Every start gets settings of its own, unless a scenario passes a folder.
-void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null, string? feed = null, string? archive = null, string? drop = null)
+void WithApp(string? input, Action<UIA3Automation, Window> action, string? data = null, string? feed = null, string? archive = null, string? drop = null, string? path = null)
 {
-    var start = new ProcessStartInfo(exe) { UseShellExecute = false };
+    var start = new ProcessStartInfo(path ?? exe) { UseShellExecute = false };
 
     start.Environment["COLOPRESSO_E2E_DATA_DIR"] = data ?? NewDataFolder();
     start.Environment[feed is null ? "COLOPRESSO_DISABLE_UPDATER" : "COLOPRESSO_E2E_FEED"] = feed ?? "1";
@@ -127,10 +133,16 @@ void WithApp(string? input, Action<UIA3Automation, Window> action, string? data 
         start.Environment["COLOPRESSO_E2E_DROP"] = drop;
     }
 
+    using var app = Application.Launch(start);
+    Drive(app, action);
+}
+
+void Drive(Application app, Action<UIA3Automation, Window> action)
+{
     // The default is too short for the first start on a busy runner.
     var timeout = TimeSpan.FromSeconds(60);
     using var automation = new UIA3Automation { ConnectionTimeout = timeout, TransactionTimeout = timeout };
-    using var app = Application.Launch(start);
+
     try
     {
         var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(60)) ?? throw new InvalidOperationException("no main window");
@@ -169,7 +181,8 @@ Tuple<AutomationElement, AutomationElement>? FindDialog(UIA3Automation automatio
 {
     foreach (var dialog in FindDialogs(automation, window))
     {
-        if (dialog.FindAllDescendants(cf => cf.ByAutomationId(box)).FirstOrDefault(element => element.Patterns.Value.IsSupported) is { } edit)
+        // Other parts of the dialog have the same id.
+        if (dialog.FindFirstDescendant(cf => cf.ByAutomationId(box).And(cf.ByControlType(ControlType.Edit))) is { } edit)
         {
             return Tuple.Create(dialog, edit);
         }
@@ -419,20 +432,132 @@ void UpdateNotes() => WithApp(null, (_, window) =>
         }
     }
 
-    // The archive is not an installer, but its signature is valid, so the app offers the restart.
+    DownloadUpdate(window);
+    Shoot(window, "update-ready");
+}, feed: Required("E2E_FEED"));
+
+void DownloadUpdate(Window window)
+{
+    Find(window, "releaseNotes");
     Press(window, "PrimaryButton");
     WaitForText(window, "updateMessage", "バージョン 99.0.0 のインストールを完了するために再起動します。続行しますか？");
-    Shoot(window, "update-ready");
-}, feed: Environment.GetEnvironmentVariable("E2E_FEED") ?? throw new InvalidOperationException("E2E_FEED is not set"));
+}
+
+string Required(string name) => Environment.GetEnvironmentVariable(name) ?? throw new InvalidOperationException($"{name} is not set");
+
+void Expect(bool condition, string message)
+{
+    if (!condition)
+    {
+        throw new InvalidOperationException(message);
+    }
+}
+
+string Known(Environment.SpecialFolder folder, params string[] parts) => Path.Combine([Environment.GetFolderPath(folder), .. parts]);
+
+string Installed(params string[] parts) => Known(Environment.SpecialFolder.LocalApplicationData, ["Programs", "colopresso", .. parts]);
+
+string[] Shortcuts() =>
+[
+    Known(Environment.SpecialFolder.Programs, "colopresso.lnk"),
+    Known(Environment.SpecialFolder.DesktopDirectory, "colopresso.lnk"),
+];
+
+// The versions in the list of installed apps.
+List<string> InstalledVersions()
+{
+    using var entries = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall")!;
+    var versions = new List<string>();
+
+    foreach (var name in entries.GetSubKeyNames())
+    {
+        using var entry = entries.OpenSubKey(name);
+        if (entry?.GetValue("DisplayName") is string title && title.StartsWith("colopresso"))
+        {
+            versions.Add(entry.GetValue("DisplayVersion") as string ?? "");
+        }
+    }
+    return versions;
+}
+
+void RunInstaller(string installer, params string[] arguments)
+{
+    using var process = Process.Start(installer, arguments);
+
+    Expect(process.WaitForExit(TimeSpan.FromMinutes(3)), $"{installer} does not end");
+    Expect(process.ExitCode == 0, $"{installer} ended with {process.ExitCode}");
+}
+
+// Drives the app that the installer started. It uses the settings of the current user.
+void WithInstalledApp(Action<UIA3Automation, Window> action)
+{
+    var process = Retry.WhileNull(() => Process.GetProcessesByName("colopresso").FirstOrDefault(), TimeSpan.FromSeconds(60)).Result
+        ?? throw new InvalidOperationException("the installer did not start the app");
+
+    Expect(process.MainModule?.FileName == Installed("colopresso.exe"), $"the installer started {process.MainModule?.FileName}");
+    using var app = Application.Attach(process);
+    Drive(app, action);
+}
+
+// Replaces the released Electron version with the arguments that its updater uses.
+void Migration()
+{
+    var exported = Known(Environment.SpecialFolder.ApplicationData, "colopresso", "exported-settings.json");
+
+    RunInstaller(Required("E2E_OLD_INSTALLER"), "/S");
+    Expect(File.Exists(Installed("resources", "app.asar")), "the Electron version is not installed");
+    Expect(InstalledVersions().Count == 1, "the Electron version is not in the list of apps");
+    Directory.CreateDirectory(Path.GetDirectoryName(exported)!);
+    File.Copy(Path.Combine(root, "data-electron", "exported-settings.json"), exported, overwrite: true);
+
+    RunInstaller(Required("E2E_INSTALLER"), "--updated", "--force-run");
+    WithInstalledApp((_, window) =>
+    {
+        WaitForText(window, "changedCount", "2 項目を変更");
+        Shoot(window, "migration");
+    });
+
+    var left = new[] { "resources", "locales", "ffmpeg.dll", "icudtl.dat" }.Where(name => Path.Exists(Installed(name))).ToList();
+    Expect(left.Count == 0, $"the Electron version left {string.Join(", ", left)}");
+    Expect(InstalledVersions() is ["0.0.0"], $"the list of apps has the versions {string.Join(", ", InstalledVersions())}");
+
+    dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
+    foreach (var shortcut in Shortcuts())
+    {
+        Expect(File.Exists(shortcut), $"{shortcut} is missing");
+        string target = shell.CreateShortcut(shortcut).TargetPath;
+        Expect(target == Installed("colopresso.exe"), $"{shortcut} leads to {target}");
+    }
+}
+
+// The app that the migration installed replaces itself. In the end nothing of it is left.
+void InstallUpdate()
+{
+    WithApp(null, (_, window) =>
+    {
+        DownloadUpdate(window);
+        Press(window, "PrimaryButton");
+        Expect(Retry.WhileTrue(() => Process.GetProcessesByName("colopresso").Length > 0, TimeSpan.FromSeconds(60)).Success, "the app does not close");
+    }, feed: Required("E2E_FEED"), path: Installed("colopresso.exe"));
+
+    WithInstalledApp((_, window) => Shoot(window, "install-update"));
+    Expect(InstalledVersions() is ["99.0.0"], $"the list of apps has the versions {string.Join(", ", InstalledVersions())}");
+
+    RunInstaller(Installed("Uninstall colopresso.exe"), "/S");
+    // The uninstaller goes on in a copy of itself.
+    Expect(Retry.WhileTrue(() => Directory.Exists(Installed()) || InstalledVersions().Count > 0, TimeSpan.FromSeconds(60)).Success, "the app is still installed");
+    Expect(!Shortcuts().Any(File.Exists), "a shortcut is left");
+}
 
 // Expects one of the texts, such as the same one in every language of the app.
 void WaitForText(Window window, string id, params string[] expected)
 {
-    var element = Find(window, id);
+    // An empty text has no name.
+    var name = Find(window, id).Properties.Name;
 
-    if (!Retry.WhileFalse(() => expected.Contains(element.Name), TimeSpan.FromSeconds(30)).Success)
+    if (!Retry.WhileFalse(() => expected.Contains(name.ValueOrDefault), TimeSpan.FromSeconds(30)).Success)
     {
-        throw new InvalidOperationException($"{id} is \"{element.Name}\", expected \"{string.Join("\" or \"", expected)}\"");
+        throw new InvalidOperationException($"{id} is \"{name.ValueOrDefault}\", expected \"{string.Join("\" or \"", expected)}\"");
     }
 }
 

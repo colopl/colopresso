@@ -58,7 +58,7 @@ internal sealed class AppSettingsDialog
         content.Children.Add(CreateSection("resetSection", CreateReset()));
         _dialog.Title = Strings.Text("settings");
         _dialog.CloseButtonText = Strings.Text("close");
-        _dialog.Content = new ScrollViewer { Content = content, MaxHeight = 460, Width = 560 };
+        _dialog.Content = new ScrollViewer { Content = content, MaxHeight = 510, Width = 560 };
     }
 
     private ComboBox CreateLanguages()

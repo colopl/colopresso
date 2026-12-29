@@ -15,7 +15,7 @@ import AppKit
 // the screen, so other windows on top, the mouse and the keyboard do not matter. Real clicks and drags are not covered.
 // Usage: ColopressoE2E <app> <input root> <screenshot dir> [scenario]...
 // The input root holds one prepared folder per scenario; e2e/check_outputs.py validates the results.
-// E2E_FEED is the address of the appcast that e2e/prepare_update.mjs wrote.
+// E2E_FEED is the address of the appcast that e2e/prepare_update.mjs wrote for version 99.0.0 of the app.
 // The program that starts this one needs the permissions for accessibility and for screen recording. The scenario
 // copy-error replaces the contents of the clipboard.
 
@@ -84,6 +84,7 @@ run("profiles", profiles)
 run("settings-persistence", settingsPersistence)
 run("electron-settings", electronSettings)
 run("update-notes", updateNotes)
+run("install-update", installUpdate)
 run("output-folder", outputFolder)
 run("delete-originals", deleteOriginals)
 run("zip", zip)

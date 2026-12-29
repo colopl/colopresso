@@ -31,6 +31,8 @@ public sealed class Updater
         _sparkle = new SparkleUpdater(feed, new Ed25519Checker(SecurityMode.OnlyVerifySoftwareDownloads, key, null))
         {
             Configuration = new JSONConfiguration(new AssemblyDiagnosticsAccessor(typeof(Updater).Assembly.Location), Path.Combine(directory, "updates.json")),
+            // The installer waits for the app, replaces it and starts it again.
+            CustomInstallerArguments = "--updated --force-run",
         };
         _sparkle.CloseApplication += () => closeApplication();
     }
