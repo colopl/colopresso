@@ -1,6 +1,6 @@
 # 自動アップデートの設計メモ
 
-SwiftUI / WinUI 3 版へ置き換えるときの、自動アップデートの方式と、既存の Electron 版からの移行方法です。アプリ側の確認、更新内容の表示、ダウンロードと、更新情報を作るスクリプトは試作に入っています。リリースのワークフローには更新情報を作る処理も入っていますが、本番の鍵を登録するまでは動きません。ネイティブ版のビルド、インストーラー、移行はまだです。
+SwiftUI / WinUI 3 版へ置き換えるときの、自動アップデートの方式と、既存の Electron 版からの移行方法です。アプリ側の確認、更新内容の表示、ダウンロードと、更新情報を作るスクリプトは試作に入っています。リリースのワークフローには更新情報を作る処理も入っていますが、本番の鍵を登録するまでは動きません。Windows のインストーラーは CI で作り、Electron 版からの入れ替えまで確かめています。署名と公証、リリースのワークフローでのネイティブ版のビルドはまだです。
 
 ## 守ること
 
@@ -24,6 +24,7 @@ SwiftUI / WinUI 3 版へ置き換えるときの、自動アップデートの�
 - どちらも appcast と Ed25519 署名を使うので、鍵と更新情報の作り方を 1 つにまとめられる
 - Windows の公開版にはコード署名がなく、いまは SHA-512 の一致しか確かめていない。Ed25519 署名を加えると、配布元の確認までできる
 - Velopack は見送る。Electron 版は更新時にインストーラーを `--updated --force-run` 付きで起動するため、この引数を受け取り、Electron 版を消して入れ替えるインストーラーが必要になる
+- Windows のインストーラーは、いまと同じ electron-builder で作る。できあがったアプリのフォルダを `--prepackaged` で渡すと、Electron なしで中身だけを入れ替えたインストーラーになる (`windows/installer.yml`)。appId と製品名が同じなので、インストール先、アンインストール情報、ショートカットを引き継ぎ、入れ替えの処理も Electron 版と同じものが動く。NetSparkle も同じ引数で起動する
 
 ### 更新情報 (appcast)
 
@@ -59,7 +60,11 @@ SwiftUI / WinUI 3 版へ置き換えるときの、自動アップデートの�
 
 ### 確認の仕方
 
-`e2e/prepare_update.mjs` が、使い捨ての鍵、更新情報、配布物を 1 つのフォルダに作ります。この鍵でビルドしたアプリを、`COLOPRESSO_E2E_FEED` に更新情報の URL を入れて起動します。フォルダを配るには `e2e/serve_update.mjs` を使います。Python の `http.server` は、macOS 15 以降でローカルネットワークの確認を画面に出すので使いません。E2E の `update-notes` はこの方法で動きます。
+`e2e/prepare_update.mjs` が、使い捨ての鍵、更新情報、配布物を 1 つのフォルダに作ります。この鍵でビルドしたアプリを、`COLOPRESSO_E2E_FEED` に更新情報の URL を入れて起動します。アプリをビルドしたあとに、同じフォルダと本物の配布物を渡してもう一度実行すると、鍵を変えずに更新情報だけを作り直します。フォルダを配るには `e2e/serve_update.mjs` を使います。Python の `http.server` は、macOS 15 以降でローカルネットワークの確認を画面に出すので使いません。E2E の次のシナリオは、この方法で動きます。
+
+- `update-notes`: 更新内容の表示。Windows はダウンロードと署名の検査まで
+- `install-update`: 入れ替えと再起動まで。macOS はアプリのコピーを、Windows はインストールしたアプリを更新する
+- `migration` (Windows だけ): 公開中の Electron 版を入れ、更新の時と同じ引数でネイティブ版のインストーラーを実行する。設定の引き継ぎ、残ったファイル、ショートカットも確かめる
 
 ## 既存の利用者の移行
 
@@ -73,9 +78,10 @@ Electron 版は `latest-mac.yml` / `latest.yml` / `colopl-internal.yml` を見�
 
 ### Windows
 
-- インストール先 (`%LOCALAPPDATA%\Programs\colopresso`)、アンインストール情報、ショートカットを引き継ぎ、Electron のファイルを消す
+- インストール先 (`%LOCALAPPDATA%\Programs\colopresso`)、アンインストール情報、ショートカットを引き継ぎ、Electron のファイルを消す (公開版は E2E の `migration` で確認)
+- 実行ファイルの名前は、製品名と同じ `colopresso.exe` にする
 - 社内版は `publisherName` を検査するので、同じ証明書で署名する
-- 社内版は製品名もインストール先も別なので、公開版とは別に確かめる
+- 社内版は製品名もインストール先も別なので、公開版とは別に確かめる。実行ファイルの名前も社内版の製品名に合わせる
 
 ### 対応 OS の下限
 
@@ -84,7 +90,7 @@ Electron 版は `latest-mac.yml` / `latest.yml` / `colopl-internal.yml` を見�
 - `latest-mac.yml`: `24.0.0` (macOS 15.0)
 - `latest.yml`、`colopl-internal.yml`: `10.0.19041`
 
-`utils/create_macos_update_metadata.mjs` と `utils/create_windows_update_metadata.mjs` はまだこの項目を出力しません。
+`utils/create_macos_update_metadata.mjs` と `utils/create_windows_update_metadata.mjs` に `--minimum-system-version` を渡すと出力します。Electron 版を配っている間は渡しません。
 
 ### 設定とプロファイル
 
@@ -96,10 +102,10 @@ Electron 版の設定は Chromium の `localStorage` にあり、ネイティブ
 
 ## 確かめること
 
-1. Sparkle で、ローカルの appcast を使って旧版から新版へ更新できる (確認済み。未署名のアプリで、入れ替えと再起動まで)
+1. Sparkle と NetSparkle で、ローカルの appcast を使って旧版から新版へ更新できる (E2E の `install-update`。未署名のアプリで、入れ替えと再起動まで)
 2. 署名済みの Electron 版から、`latest-mac.yml` を通してネイティブ版へ入れ替わる
-3. Windows の Electron 版 (公開版と社内版) から、`latest.yml` / `colopl-internal.yml` を通して入れ替わる。古いファイルとショートカットが残らない
+3. Windows の Electron 版 (公開版と社内版) から、`latest.yml` / `colopl-internal.yml` を通して入れ替わる。古いファイルとショートカットが残らない (公開版は、インストーラーの部分だけを E2E の `migration` で確認。Electron 版のダウンロードと起動は未確認)
 4. 下限より古い OS には更新が出ない
-5. 設定とプロファイルが引き継がれる
+5. 設定とプロファイルが引き継がれる (Windows の公開版は E2E の `migration` で確認)
 
-2 と 3 は本番の証明書が必要なので、canary のリリースで確かめます。
+2 と、3 の社内版は本番の証明書が必要なので、canary のリリースで確かめます。

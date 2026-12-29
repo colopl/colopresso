@@ -236,11 +236,11 @@ jobs:
         timeout-minutes: 30
         env:
           E2E_FEED: ${{ env.UPDATE_SERVER }}/appcast-windows.xml
-          GH_TOKEN: ${{ github.token }}
           INSTALLER: colopresso_windows_gui_${{ matrix.arch.name }}.exe
         run: |
-          gh release download v15.0.4 --pattern "${INSTALLER}" --dir "${RUNNER_TEMP}/electron"
-          export E2E_OLD_INSTALLER="$(cygpath -w "${RUNNER_TEMP}/electron/${INSTALLER}")" E2E_INSTALLER="$(cygpath -w "${PWD}/build/installer-0.0.0/${INSTALLER}")"
+          # The public address, as the updater of the Electron version uses it. The API refuses the token of the runner.
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/electron-installer.exe" "https://github.com/${GITHUB_REPOSITORY}/releases/download/v15.0.4/${INSTALLER}"
+          export E2E_OLD_INSTALLER="$(cygpath -w "${RUNNER_TEMP}/electron-installer.exe")" E2E_INSTALLER="$(cygpath -w "${PWD}/build/installer-0.0.0/${INSTALLER}")"
           prototype/native-gui/e2e/prepare_inputs.sh "${RUNNER_TEMP}/e2e"
           node prototype/native-gui/e2e/serve_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" &
           trap "kill $!" EXIT

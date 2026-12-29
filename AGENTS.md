@@ -42,7 +42,7 @@
     - `core/`: 両アプリが読み込む C の共有ライブラリです。 `COLOPRESSO_NATIVE_GUI_CORE=ON` の時のみビルドされます
     - `shared/`: 両アプリが読み込む共通の定義 (設定項目, 出力形式, 文言) です
     - `macos/`: SwiftUI アプリと、 Accessibility API を使う E2E ドライバ (`E2E/`) です
-    - `windows/`: WinUI 3 アプリと FlaUI の E2E ドライバです
+    - `windows/`: WinUI 3 アプリと FlaUI の E2E ドライバ、インストーラーの定義 (`installer.yml`) です
     - `tests/`: 両アプリのずれを見つける検査です
     - `FEATURES_ja.md`: Electron 版を含む、機能ごとの対応状況の表です
 - `/python`: Python バインディング (`colopresso` パッケージ) です。 C 拡張 `_colopresso_ext.c` と `core.py` で構成され、 API は `python/README.md` に記載されています
@@ -152,6 +152,7 @@ macOS 版と Windows 版は、同じ機能, 同じ文言, 同じ変換結果に�
 - `prototype/native-gui/tests/check_settings_macos.sh build/gui-core`: 同じ操作をした時の設定の状態を期待値と比べます (`--update` で期待値を更新)。 Windows では CI が `windows/SettingsDump` で同じ比較をします
 - `prototype/native-gui/macos/E2E`: `swiftc` でまとめてビルドし、アプリ, `e2e/prepare_inputs.sh` で作ったフォルダ, 画像の保存先を渡して実行します (末尾にシナリオ名を足すと、それだけを実行します)。呼び出し元のターミナルに、アクセシビリティと画面収録の権限が必要です
 - 違反が出たらアプリか共通の定義を直してください。意図した差だけを、理由を添えて `check_consistency.py` の `PLATFORM_ONLY_IDS` に書きます。検査を緩めるのは、規約そのものを変えるときだけです
+- `prototype/native-gui/windows/E2E`: `migration` と `install-update` は、実行した人の環境にアプリをインストールし、最後に消します。手元の PC では実行せず、 CI に任せてください
 - Windows 版の画面は macOS や Linux ではビルドできません。手元で確かめられない OS については、 CI の結果とスクリーンショットを見るまで「確認済み」と報告しないでください
 
 ## 変更履歴の記載
