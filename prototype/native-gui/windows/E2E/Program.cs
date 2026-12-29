@@ -39,6 +39,17 @@ var current = "";
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 Directory.CreateDirectory(shots);
 
+foreach (var folder in new[] { "SysWOW64", "System32" })
+{
+    var shell = $@"C:\Windows\{folder}\WindowsPowerShell\v1.0\powershell.exe";
+    foreach (var command in new[] { "exit 0", "exit 0", "Get-CimInstance -ClassName Win32_Process | Out-Null", "Get-CimInstance -ClassName Win32_Process | Out-Null" })
+    {
+        var watch = Stopwatch.StartNew();
+        using var process = Process.Start(shell, ["-NoProfile", "-NonInteractive", "-C", command]);
+        process.WaitForExit();
+        Console.WriteLine($"  {folder} \"{command}\" took {watch.Elapsed.TotalSeconds:0.0}s");
+    }
+}
 Run("webp", () => ConvertFolder("webp", "WebP", null));
 Run("avif", () => ConvertFolder("avif", "AVIF", null));
 Run("pngx-palette256", () => ConvertFolder("pngx-palette256", "PNG", 0));
@@ -507,7 +518,19 @@ void RunInstaller(string installer, params string[] arguments)
     var watch = Stopwatch.StartNew();
     using var process = Process.Start(installer, arguments);
 
-    if (!process.WaitForExit(TimeSpan.FromMinutes(6)))
+    var line = "";
+    while (watch.Elapsed < TimeSpan.FromMinutes(12) && !process.WaitForExit(1000))
+    {
+        string[] names = ["powershell", "cmd", "tasklist", "old-uninstaller", "MsMpEng", "WmiPrvSE", "colopresso"];
+        var now = string.Join(' ', names.Where(name => Process.GetProcessesByName(name).Length > 0));
+        var size = Directory.Exists(Installed()) ? Directory.EnumerateFiles(Installed(), "*", SearchOption.AllDirectories).Count() : 0;
+        if ($"{now} {size}" != line)
+        {
+            line = $"{now} {size}";
+            Console.WriteLine($"    took {watch.Elapsed.TotalSeconds:0}s: {line}");
+        }
+    }
+    if (!process.HasExited)
     {
         ShootFailure();
         throw new InvalidOperationException($"{installer} does not end. Running: {string.Join(", ", Process.GetProcesses().Select(item => item.ProcessName).Order())}");
