@@ -49,8 +49,10 @@ final class App {
     /// The copy of an app that something else started.
     init(running bundle: URL, timeout: TimeInterval) throws {
         let path = bundle.resolvingSymlinksInPath().path
-        let found = poll(timeout) {
-            NSWorkspace.shared.runningApplications.first { $0.bundleURL?.resolvingSymlinksInPath().path == path && !$0.isTerminated }
+        let found = poll(timeout) { () -> NSRunningApplication? in
+            // The list only changes while the main run loop runs.
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+            return NSWorkspace.shared.runningApplications.first { $0.bundleURL?.resolvingSymlinksInPath().path == path && !$0.isTerminated }
         }
 
         guard let found else { throw Failure("\(path) is not running") }

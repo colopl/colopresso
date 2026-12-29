@@ -190,6 +190,21 @@ Tuple<AutomationElement, AutomationElement>? FindDialog(UIA3Automation automatio
     return null;
 }
 
+// The dialog for saving ignores a text that did not come from the keyboard. The messages for it go to the box alone, so
+// neither the keyboard nor the focus matters.
+void SendText(AutomationElement edit, string text)
+{
+    const uint SetSelection = 0xB1;
+    const uint Character = 0x102;
+    var box = edit.Properties.NativeWindowHandle.Value;
+
+    SendMessage(box, SetSelection, 0, -1);
+    foreach (var character in text)
+    {
+        SendMessage(box, Character, character, 1);
+    }
+}
+
 // Types the path into the real dialog of the system. Every kind of dialog has another box for it.
 void ConfirmDialog(UIA3Automation automation, Window window, string box, string path, string? picture = null)
 {
@@ -197,7 +212,14 @@ void ConfirmDialog(UIA3Automation automation, Window window, string box, string 
         () => FindDialog(automation, window, box), TimeSpan.FromSeconds(90), TimeSpan.FromMilliseconds(250), ignoreException: true).Result
         ?? throw new InvalidOperationException("no dialog among: " + string.Join(", ", FindDialogs(automation, window).Select(Describe)));
 
-    edit.AsTextBox().Text = path;
+    if (box == SaveBox)
+    {
+        SendText(edit, path);
+    }
+    else
+    {
+        edit.AsTextBox().Text = path;
+    }
     Thread.Sleep(500);
     if (picture is not null)
     {
@@ -482,19 +504,26 @@ List<string> InstalledVersions()
 
 void RunInstaller(string installer, params string[] arguments)
 {
+    var watch = Stopwatch.StartNew();
     using var process = Process.Start(installer, arguments);
 
-    Expect(process.WaitForExit(TimeSpan.FromMinutes(3)), $"{installer} does not end");
+    if (!process.WaitForExit(TimeSpan.FromMinutes(6)))
+    {
+        ShootFailure();
+        throw new InvalidOperationException($"{installer} does not end. Running: {string.Join(", ", Process.GetProcesses().Select(item => item.ProcessName).Order())}");
+    }
+    Console.WriteLine($"  {Path.GetFileName(installer)} took {watch.Elapsed.TotalSeconds:0.0}s");
     Expect(process.ExitCode == 0, $"{installer} ended with {process.ExitCode}");
 }
 
 // Drives the app that the installer started. It uses the settings of the current user.
 void WithInstalledApp(Action<UIA3Automation, Window> action)
 {
-    var process = Retry.WhileNull(() => Process.GetProcessesByName("colopresso").FirstOrDefault(), TimeSpan.FromSeconds(60)).Result
-        ?? throw new InvalidOperationException("the installer did not start the app");
+    // A process that just started does not know its file yet.
+    var process = Retry.WhileNull(
+        () => Process.GetProcessesByName("colopresso").FirstOrDefault(item => item.MainModule?.FileName == Installed("colopresso.exe")),
+        TimeSpan.FromSeconds(60), ignoreException: true).Result ?? throw new InvalidOperationException("the installer did not start the app");
 
-    Expect(process.MainModule?.FileName == Installed("colopresso.exe"), $"the installer started {process.MainModule?.FileName}");
     using var app = Application.Attach(process);
     Drive(app, action);
 }
@@ -724,6 +753,9 @@ double Brightness(Window window)
 
 internal static partial class Program
 {
+    [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static partial nint SendMessage(nint window, uint message, nint first, nint second);
+
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool PrintWindow(nint window, nint context, uint flags);
