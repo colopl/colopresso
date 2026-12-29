@@ -1795,3 +1795,82 @@ change 56616 231611 = +309%
 change 1000 1000 = 0%
 change 1000 999 = 0%
 change 1000 1004 = 0%
+## webp Wide compatibility | All defaults
+basic: Basic settings | -
+quality: Quality | - | -
+lossless: Lossless compression | - | -
+method: Compression method | Higher values are slower and give better quality. | -
+target: Target | 0 sets no target.
+target_size: Target size (bytes) | - | -
+target_psnr: Target PSNR | - | -
+filter: Filter | -
+filter_strength: Strength | - | -
+filter_sharpness: Sharpness | - | -
+filter_type: Type | - | Simple, Strong
+autofilter: Auto adjust | - | -
+alpha: Alpha channel | -
+alpha_compression: Enable compression | - | -
+alpha_filtering: Filtering | - | -
+alpha_quality: Quality | - | -
+advanced: Advanced | -
+segments: Segment count | - | -
+sns_strength: SNS strength | - | -
+pass: Entropy passes | - | -
+preprocessing: Preprocessing | - | -
+partitions: Partitions | - | -
+partition_limit: Partition limit | - | -
+near_lossless: Near-lossless | - | -
+emulate_jpeg_size: Emulate JPEG size | - | -
+low_memory: Low memory mode | - | -
+exact: Preserve exact pixels | - | -
+use_delta_palette: Delta palette | - | -
+use_sharp_yuv: Sharp YUV | - | -
+## avif Best compression | All defaults
+basic: Basic settings | -
+quality: Quality | - | -
+alpha_quality: Alpha channel quality | - | -
+lossless: Lossless compression | - | -
+speed: Speed | 0 gives the best quality, and higher values are faster. | -
+## pngx Optimized by color reduction | All defaults
+basic: Basic settings | -
+pngx_level: Optimization level | - | -
+pngx_strip_safe: Strip safe chunks | - | -
+pngx_optimize_alpha: Optimize alpha | - | -
+lossy: Color reduction | -
+pngx_lossy_enable: Reduce colors | - | -
+pngx_lossy_type: Reduction type | - | 256-color palette, Limited RGBA4444, Reduced RGBA32
+pngx_lossy_max_colors: Max colors | - | -
+pngx_lossy_reduced_bits_rgb: RGB bits | Lower values compress better but increase banding. | -
+pngx_lossy_reduced_alpha_bits: Alpha bits | - | -
+pngx_lossy_quality_min: Minimum quality | - | -
+pngx_lossy_quality_max: Maximum quality | - | -
+pngx_lossy_speed: Speed | 1 gives the best quality, and 10 is the fastest. | -
+pngx_lossy_dither_auto: Auto estimate dithering | Turning this on is recommended. | -
+pngx_lossy_dither_level: Dither level | 0 turns it off, and 100 is the strongest. | -
+pngx_protected_colors: Protected colors | Colors that the reduction keeps. | -
+importance: Color reduction quality | Not used by Limited RGBA4444.
+pngx_saliency_map_enable: Saliency map | - | -
+pngx_chroma_anchor_enable: High chroma anchor | - | -
+pngx_adaptive_dither_enable: Adaptive dithering | - | -
+pngx_gradient_boost_enable: Gradient boost | - | -
+pngx_chroma_weight_enable: Chroma weighting | - | -
+pngx_postprocess_smooth_enable: Post-process smoothing | - | -
+pngx_postprocess_smooth_importance_cutoff: Smoothing importance cutoff | -1 turns it off. | -
+palette256_bleed: 256-color palette: alpha bleed (fringe mitigation) | Bleeds nearby colors to reduce color fringing around transparent edges.
+pngx_palette256_alpha_bleed_enable: Use alpha bleed | - | -
+pngx_palette256_alpha_bleed_max_distance: Max distance | - | -
+pngx_palette256_alpha_bleed_opaque_threshold: Opaque threshold | - | -
+pngx_palette256_alpha_bleed_soft_limit: Soft limit | - | -
+palette256_profile: 256-color palette: gradient profile | -1 uses the internal default.
+pngx_palette256_gradient_profile_enable: Use profile tuning | - | -
+pngx_palette256_gradient_dither_floor: Dither floor | - | -
+pngx_palette256_profile_opaque_ratio_threshold: Opaque ratio threshold | - | -
+pngx_palette256_profile_gradient_mean_max: Gradient mean max | - | -
+pngx_palette256_profile_saturation_mean_max: Saturation mean max | - | -
+palette256_tune: 256-color palette: automatic tuning | -1 uses the internal default.
+pngx_palette256_tune_opaque_ratio_threshold: Opaque ratio threshold | - | -
+pngx_palette256_tune_gradient_mean_max: Gradient mean max | - | -
+pngx_palette256_tune_saturation_mean_max: Saturation mean max | - | -
+pngx_palette256_tune_speed_max: Speed max | - | -
+pngx_palette256_tune_quality_min_floor: Quality min floor | - | -
+pngx_palette256_tune_quality_max_target: Quality max target | - | -

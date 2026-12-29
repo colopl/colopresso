@@ -63,6 +63,12 @@ COLOPRESSO_GUI_CORE_API extern const char *cgui_error_string(int32_t error);
 /* The number of threads that a conversion uses unless the user chooses another one. */
 COLOPRESSO_GUI_CORE_API extern uint32_t cgui_thread_count(void);
 COLOPRESSO_GUI_CORE_API extern uint32_t cgui_max_thread_count(void);
+/* The architecture of this library, "arm64" or "x64". */
+COLOPRESSO_GUI_CORE_API extern const char *cgui_architecture(void);
+/* The architecture of the computer, which differs while the system emulates an x64 app. */
+COLOPRESSO_GUI_CORE_API extern const char *cgui_native_architecture(void);
+/* Writes the versions of the libraries and the compilers, one per line. 1024 bytes suffice. */
+COLOPRESSO_GUI_CORE_API extern void cgui_build_info(char *text, size_t text_size);
 
 /*
  * Collects files in a ZIP archive in memory, without compression because images do not get smaller.

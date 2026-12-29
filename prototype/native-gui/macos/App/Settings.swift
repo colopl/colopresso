@@ -13,29 +13,77 @@ import ColopressoCore
 import Foundation
 import SwiftUI
 
+/// The languages of the texts in shared/. The raw value is the name that the Electron app stores.
+enum Language: String, CaseIterable, Identifiable {
+    case ja = "ja-jp"
+    case en = "en-us"
+
+    private static let systemKey = "AppleLanguages"
+
+    /// The language of the texts on screen.
+    static var current = system
+
+    /// The first language that the user chose for the Mac or in its settings for this app.
+    static var system: Language {
+        UserDefaults.standard.stringArray(forKey: systemKey)?.first?.hasPrefix("ja") == true ? .ja : .en
+    }
+
+    var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .ja: return Strings.text("languageJa")
+        case .en: return Strings.text("languageEn")
+        }
+    }
+
+    /// Changes the menus and the panels of the system as well, from the next start on. nil follows the Mac again.
+    static func setForSystemParts(_ language: Language?) {
+        if let language {
+            UserDefaults.standard.set(["\(language)"], forKey: systemKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: systemKey)
+        }
+    }
+}
+
 /// The JSON files in shared/ hold everything that must be the same on every platform.
 enum SharedResource {
-    static func load<Value: Decodable>(_ name: String) -> Value {
+    static func load<Value: Decodable>(_ name: String) -> [Language: Value] {
         guard let url = Bundle.main.url(forResource: name, withExtension: "json") else {
             fatalError("\(name).json is missing")
         }
 
         do {
-            return try JSONDecoder().decode(Value.self, from: Data(contentsOf: url))
+            let document = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+            return try Dictionary(
+                uniqueKeysWithValues: Language.allCases.map { language in
+                    let data = try JSONSerialization.data(withJSONObject: translate(document, to: language))
+                    return (language, try JSONDecoder().decode(Value.self, from: data))
+                })
         } catch {
             fatalError("\(name).json is invalid: \(error)")
+        }
+    }
+
+    /// A text is an object with one entry per language, unless it is the same in all of them.
+    private static func translate(_ value: Any, to language: Language) -> Any {
+        switch value {
+        case let entries as [String: Any]: return entries["\(language)"] ?? entries.mapValues { translate($0, to: language) }
+        case let entries as [Any]: return entries.map { translate($0, to: language) }
+        default: return value
         }
     }
 }
 
 enum Strings {
-    private static let table: [String: String] = {
-        let groups: [String: [String: String]] = SharedResource.load("strings")
-        return (groups["common"] ?? [:]).merging(groups["macos"] ?? [:]) { $1 }
+    private static let tables: [Language: [String: String]] = {
+        let groups: [Language: [String: [String: String]]] = SharedResource.load("strings")
+        return groups.mapValues { ($0["common"] ?? [:]).merging($0["macos"] ?? [:]) { $1 } }
     }()
 
     static func text(_ key: String, _ arguments: [String: CustomStringConvertible] = [:]) -> String {
-        arguments.reduce(table[key] ?? key) { text, argument in
+        arguments.reduce(tables[Language.current]?[key] ?? key) { text, argument in
             text.replacingOccurrences(of: "{\(argument.key)}", with: argument.value.description)
         }
     }
@@ -48,8 +96,12 @@ enum Strings {
         coreText { cgui_format_change(UInt64(inputSize), UInt64(outputSize), $0, $1) }
     }
 
-    private static func coreText(_ write: (UnsafeMutablePointer<CChar>, Int) -> Void) -> String {
-        var buffer = [CChar](repeating: 0, count: 32)
+    static var buildInfo: String {
+        coreText(capacity: 1024) { cgui_build_info($0, $1) }
+    }
+
+    private static func coreText(capacity: Int = 32, _ write: (UnsafeMutablePointer<CChar>, Int) -> Void) -> String {
+        var buffer = [CChar](repeating: 0, count: capacity)
         write(&buffer, buffer.count)
         return String(cString: buffer)
     }
@@ -83,7 +135,9 @@ struct FormatDefinition: Decodable {
     let quality: Quality
     let lossless: Lossless
 
-    static let all: [FormatDefinition] = SharedResource.load("formats")
+    private static let definitions: [Language: [FormatDefinition]] = SharedResource.load("formats")
+
+    static var all: [FormatDefinition] { definitions[.current] ?? [] }
 }
 
 /// Definitions in shared/settings.json. The default values come from the library through the core.
@@ -183,7 +237,7 @@ struct FormatSettings: Equatable {
     private static let limitedType = 1.0
     private static let ditherLevel = "pngx_lossy_dither_level"
     private static let ditherAuto = "pngx_lossy_dither_auto"
-    private static let catalog: [String: [SettingSection]] = SharedResource.load("settings")
+    private static let catalog: [Language: [String: [SettingSection]]] = SharedResource.load("settings")
 
     let format: OutputFormat
     private(set) var values: [String: Double]
@@ -287,7 +341,7 @@ struct FormatSettings: Equatable {
     }
 
     static func sections(_ format: OutputFormat) -> [SettingSection] {
-        catalog[format.rawValue] ?? []
+        catalog[.current]?[format.rawValue] ?? []
     }
 
     static func fields(_ format: OutputFormat) -> [SettingField] {

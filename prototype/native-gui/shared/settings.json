@@ -2,65 +2,65 @@
   "webp": [
     {
       "id": "basic",
-      "label": "基本設定",
+      "label": { "ja": "基本設定", "en": "Basic settings" },
       "fields": [
-        { "id": "quality", "type": "slider", "min": 0, "max": 100, "label": "品質" },
-        { "id": "lossless", "type": "toggle", "label": "ロスレス圧縮" },
-        { "id": "method", "type": "number", "min": 0, "max": 6, "label": "圧縮方法", "note": "大きいほど遅く、高品質になります。" }
+        { "id": "quality", "type": "slider", "min": 0, "max": 100, "label": { "ja": "品質", "en": "Quality" } },
+        { "id": "lossless", "type": "toggle", "label": { "ja": "ロスレス圧縮", "en": "Lossless compression" } },
+        { "id": "method", "type": "number", "min": 0, "max": 6, "label": { "ja": "圧縮方法", "en": "Compression method" }, "note": { "ja": "大きいほど遅く、高品質になります。", "en": "Higher values are slower and give better quality." } }
       ]
     },
     {
       "id": "target",
-      "label": "ターゲット",
-      "note": "0 を指定すると目標を設定しません。",
+      "label": { "ja": "ターゲット", "en": "Target" },
+      "note": { "ja": "0 を指定すると目標を設定しません。", "en": "0 sets no target." },
       "fields": [
-        { "id": "target_size", "type": "number", "min": 0, "label": "目標サイズ (bytes)" },
-        { "id": "target_psnr", "type": "number", "min": 0, "max": 100, "step": 0.1, "label": "目標 PSNR" }
+        { "id": "target_size", "type": "number", "min": 0, "label": { "ja": "目標サイズ (bytes)", "en": "Target size (bytes)" } },
+        { "id": "target_psnr", "type": "number", "min": 0, "max": 100, "step": 0.1, "label": { "ja": "目標 PSNR", "en": "Target PSNR" } }
       ]
     },
     {
       "id": "filter",
-      "label": "フィルター",
+      "label": { "ja": "フィルター", "en": "Filter" },
       "fields": [
-        { "id": "filter_strength", "type": "slider", "min": 0, "max": 100, "label": "強度" },
-        { "id": "filter_sharpness", "type": "number", "min": 0, "max": 7, "label": "シャープネス" },
+        { "id": "filter_strength", "type": "slider", "min": 0, "max": 100, "label": { "ja": "強度", "en": "Strength" } },
+        { "id": "filter_sharpness", "type": "number", "min": 0, "max": 7, "label": { "ja": "シャープネス", "en": "Sharpness" } },
         {
           "id": "filter_type",
           "type": "select",
-          "label": "タイプ",
+          "label": { "ja": "タイプ", "en": "Type" },
           "options": [
-            { "value": 0, "label": "シンプル" },
-            { "value": 1, "label": "強力" }
+            { "value": 0, "label": { "ja": "シンプル", "en": "Simple" } },
+            { "value": 1, "label": { "ja": "強力", "en": "Strong" } }
           ]
         },
-        { "id": "autofilter", "type": "toggle", "label": "自動調整" }
+        { "id": "autofilter", "type": "toggle", "label": { "ja": "自動調整", "en": "Auto adjust" } }
       ]
     },
     {
       "id": "alpha",
-      "label": "アルファチャネル",
+      "label": { "ja": "アルファチャネル", "en": "Alpha channel" },
       "fields": [
-        { "id": "alpha_compression", "type": "toggle", "label": "圧縮有効" },
-        { "id": "alpha_filtering", "type": "number", "min": 0, "max": 2, "label": "フィルタリング" },
-        { "id": "alpha_quality", "type": "slider", "min": 0, "max": 100, "label": "品質" }
+        { "id": "alpha_compression", "type": "toggle", "label": { "ja": "圧縮有効", "en": "Enable compression" } },
+        { "id": "alpha_filtering", "type": "number", "min": 0, "max": 2, "label": { "ja": "フィルタリング", "en": "Filtering" } },
+        { "id": "alpha_quality", "type": "slider", "min": 0, "max": 100, "label": { "ja": "品質", "en": "Quality" } }
       ]
     },
     {
       "id": "advanced",
-      "label": "高度",
+      "label": { "ja": "高度", "en": "Advanced" },
       "collapsed": true,
       "fields": [
-        { "id": "segments", "type": "number", "min": 1, "max": 4, "label": "セグメント数" },
-        { "id": "sns_strength", "type": "slider", "min": 0, "max": 100, "label": "SNS 強度" },
-        { "id": "pass", "type": "number", "min": 1, "max": 10, "label": "エントロピーパス" },
-        { "id": "preprocessing", "type": "number", "min": 0, "max": 2, "label": "前処理" },
-        { "id": "partitions", "type": "number", "min": 0, "max": 3, "label": "パーティション" },
-        { "id": "partition_limit", "type": "slider", "min": 0, "max": 100, "label": "パーティション制限" },
-        { "id": "near_lossless", "type": "slider", "min": 0, "max": 100, "label": "ニアロスレス" },
-        { "id": "emulate_jpeg_size", "type": "toggle", "label": "JPEG サイズエミュレーション" },
-        { "id": "low_memory", "type": "toggle", "label": "低メモリモード" },
-        { "id": "exact", "type": "toggle", "label": "正確なピクセル保持" },
-        { "id": "use_delta_palette", "type": "toggle", "label": "デルタパレット" },
+        { "id": "segments", "type": "number", "min": 1, "max": 4, "label": { "ja": "セグメント数", "en": "Segment count" } },
+        { "id": "sns_strength", "type": "slider", "min": 0, "max": 100, "label": { "ja": "SNS 強度", "en": "SNS strength" } },
+        { "id": "pass", "type": "number", "min": 1, "max": 10, "label": { "ja": "エントロピーパス", "en": "Entropy passes" } },
+        { "id": "preprocessing", "type": "number", "min": 0, "max": 2, "label": { "ja": "前処理", "en": "Preprocessing" } },
+        { "id": "partitions", "type": "number", "min": 0, "max": 3, "label": { "ja": "パーティション", "en": "Partitions" } },
+        { "id": "partition_limit", "type": "slider", "min": 0, "max": 100, "label": { "ja": "パーティション制限", "en": "Partition limit" } },
+        { "id": "near_lossless", "type": "slider", "min": 0, "max": 100, "label": { "ja": "ニアロスレス", "en": "Near-lossless" } },
+        { "id": "emulate_jpeg_size", "type": "toggle", "label": { "ja": "JPEG サイズエミュレーション", "en": "Emulate JPEG size" } },
+        { "id": "low_memory", "type": "toggle", "label": { "ja": "低メモリモード", "en": "Low memory mode" } },
+        { "id": "exact", "type": "toggle", "label": { "ja": "正確なピクセル保持", "en": "Preserve exact pixels" } },
+        { "id": "use_delta_palette", "type": "toggle", "label": { "ja": "デルタパレット", "en": "Delta palette" } },
         { "id": "use_sharp_yuv", "type": "toggle", "label": "Sharp YUV" }
       ]
     }
@@ -68,36 +68,36 @@
   "avif": [
     {
       "id": "basic",
-      "label": "基本設定",
+      "label": { "ja": "基本設定", "en": "Basic settings" },
       "fields": [
-        { "id": "quality", "type": "slider", "min": 0, "max": 100, "label": "品質" },
-        { "id": "alpha_quality", "type": "slider", "min": 0, "max": 100, "label": "アルファチャネル品質" },
-        { "id": "lossless", "type": "toggle", "label": "ロスレス圧縮" },
-        { "id": "speed", "type": "number", "min": 0, "max": 10, "label": "速度", "note": "0 が最も高品質で、大きいほど高速です。" }
+        { "id": "quality", "type": "slider", "min": 0, "max": 100, "label": { "ja": "品質", "en": "Quality" } },
+        { "id": "alpha_quality", "type": "slider", "min": 0, "max": 100, "label": { "ja": "アルファチャネル品質", "en": "Alpha channel quality" } },
+        { "id": "lossless", "type": "toggle", "label": { "ja": "ロスレス圧縮", "en": "Lossless compression" } },
+        { "id": "speed", "type": "number", "min": 0, "max": 10, "label": { "ja": "速度", "en": "Speed" }, "note": { "ja": "0 が最も高品質で、大きいほど高速です。", "en": "0 gives the best quality, and higher values are faster." } }
       ]
     }
   ],
   "pngx": [
     {
       "id": "basic",
-      "label": "基本設定",
+      "label": { "ja": "基本設定", "en": "Basic settings" },
       "fields": [
-        { "id": "pngx_level", "type": "number", "min": 0, "max": 6, "label": "最適化レベル" },
-        { "id": "pngx_strip_safe", "type": "toggle", "label": "安全チャンク除去" },
-        { "id": "pngx_optimize_alpha", "type": "toggle", "label": "アルファ最適化" }
+        { "id": "pngx_level", "type": "number", "min": 0, "max": 6, "label": { "ja": "最適化レベル", "en": "Optimization level" } },
+        { "id": "pngx_strip_safe", "type": "toggle", "label": { "ja": "安全チャンク除去", "en": "Strip safe chunks" } },
+        { "id": "pngx_optimize_alpha", "type": "toggle", "label": { "ja": "アルファ最適化", "en": "Optimize alpha" } }
       ]
     },
     {
       "id": "lossy",
-      "label": "画像減色",
+      "label": { "ja": "画像減色", "en": "Color reduction" },
       "fields": [
-        { "id": "pngx_lossy_enable", "type": "toggle", "label": "減色を行う" },
+        { "id": "pngx_lossy_enable", "type": "toggle", "label": { "ja": "減色を行う", "en": "Reduce colors" } },
         {
           "id": "pngx_lossy_type",
           "type": "select",
-          "label": "減色タイプ",
+          "label": { "ja": "減色タイプ", "en": "Reduction type" },
           "options": [
-            { "value": 0, "label": "256 色パレット" },
+            { "value": 0, "label": { "ja": "256 色パレット", "en": "256-color palette" } },
             { "value": 1, "label": "Limited RGBA4444", "sets": { "pngx_lossy_dither_auto": 1 } },
             { "value": 2, "label": "Reduced RGBA32", "sets": { "pngx_lossy_max_colors": 1 } }
           ],
@@ -108,11 +108,11 @@
           "type": "number",
           "min": 2,
           "max": 256,
-          "label": "最大色数",
+          "label": { "ja": "最大色数", "en": "Max colors" },
           "visibleWhen": { "id": "pngx_lossy_type", "in": [0, 2] },
           "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] },
           "variants": [
-            { "when": { "id": "pngx_lossy_type", "in": [2] }, "min": 1, "max": 32768, "note": "1 で自動、2〜32768 で色数を指定します。" }
+            { "when": { "id": "pngx_lossy_type", "in": [2] }, "min": 1, "max": 32768, "note": { "ja": "1 で自動、2〜32768 で色数を指定します。", "en": "1 chooses automatically, and 2–32768 sets the number of colors." } }
           ]
         },
         {
@@ -120,8 +120,8 @@
           "type": "number",
           "min": 1,
           "max": 8,
-          "label": "RGB ビット",
-          "note": "小さいほど圧縮率は上がりますが、バンディングが増えます。",
+          "label": { "ja": "RGB ビット", "en": "RGB bits" },
+          "note": { "ja": "小さいほど圧縮率は上がりますが、バンディングが増えます。", "en": "Lower values compress better but increase banding." },
           "visibleWhen": { "id": "pngx_lossy_type", "in": [2] },
           "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] }
         },
@@ -130,26 +130,26 @@
           "type": "number",
           "min": 1,
           "max": 8,
-          "label": "アルファ ビット",
+          "label": { "ja": "アルファ ビット", "en": "Alpha bits" },
           "visibleWhen": { "id": "pngx_lossy_type", "in": [2] },
           "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] }
         },
-        { "id": "pngx_lossy_quality_min", "type": "slider", "min": 0, "max": 100, "label": "品質 最低値", "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] } },
-        { "id": "pngx_lossy_quality_max", "type": "slider", "min": 0, "max": 100, "label": "品質 最高値", "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] } },
+        { "id": "pngx_lossy_quality_min", "type": "slider", "min": 0, "max": 100, "label": { "ja": "品質 最低値", "en": "Minimum quality" }, "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] } },
+        { "id": "pngx_lossy_quality_max", "type": "slider", "min": 0, "max": 100, "label": { "ja": "品質 最高値", "en": "Maximum quality" }, "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] } },
         {
           "id": "pngx_lossy_speed",
           "type": "number",
           "min": 1,
           "max": 10,
-          "label": "速度",
-          "note": "1 が高品質、10 が高速です。",
+          "label": { "ja": "速度", "en": "Speed" },
+          "note": { "ja": "1 が高品質、10 が高速です。", "en": "1 gives the best quality, and 10 is the fastest." },
           "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] }
         },
         {
           "id": "pngx_lossy_dither_auto",
           "type": "toggle",
-          "label": "ディザを自動推定",
-          "note": "有効にすることを推奨します。",
+          "label": { "ja": "ディザを自動推定", "en": "Auto estimate dithering" },
+          "note": { "ja": "有効にすることを推奨します。", "en": "Turning this on is recommended." },
           "visibleWhen": { "id": "pngx_lossy_type", "in": [1] },
           "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] }
         },
@@ -158,83 +158,83 @@
           "type": "slider",
           "min": 0,
           "max": 100,
-          "label": "ディザレベル",
-          "note": "0 で無効、100 で最も強くなります。",
+          "label": { "ja": "ディザレベル", "en": "Dither level" },
+          "note": { "ja": "0 で無効、100 で最も強くなります。", "en": "0 turns it off, and 100 is the strongest." },
           "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] },
           "variants": [
             { "when": { "id": "pngx_lossy_type", "in": [1] }, "enabledWhen": { "id": "pngx_lossy_dither_auto", "in": [0] } }
           ]
         },
-        { "id": "pngx_protected_colors", "type": "colors", "label": "保護色", "note": "減色から保護する色です。", "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] } }
+        { "id": "pngx_protected_colors", "type": "colors", "label": { "ja": "保護色", "en": "Protected colors" }, "note": { "ja": "減色から保護する色です。", "en": "Colors that the reduction keeps." }, "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] } }
       ]
     },
     {
       "id": "importance",
-      "label": "減色の画質調整",
-      "note": "Limited RGBA4444 では使用されません。",
+      "label": { "ja": "減色の画質調整", "en": "Color reduction quality" },
+      "note": { "ja": "Limited RGBA4444 では使用されません。", "en": "Not used by Limited RGBA4444." },
       "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] },
       "visibleWhen": { "id": "pngx_lossy_type", "in": [0, 2] },
       "fields": [
-        { "id": "pngx_saliency_map_enable", "type": "toggle", "label": "視覚重要度マップ" },
-        { "id": "pngx_chroma_anchor_enable", "type": "toggle", "label": "高彩度アンカー" },
-        { "id": "pngx_adaptive_dither_enable", "type": "toggle", "label": "適応ディザリング" },
-        { "id": "pngx_gradient_boost_enable", "type": "toggle", "label": "グラデーションブースト" },
-        { "id": "pngx_chroma_weight_enable", "type": "toggle", "label": "彩度重み付け" },
-        { "id": "pngx_postprocess_smooth_enable", "type": "toggle", "label": "ポストプロセス平滑化" },
+        { "id": "pngx_saliency_map_enable", "type": "toggle", "label": { "ja": "視覚重要度マップ", "en": "Saliency map" } },
+        { "id": "pngx_chroma_anchor_enable", "type": "toggle", "label": { "ja": "高彩度アンカー", "en": "High chroma anchor" } },
+        { "id": "pngx_adaptive_dither_enable", "type": "toggle", "label": { "ja": "適応ディザリング", "en": "Adaptive dithering" } },
+        { "id": "pngx_gradient_boost_enable", "type": "toggle", "label": { "ja": "グラデーションブースト", "en": "Gradient boost" } },
+        { "id": "pngx_chroma_weight_enable", "type": "toggle", "label": { "ja": "彩度重み付け", "en": "Chroma weighting" } },
+        { "id": "pngx_postprocess_smooth_enable", "type": "toggle", "label": { "ja": "ポストプロセス平滑化", "en": "Post-process smoothing" } },
         {
           "id": "pngx_postprocess_smooth_importance_cutoff",
           "type": "number",
           "min": -1,
           "max": 1,
           "step": 0.05,
-          "label": "平滑化重要度しきい値",
-          "note": "-1 で無効です。"
+          "label": { "ja": "平滑化重要度しきい値", "en": "Smoothing importance cutoff" },
+          "note": { "ja": "-1 で無効です。", "en": "-1 turns it off." }
         }
       ]
     },
     {
       "id": "palette256_bleed",
-      "label": "256 色パレット: アルファにじみ (フリンジ軽減)",
-      "note": "透明境界の偽色を軽減するため、近傍色をにじませます。",
+      "label": { "ja": "256 色パレット: アルファにじみ (フリンジ軽減)", "en": "256-color palette: alpha bleed (fringe mitigation)" },
+      "note": { "ja": "透明境界の偽色を軽減するため、近傍色をにじませます。", "en": "Bleeds nearby colors to reduce color fringing around transparent edges." },
       "collapsed": true,
       "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] },
       "visibleWhen": { "id": "pngx_lossy_type", "in": [0] },
       "fields": [
-        { "id": "pngx_palette256_alpha_bleed_enable", "type": "toggle", "label": "アルファにじみを使う" },
-        { "id": "pngx_palette256_alpha_bleed_max_distance", "type": "number", "min": 0, "max": 65535, "label": "最大距離" },
-        { "id": "pngx_palette256_alpha_bleed_opaque_threshold", "type": "number", "min": 0, "max": 255, "label": "不透明しきい値" },
-        { "id": "pngx_palette256_alpha_bleed_soft_limit", "type": "number", "min": 0, "max": 255, "label": "適用上限" }
+        { "id": "pngx_palette256_alpha_bleed_enable", "type": "toggle", "label": { "ja": "アルファにじみを使う", "en": "Use alpha bleed" } },
+        { "id": "pngx_palette256_alpha_bleed_max_distance", "type": "number", "min": 0, "max": 65535, "label": { "ja": "最大距離", "en": "Max distance" } },
+        { "id": "pngx_palette256_alpha_bleed_opaque_threshold", "type": "number", "min": 0, "max": 255, "label": { "ja": "不透明しきい値", "en": "Opaque threshold" } },
+        { "id": "pngx_palette256_alpha_bleed_soft_limit", "type": "number", "min": 0, "max": 255, "label": { "ja": "適用上限", "en": "Soft limit" } }
       ]
     },
     {
       "id": "palette256_profile",
-      "label": "256 色パレット: グラデーション・プロファイル",
-      "note": "-1 を指定すると内部の既定値を使います。",
+      "label": { "ja": "256 色パレット: グラデーション・プロファイル", "en": "256-color palette: gradient profile" },
+      "note": { "ja": "-1 を指定すると内部の既定値を使います。", "en": "-1 uses the internal default." },
       "collapsed": true,
       "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] },
       "visibleWhen": { "id": "pngx_lossy_type", "in": [0] },
       "fields": [
-        { "id": "pngx_palette256_gradient_profile_enable", "type": "toggle", "label": "プロファイル調整を使う" },
-        { "id": "pngx_palette256_gradient_dither_floor", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": "ディザ下限" },
-        { "id": "pngx_palette256_profile_opaque_ratio_threshold", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": "不透明率しきい値" },
-        { "id": "pngx_palette256_profile_gradient_mean_max", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": "勾配平均最大" },
-        { "id": "pngx_palette256_profile_saturation_mean_max", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": "彩度平均最大" }
+        { "id": "pngx_palette256_gradient_profile_enable", "type": "toggle", "label": { "ja": "プロファイル調整を使う", "en": "Use profile tuning" } },
+        { "id": "pngx_palette256_gradient_dither_floor", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": { "ja": "ディザ下限", "en": "Dither floor" } },
+        { "id": "pngx_palette256_profile_opaque_ratio_threshold", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": { "ja": "不透明率しきい値", "en": "Opaque ratio threshold" } },
+        { "id": "pngx_palette256_profile_gradient_mean_max", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": { "ja": "勾配平均最大", "en": "Gradient mean max" } },
+        { "id": "pngx_palette256_profile_saturation_mean_max", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": { "ja": "彩度平均最大", "en": "Saturation mean max" } }
       ]
     },
     {
       "id": "palette256_tune",
-      "label": "256 色パレット: 自動チューニング",
-      "note": "-1 を指定すると内部の既定値を使います。",
+      "label": { "ja": "256 色パレット: 自動チューニング", "en": "256-color palette: automatic tuning" },
+      "note": { "ja": "-1 を指定すると内部の既定値を使います。", "en": "-1 uses the internal default." },
       "collapsed": true,
       "enabledWhen": { "id": "pngx_lossy_enable", "in": [1] },
       "visibleWhen": { "id": "pngx_lossy_type", "in": [0] },
       "fields": [
-        { "id": "pngx_palette256_tune_opaque_ratio_threshold", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": "不透明率しきい値" },
-        { "id": "pngx_palette256_tune_gradient_mean_max", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": "勾配平均最大" },
-        { "id": "pngx_palette256_tune_saturation_mean_max", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": "彩度平均最大" },
-        { "id": "pngx_palette256_tune_speed_max", "type": "number", "min": -1, "max": 10, "label": "速度上限" },
-        { "id": "pngx_palette256_tune_quality_min_floor", "type": "number", "min": -1, "max": 100, "label": "最小品質下限" },
-        { "id": "pngx_palette256_tune_quality_max_target", "type": "number", "min": -1, "max": 100, "label": "最大品質目標" }
+        { "id": "pngx_palette256_tune_opaque_ratio_threshold", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": { "ja": "不透明率しきい値", "en": "Opaque ratio threshold" } },
+        { "id": "pngx_palette256_tune_gradient_mean_max", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": { "ja": "勾配平均最大", "en": "Gradient mean max" } },
+        { "id": "pngx_palette256_tune_saturation_mean_max", "type": "number", "min": -1, "max": 1, "step": 0.01, "label": { "ja": "彩度平均最大", "en": "Saturation mean max" } },
+        { "id": "pngx_palette256_tune_speed_max", "type": "number", "min": -1, "max": 10, "label": { "ja": "速度上限", "en": "Speed max" } },
+        { "id": "pngx_palette256_tune_quality_min_floor", "type": "number", "min": -1, "max": 100, "label": { "ja": "最小品質下限", "en": "Quality min floor" } },
+        { "id": "pngx_palette256_tune_quality_max_target", "type": "number", "min": -1, "max": 100, "label": { "ja": "最大品質目標", "en": "Quality max target" } }
       ]
     }
   ]

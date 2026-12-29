@@ -15,11 +15,12 @@ using Colopresso.Prototype;
 
 // Prints the state of the settings after each step of tests/settings_cases.txt, and how the configs of
 // tests/config_cases.json and the files of tests/profile_cases.json are read and written, and where the results of
-// tests/options_cases.json go.
+// tests/options_cases.json go. The texts are Japanese, and the English ones of the settings follow at the end.
 
 Console.OutputEncoding = new System.Text.UTF8Encoding(false);
 Console.Out.NewLine = "\n";
 
+Language.Current = Language.Ja;
 var all = FormatDefinition.All.Select((format, index) => (format.Id, Settings: new FormatSettings((byte)index))).ToDictionary(entry => entry.Id, entry => entry.Settings);
 
 foreach (var format in FormatDefinition.All)
@@ -126,6 +127,23 @@ foreach (var bytes in new[] { 0, 1, 1023, 1024, 18313, 1_217_261, 12_967_788, 5_
 foreach (var (input, output) in new[] { (18313, 4888), (56616, 231611), (1000, 1000), (1000, 999), (1000, 1004) })
 {
     Console.WriteLine($"change {input} {output} = {NativeCore.FormatChange(input, output)}");
+}
+
+Language.Current = Language.En;
+for (var index = 0; index < FormatDefinition.All.Length; ++index)
+{
+    var settings = new FormatSettings((byte)index);
+
+    Console.WriteLine($"## {settings.Definition.Id} {settings.Definition.Summary} | {settings.ChangedText}");
+    foreach (var section in settings.Sections)
+    {
+        Console.WriteLine($"{section.Id}: {section.Label} | {section.Note ?? "-"}");
+        foreach (var field in section.Fields)
+        {
+            var options = field.Options is null ? "-" : string.Join(", ", field.Options.Select(option => option.Label));
+            Console.WriteLine($"{field.Id}: {field.Label} | {field.Note ?? "-"} | {options}");
+        }
+    }
 }
 
 static double Parse(string text) => double.Parse(text, CultureInfo.InvariantCulture);

@@ -58,6 +58,14 @@ struct FileItem: Identifiable {
     var thumbnail: NSImage?
 }
 
+/// A text that follows the language, also after it was shown.
+struct Message {
+    let key: String
+    var arguments: [String: CustomStringConvertible] = [:]
+
+    var text: String { Strings.text(key, arguments) }
+}
+
 struct ConversionRequest: Sendable {
     let format: UInt8
     let options: [String: Double]
@@ -105,7 +113,11 @@ final class ConversionModel: ObservableObject {
     @Published private(set) var items: [FileItem] = []
     @Published private(set) var completed = 0
     @Published private(set) var isRunning = false
-    @Published private(set) var status = Strings.text("statusReady")
+    @Published private(set) var status = Message(key: "statusReady")
+    @Published private(set) var language: Language
+    @Published private(set) var isDark = false
+    /// Whether the main window edits a copy of the settings, which must not change meanwhile.
+    @Published var isEditing = false
 
     private var task: Task<Void, Never>?
 
@@ -118,9 +130,46 @@ final class ConversionModel: ObservableObject {
     }
 
     init() {
+        Language.current = store.language ?? .system
+        language = .current
         format = store.selectedFormat ?? .webp
         options = store.options
         settings = Dictionary(uniqueKeysWithValues: OutputFormat.allCases.map { [store] in ($0, store[$0]) })
+    }
+
+    /// Uses the stored theme, or the one of the Mac.
+    func applyTheme() {
+        let isSystemDark = NSApplication.shared.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        isDark = store.theme.map { $0 == "dark" } ?? isSystemDark
+    }
+
+    func toggleTheme() {
+        isDark.toggle()
+        store.theme = isDark ? "dark" : "light"
+    }
+
+    func choose(_ language: Language) {
+        store.language = language
+        Language.setForSystemParts(language)
+        show(language)
+    }
+
+    private func show(_ language: Language) {
+        Language.current = language
+        self.language = language
+    }
+
+    /// Brings the app back to the state of its first start.
+    func resetEverything() {
+        store.reset()
+        Language.setForSystemParts(nil)
+        show(.system)
+        format = .webp
+        options = store.options
+        settings = Dictionary(uniqueKeysWithValues: OutputFormat.allCases.map { ($0, store[$0]) })
+        applyTheme()
+        items = []
+        status = Message(key: "resetEverythingDone")
     }
 
     func start(_ urls: [URL]) {
@@ -131,7 +180,7 @@ final class ConversionModel: ObservableObject {
         completed = 0
 
         guard !files.isEmpty else {
-            status = Strings.text("statusNoPng")
+            status = Message(key: "statusNoPng")
             return
         }
 
@@ -140,14 +189,14 @@ final class ConversionModel: ObservableObject {
             protectedColors: current.protectedColors.flatMap(\.bytes), threads: UInt32(options.threads(format.definition)))
         let plan = OutputPlan(files, format.definition, options)
         isRunning = true
-        status = Strings.text("statusRunning")
+        status = Message(key: "statusRunning")
         task = Task { await run(request, plan) }
     }
 
     func copyError(_ message: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(message, forType: .string)
-        status = Strings.text("errorCopied")
+        status = Message(key: "errorCopied")
     }
 
     func cancel() {
@@ -184,21 +233,21 @@ final class ConversionModel: ObservableObject {
         }
 
         if completed < items.count {
-            status = Strings.text("statusCanceled")
+            status = Message(key: "statusCanceled")
         } else if failures > 0 {
-            status = Strings.text("statusDoneWithFailures", ["count": items.count - failures, "failures": failures])
+            status = Message(key: "statusDoneWithFailures", arguments: ["count": items.count - failures, "failures": failures])
         } else {
-            status = Strings.text("statusDone", ["count": items.count])
+            status = Message(key: "statusDone", arguments: ["count": items.count])
         }
         if let archive, completed == items.count, failures < items.count {
-            save(archive, hasFailures: failures > 0)
+            await save(archive, hasFailures: failures > 0)
         }
         isRunning = false
     }
 
-    private func save(_ archive: ZipArchive, hasFailures: Bool) {
-        guard let url = Self.chooseArchive() else {
-            status = Strings.text("saveCanceled")
+    private func save(_ archive: ZipArchive, hasFailures: Bool) async {
+        guard let url = await Self.chooseArchive() else {
+            status = Message(key: "saveCanceled")
             return
         }
 
@@ -206,14 +255,14 @@ final class ConversionModel: ObservableObject {
             try archive.write(to: url)
             // The number of failures is more important than the archive.
             if !hasFailures {
-                status = Strings.text("zipCreated")
+                status = Message(key: "zipCreated")
             }
         } catch {
-            status = Strings.text("zipFailed", ["path": url.path])
+            status = Message(key: "zipFailed", arguments: ["path": url.path])
         }
     }
 
-    private static func chooseArchive() -> URL? {
+    private static func chooseArchive() async -> URL? {
         if let path = ProcessInfo.processInfo.environment["COLOPRESSO_E2E_ZIP"] {
             return URL(fileURLWithPath: path)
         }
@@ -224,7 +273,7 @@ final class ConversionModel: ObservableObject {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "colopresso-\(formatter.string(from: Date())).zip"
         panel.allowedContentTypes = [.zip]
-        return panel.runModal() == .OK ? panel.url : nil
+        return await panel.isConfirmed() ? panel.url : nil
     }
 
     nonisolated static func collectPngFiles(_ urls: [URL]) -> [SourceFile] {
@@ -313,6 +362,24 @@ final class ConversionModel: ObservableObject {
         else { return nil }
 
         return NSImage(cgImage: image, size: .zero)
+    }
+}
+
+extension NSSavePanel {
+    /// Shows the panel on the main window, or on its sheet, and returns whether the user chose something.
+    func isConfirmed() async -> Bool {
+        var window = NSApplication.shared.mainWindow ?? NSApplication.shared.windows.first { $0.isVisible && $0.canBecomeMain }
+
+        // Panels start where they were closed the last time, unless the E2E names a folder.
+        directoryURL = ProcessInfo.processInfo.environment["COLOPRESSO_E2E_FOLDER"].map { URL(fileURLWithPath: $0) }
+        while let sheet = window?.attachedSheet {
+            window = sheet
+        }
+
+        let response = if let window { await beginSheetModal(for: window) } else { await begin() }
+        // Otherwise the panel is still there when the next question appears.
+        orderOut(nil)
+        return response == .OK
     }
 }
 

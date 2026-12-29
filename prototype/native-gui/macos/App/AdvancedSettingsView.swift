@@ -103,10 +103,10 @@ struct AdvancedSettingsView: View {
                 Button(Strings.text("profileDelete")) { isDeleting = true }
                     .disabled(selectedProfile == nil)
                     .accessibilityIdentifier("profileDelete")
-                Button(Strings.text("profileExport"), action: exportProfile)
+                Button(Strings.text("profileExport")) { Task { await exportProfile() } }
                     .disabled(!invalid.isEmpty)
                     .accessibilityIdentifier("profileExport")
-                Button(Strings.text("profileImport"), action: importProfile)
+                Button(Strings.text("profileImport")) { Task { await importProfile() } }
                     .accessibilityIdentifier("profileImport")
             }
             if !message.isEmpty {
@@ -164,12 +164,12 @@ struct AdvancedSettingsView: View {
         message = Strings.text("profileDeleted", ["name": name])
     }
 
-    private func exportProfile() {
+    private func exportProfile() async {
         let name = selectedProfile?.name ?? "current"
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "colopresso-\(draft.format.rawValue)-profile-\(name).json"
         panel.allowedContentTypes = [.json]
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard await panel.isConfirmed(), let url = panel.url else { return }
 
         do {
             try ProfileFile.encode(draft).write(to: url, options: .atomic)
@@ -179,10 +179,10 @@ struct AdvancedSettingsView: View {
         }
     }
 
-    private func importProfile() {
+    private func importProfile() async {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard await panel.isConfirmed(), let url = panel.url else { return }
 
         do {
             let settings = try ProfileFile.decode(Data(contentsOf: url), for: draft.format)

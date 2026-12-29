@@ -1,5 +1,5 @@
 [
-  {"id": "webp", "name": "WebP", "summary": "広い互換性", "suffix": ".webp", "fileExtension": ".webp", "hasThreadCount": false, "quality": {"field": "quality"}, "lossless": {"field": "lossless", "value": 1}},
-  {"id": "avif", "name": "AVIF", "summary": "最高の圧縮率", "suffix": ".avif", "fileExtension": ".avif", "hasThreadCount": true, "quality": {"field": "quality"}, "lossless": {"field": "lossless", "value": 1}},
-  {"id": "pngx", "name": "PNG", "summary": "減色で最適化", "suffix": "_optimized.png", "fileExtension": ".png", "hasThreadCount": true, "quality": {"field": "pngx_lossy_quality_max", "follower": {"field": "pngx_lossy_quality_min", "offset": -15}}, "lossless": {"field": "pngx_lossy_enable", "value": 0}}
+  {"id": "webp", "name": "WebP", "summary": {"ja": "広い互換性", "en": "Wide compatibility"}, "suffix": ".webp", "fileExtension": ".webp", "hasThreadCount": false, "quality": {"field": "quality"}, "lossless": {"field": "lossless", "value": 1}},
+  {"id": "avif", "name": "AVIF", "summary": {"ja": "最高の圧縮率", "en": "Best compression"}, "suffix": ".avif", "fileExtension": ".avif", "hasThreadCount": true, "quality": {"field": "quality"}, "lossless": {"field": "lossless", "value": 1}},
+  {"id": "pngx", "name": "PNG", "summary": {"ja": "減色で最適化", "en": "Optimized by color reduction"}, "suffix": "_optimized.png", "fileExtension": ".png", "hasThreadCount": true, "quality": {"field": "pngx_lossy_quality_max", "follower": {"field": "pngx_lossy_quality_min", "offset": -15}}, "lossless": {"field": "pngx_lossy_enable", "value": 0}}
 ]

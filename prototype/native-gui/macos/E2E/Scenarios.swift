@@ -15,7 +15,7 @@ import AppKit
 func withApp(
     input: String? = nil, data: String? = nil, feed: String? = nil, archive: String? = nil, folder: String? = nil, _ action: (App) throws -> Void
 ) throws {
-    var environment = ["COLOPRESSO_E2E_DATA_DIR": data ?? newDataFolder()]
+    var environment = ["COLOPRESSO_E2E_DATA_DIR": try data ?? newDataFolder()]
 
     environment[feed == nil ? "COLOPRESSO_DISABLE_UPDATER" : "COLOPRESSO_E2E_FEED"] = feed ?? "1"
     environment["COLOPRESSO_E2E_INPUT"] = input
@@ -35,8 +35,13 @@ func withApp(
     }
 }
 
-func newDataFolder() -> String {
-    root + "/settings/" + UUID().uuidString
+/// The scenarios expect Japanese texts, whatever the language of the Mac is.
+func newDataFolder() throws -> String {
+    let folder = root + "/settings/" + UUID().uuidString
+
+    try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+    try #"{"version": 2, "language": "ja-jp"}"#.write(toFile: folder + "/exported-settings.json", atomically: true, encoding: .utf8)
+    return folder
 }
 
 func convertFolder(_ scenario: String, format: String, mode: String? = nil) throws {
@@ -55,11 +60,81 @@ func convertFolder(_ scenario: String, format: String, mode: String? = nil) thro
 func realFolderDialog() throws {
     try withApp(folder: root) { app in
         try app.press("selectFolder")
-        try app.select(app.find("the folder in the panel", timeout: 90) { $0.role != kAXPopUpButtonRole && $0.text == "dialog" })
+        try app.find("OKButton", timeout: 90)
         try shoot(app, "dialog")
-        try app.press("OKButton")
+        try app.confirmPanel("dialog")
         try app.waitForText("statusText", "完了: 1 件", timeout: 120)
     }
+}
+
+func filesDialog() throws {
+    try withApp(folder: root + "/files-dialog") { app in
+        try app.press("selectFolder")
+        try app.confirmPanel("chosen.png")
+        try app.waitForText("statusText", "完了: 1 件", timeout: 120)
+    }
+}
+
+func outputFolderDialog() throws {
+    try withApp(input: root + "/output-dialog", folder: root) { app in
+        try app.press("conversionOptions")
+        try app.press("outputFolder")
+        try app.confirmPanel("output-dialog-results")
+        try app.waitForText("outputFolderPath", root + "/output-dialog-results")
+        try app.press("optionsClose")
+        try app.press("selectFolder")
+        try app.waitForText("statusText", "完了: 1 件", timeout: 120)
+    }
+}
+
+/// The panel suggests a name with the time.
+func zipDialog() throws {
+    try withApp(input: root + "/zip/128x128.png\n" + root + "/zip/example.png", folder: root + "/zip-dialog") { app in
+        try app.press("conversionOptions")
+        try app.press("createZip")
+        try app.press("optionsClose")
+        try app.press("selectFolder")
+        try app.confirmPanel()
+        try app.waitForText("statusText", "ZIP ファイルを作成しました", timeout: 120)
+    }
+}
+
+/// Writes a profile to a file and reads it again.
+func profileDialogs() throws {
+    try withApp(folder: root + "/profile-dialogs") { app in
+        try app.select("format-PNG")
+        try app.press("advancedSettings")
+        try app.find("setting-pngx_level").set(kAXValueAttribute, to: "3" as CFString)
+        try app.waitForText("settingsChanged", "1 項目を変更")
+        try app.press("profileExport")
+        try app.confirmPanel()
+        try app.waitForText("settingsMessage", "プロファイル \"current\" をエクスポートしました")
+
+        try app.press("settingsReset")
+        try app.waitForText("settingsChanged", "すべて既定値")
+        try app.press("profileImport")
+        try app.confirmPanel("colopresso-pngx-profile-current.json")
+        try app.answer("保存")
+        try app.waitForText("settingsMessage", "プロファイル \"imported\" をインポートしました")
+        try app.waitForText("settingsChanged", "1 項目を変更")
+    }
+}
+
+/// The files take long enough that the conversion cannot end by itself before.
+func cancel() throws {
+    let folder = root + "/cancel"
+
+    try withApp(input: folder) { app in
+        try app.press("selectFolder")
+        try app.press("cancel")
+        try app.waitForText("statusText", "キャンセルしました", timeout: 120)
+        _ = try app.find("enabled selectFolder") { $0.identifier == "selectFolder" && $0.isEnabled }
+        try shoot(app, "cancel")
+    }
+
+    let names = try FileManager.default.contentsOfDirectory(atPath: folder)
+    let results = names.filter { $0.hasSuffix(".webp") }.count
+    try expect(results < names.count - results, "all \(results) files were converted")
 }
 
 func themeSwitch() throws {
@@ -72,6 +147,52 @@ func themeSwitch() throws {
         try shoot(app, "theme-switched")
         try expect(abs(before - after) > 0.3, "brightness \(before) -> \(after)")
     }
+}
+
+/// The texts change at once, and the language is still there after the next start.
+func appSettings() throws {
+    let data = try newDataFolder()
+
+    try withApp(data: data) { app in
+        try app.waitForText("changedCount", "すべて既定値")
+        try app.press("openSettings")
+        let details = try app.find("buildInfo").text
+        try expect(details.contains("libcolopresso: ") && details.contains("Build time: "), "the build information is: \(details)")
+        try app.choose("English", in: "language")
+        try app.waitForText("changedCount", "All defaults")
+        try app.waitForText("statusText", "Ready")
+        try shoot(app, "app-settings")
+        Thread.sleep(forTimeInterval: 2)
+    }
+    try withApp(data: data) { app in
+        try app.waitForText("changedCount", "All defaults")
+        try app.select("format-PNG")
+        try app.press("advancedSettings")
+        try app.waitForText("settingsChanged", "All defaults")
+        try shoot(app, "english")
+    }
+}
+
+/// The settings of the Electron app must not come back with the next start. The language is the one of the Mac again.
+func resetEverything() throws {
+    let data = root + "/data-reset"
+    let defaults = ["すべて既定値", "All defaults"]
+
+    try withApp(data: data) { app in
+        try app.waitForText("changedCount", "2 項目を変更")
+        try app.press("openSettings")
+        try app.press("resetEverything")
+        try app.answer("リセット", sheetDepth: 1)
+        try app.waitForText("statusText", anyOf: ["すべての設定をリセットしました", "All settings were reset"])
+        try app.waitForText("changedCount", anyOf: defaults)
+        try shoot(app, "reset-everything")
+        Thread.sleep(forTimeInterval: 2)
+    }
+    try withApp(data: data) { app in
+        try app.waitForText("changedCount", anyOf: defaults)
+    }
+    let stored = try String(contentsOfFile: data + "/settings.json", encoding: .utf8)
+    try expect(!stored.contains("My profile"), "the profile was not deleted: \(stored)")
 }
 
 func advancedSettings() throws {
@@ -113,7 +234,7 @@ func profiles() throws {
 }
 
 func settingsPersistence() throws {
-    let data = newDataFolder()
+    let data = try newDataFolder()
 
     try withApp(data: data) { app in
         try app.select("format-PNG")

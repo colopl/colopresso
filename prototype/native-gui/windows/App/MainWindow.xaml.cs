@@ -33,7 +33,7 @@ public sealed partial class MainWindow : Window
     private static readonly string[] FormatGlyphs = ["\uE774", "\uE945", "\uE790"];
 
     private readonly ObservableCollection<FileItem> _items = [];
-    private readonly SettingsStore _store = new();
+    private readonly SettingsStore _store;
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private readonly DispatcherTimer _updateTimer = new() { Interval = Updater.CheckInterval };
     // Only one dialog can be open at a time.
@@ -41,26 +41,21 @@ public sealed partial class MainWindow : Window
     private readonly Updater? _updater;
     private readonly FormatSettings[] _settings;
     private CancellationTokenSource? _cancellation;
+    private (string Key, (string Name, object Value)[] Arguments) _status = ("", []);
     private int _format;
     private bool _refreshing = true;
 
-    public MainWindow()
+    public MainWindow(SettingsStore store)
     {
+        _store = store;
         _settings = [.. FormatDefinition.All.Select((_, index) => _store.Load((byte)index))];
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.Resize(new SizeInt32(980, 740));
         Files.ItemsSource = _items;
-
-        var mode = _settings[PngFormat].Fields.First(field => field.Id == PngModeField);
-        PngMode.Header = mode.Label;
-        foreach (var option in mode.Options!)
-        {
-            PngMode.Items.Add(option.Label);
-        }
-
-        OptionsSummary.Text = _store.Options.Summary;
+        SetStatus("statusReady");
+        ShowTexts();
 
         for (var index = 0; index < FormatDefinition.All.Length; ++index)
         {
@@ -71,10 +66,7 @@ public sealed partial class MainWindow : Window
             Nav.MenuItems.Add(item);
         }
         Nav.SelectedItem = Nav.MenuItems[1 + (_store.SelectedFormat ?? 0)];
-        if (_store.Theme is { } theme)
-        {
-            SetTheme(theme == "dark" ? ElementTheme.Dark : ElementTheme.Light);
-        }
+        ApplyTheme();
 
         _saveTimer.Tick += (_, _) =>
         {
@@ -155,11 +147,80 @@ public sealed partial class MainWindow : Window
         ShowSettings();
     }
 
-    private void SetTheme(ElementTheme theme)
+    /// <summary>Uses the stored theme, or the one of Windows.</summary>
+    private void ApplyTheme()
     {
-        Root.RequestedTheme = theme;
         // The caption buttons belong to the system and do not follow the theme of the content.
-        AppWindow.TitleBar.PreferredTheme = theme == ElementTheme.Dark ? TitleBarTheme.Dark : TitleBarTheme.Light;
+        (Root.RequestedTheme, AppWindow.TitleBar.PreferredTheme) = _store.Theme switch
+        {
+            null => (ElementTheme.Default, TitleBarTheme.UseDefaultAppMode),
+            "dark" => (ElementTheme.Dark, TitleBarTheme.Dark),
+            _ => (ElementTheme.Light, TitleBarTheme.Light),
+        };
+    }
+
+    /// <summary>Sets the texts that are not bound in XAML.</summary>
+    private void ShowTexts()
+    {
+        var mode = _settings[PngFormat].Fields.First(field => field.Id == PngModeField);
+
+        _refreshing = true;
+        PngMode.Header = mode.Label;
+        PngMode.Items.Clear();
+        foreach (var option in mode.Options!)
+        {
+            PngMode.Items.Add(option.Label);
+        }
+        FormatSummary.Text = FormatDefinition.All[_format].Summary;
+        OptionsSummary.Text = _store.Options.Summary;
+        StatusText.Text = Strings.Format(_status.Key, _status.Arguments);
+        foreach (var item in _items)
+        {
+            item.ShowTexts();
+        }
+        ShowSettings();
+    }
+
+    private void SetStatus(string key, params (string Name, object Value)[] arguments)
+    {
+        _status = (key, arguments);
+        StatusText.Text = Strings.Format(key, arguments);
+    }
+
+    private void ShowLanguage(Language language)
+    {
+        Language.Current = language;
+        Bindings.Update();
+        ShowTexts();
+    }
+
+    private async void OnOpenSettingsClick(object sender, RoutedEventArgs args)
+    {
+        var dialog = new AppSettingsDialog(ChooseLanguage, ResetEverything, Root.XamlRoot, Root.ActualTheme);
+
+        await ShowDialogAsync(dialog.ShowAsync);
+    }
+
+    private void ChooseLanguage(Language language)
+    {
+        _store.Language = language;
+        ShowLanguage(language);
+    }
+
+    /// <summary>Brings the app back to the state of its first start.</summary>
+    private void ResetEverything()
+    {
+        _store.Reset();
+        for (var index = 0; index < _settings.Length; ++index)
+        {
+            _settings[index] = _store.Load((byte)index);
+        }
+        _items.Clear();
+        EmptyHint.Visibility = Visibility.Visible;
+        ApplyTheme();
+        Nav.SelectedItem = Nav.MenuItems[1];
+        ShowLanguage(Language.Preferred);
+        SetStatus("resetEverythingDone");
     }
 
     private void OnFormatChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
@@ -257,13 +318,13 @@ public sealed partial class MainWindow : Window
 
         content.SetText((string)((Button)sender).Tag);
         Clipboard.SetContent(content);
-        StatusText.Text = Strings.Text("errorCopied");
+        SetStatus("errorCopied");
     }
 
     private void OnThemeClick(object sender, RoutedEventArgs args)
     {
-        SetTheme(Root.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark);
-        _store.Theme = Root.RequestedTheme == ElementTheme.Dark ? "dark" : "light";
+        _store.Theme = Root.ActualTheme == ElementTheme.Dark ? "light" : "dark";
+        ApplyTheme();
     }
 
     private async void OnSelectFolderClick(object sender, RoutedEventArgs args)
@@ -284,6 +345,18 @@ public sealed partial class MainWindow : Window
         if (!string.IsNullOrEmpty(path))
         {
             await ConvertAsync(path.Split('\n'));
+        }
+    }
+
+    // No dialog of Windows takes both files and folders.
+    private async void OnSelectFilesClick(object sender, RoutedEventArgs args)
+    {
+        var picker = new FileOpenPicker(AppWindow.Id);
+
+        picker.FileTypeFilter.Add(".png");
+        if (await picker.PickMultipleFilesAsync() is { Count: > 0 } files)
+        {
+            await ConvertAsync(files.Select(file => file.Path));
         }
     }
 
@@ -355,7 +428,7 @@ public sealed partial class MainWindow : Window
 
         if (files.Count == 0)
         {
-            StatusText.Text = Strings.Text("statusNoPng");
+            SetStatus("statusNoPng");
             return;
         }
 
@@ -408,9 +481,18 @@ public sealed partial class MainWindow : Window
             Progress.Value = ++completed;
         }
 
-        StatusText.Text = completed < files.Count ? Strings.Text("statusCanceled")
-            : failures > 0 ? Strings.Format("statusDoneWithFailures", ("count", files.Count - failures), ("failures", failures))
-            : Strings.Format("statusDone", ("count", files.Count));
+        if (completed < files.Count)
+        {
+            SetStatus("statusCanceled");
+        }
+        else if (failures > 0)
+        {
+            SetStatus("statusDoneWithFailures", ("count", files.Count - failures), ("failures", failures));
+        }
+        else
+        {
+            SetStatus("statusDone", ("count", files.Count));
+        }
         if (archive is not null && completed == files.Count && failures < files.Count)
         {
             await SaveAsync(archive, failures > 0);
@@ -455,7 +537,7 @@ public sealed partial class MainWindow : Window
 
         if (path is null)
         {
-            StatusText.Text = Strings.Text("saveCanceled");
+            SetStatus("saveCanceled");
             return;
         }
 
@@ -463,11 +545,14 @@ public sealed partial class MainWindow : Window
         {
             await Task.Run(() => archive.Write(path));
             // The number of failures is more important than the archive.
-            StatusText.Text = hasFailures ? StatusText.Text : Strings.Text("zipCreated");
+            if (!hasFailures)
+            {
+                SetStatus("zipCreated");
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            StatusText.Text = Strings.Format("zipFailed", ("path", path));
+            SetStatus("zipFailed", ("path", path));
         }
     }
 
@@ -492,9 +577,18 @@ public sealed partial class MainWindow : Window
         Progress.Value = 0;
         Progress.Visibility = visibility;
         Cancel.Visibility = visibility;
-        SelectFolder.IsEnabled = !running;
-        AdvancedSettings.IsEnabled = !running;
-        OpenOptions.IsEnabled = !running;
-        StatusText.Text = running ? Strings.Text("statusRunning") : StatusText.Text;
+        foreach (var control in new Control[] { SelectFolder, SelectFiles, PngMode, Lossless, AdvancedSettings, OpenOptions, OpenSettings })
+        {
+            control.IsEnabled = !running;
+        }
+        foreach (var item in Nav.MenuItems.OfType<NavigationViewItem>())
+        {
+            item.IsEnabled = !running;
+        }
+        Quality.IsEnabled = !running && !Lossless.IsOn;
+        if (running)
+        {
+            SetStatus("statusRunning");
+        }
     }
 }

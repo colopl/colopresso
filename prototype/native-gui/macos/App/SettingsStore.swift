@@ -37,6 +37,11 @@ final class SettingsStore {
         set { update("theme", newValue) }
     }
 
+    var language: Language? {
+        get { (document["language"] as? String).flatMap(Language.init) }
+        set { update("language", newValue?.rawValue) }
+    }
+
     var selectedFormat: OutputFormat? {
         get { (document["selectedFormat"] as? String).flatMap(OutputFormat.init) }
         set { update("selectedFormat", newValue?.rawValue) }
@@ -81,6 +86,12 @@ final class SettingsStore {
         entry["profiles"] = profiles
         formats[format.rawValue] = entry
         update("formats", formats)
+    }
+
+    /// Forgets everything. The file stays, because the next start would take over the settings of the Electron app again.
+    func reset() {
+        document = [:]
+        update("version", Self.version)
     }
 
     /// Writes changes that are still waiting for the delay.

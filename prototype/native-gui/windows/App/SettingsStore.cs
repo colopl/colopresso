@@ -53,6 +53,12 @@ public sealed class SettingsStore
         set => Update("theme", value);
     }
 
+    public Language? Language
+    {
+        get => Language.All.FirstOrDefault(language => language.Code == Text(_document["language"]));
+        set => Update("language", value?.Code);
+    }
+
     /// <summary>The position of the format in shared/formats.json, or null when none is stored.</summary>
     public int? SelectedFormat
     {
@@ -107,6 +113,14 @@ public sealed class SettingsStore
         {
             profiles[name] = settings.ToConfig();
         }
+        MarkChanged();
+    }
+
+    /// <summary>Forgets everything. The file stays, because the next start would take over the settings of the Electron app again.</summary>
+    public void Reset()
+    {
+        _document.Clear();
+        _document["version"] = Version;
         MarkChanged();
     }
 

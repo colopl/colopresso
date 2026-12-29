@@ -23,15 +23,17 @@ for scenario in webp avif pngx-palette256 pngx-limited pngx-reduced; do
     cp "${REPO_ROOT}/assets/${asset}" "${TARGET}/${scenario}/"
   done
 done
-# The app reads its settings from here in the electron-settings scenario.
-mkdir "${TARGET}/data-electron"
-cp "${REPO_ROOT}/prototype/native-gui/tests/exported-settings.json" "${TARGET}/data-electron/"
+# The app reads its settings from here in the scenarios electron-settings and reset-everything.
+for folder in data-electron data-reset; do
+  mkdir "${TARGET}/${folder}"
+  cp "${REPO_ROOT}/prototype/native-gui/tests/exported-settings.json" "${TARGET}/${folder}/"
+done
 # The settings of this scenario name the folder, so the path must be native on Windows.
 NATIVE_TARGET="$(if command -v cygpath > /dev/null; then cygpath -m "${TARGET}"; else echo "${TARGET}"; fi)"
 mkdir -p "${TARGET}/output-folder/sub" "${TARGET}/data-output-folder"
 cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/output-folder/"
 cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/output-folder/sub/"
-printf '{"version": 2, "selectedFormat": "pngx", "settings": {"useOriginalOutput": true, "outputDirectoryPath": "%s/output-folder-results", "deletePng": true}}' \
+printf '{"version": 2, "language": "ja-jp", "selectedFormat": "pngx", "settings": {"useOriginalOutput": true, "outputDirectoryPath": "%s/output-folder-results", "deletePng": true}}' \
   "${NATIVE_TARGET}" > "${TARGET}/data-output-folder/exported-settings.json"
 # upper.PNG and its result upper.png are the same file on macOS and Windows.
 mkdir "${TARGET}/delete-originals" "${TARGET}/zip" "${TARGET}/copy-error"
@@ -42,5 +44,13 @@ echo "not a PNG" > "${TARGET}/copy-error/broken.png"
 mkdir -p "${TARGET}/drop/folder"
 cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/drop/"
 cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/drop/folder/"
-mkdir "${TARGET}/dialog"
+mkdir "${TARGET}/dialog" "${TARGET}/files-dialog" "${TARGET}/output-dialog" "${TARGET}/output-dialog-results" "${TARGET}/zip-dialog" "${TARGET}/profile-dialogs"
 cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/dialog/"
+cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/output-dialog/"
+cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/files-dialog/chosen.png"
+cp "${REPO_ROOT}/assets/128x128.png" "${TARGET}/files-dialog/other.png"
+# One of these takes more than a second.
+mkdir "${TARGET}/cancel"
+for number in $(seq 10 29); do
+  cp "${REPO_ROOT}/assets/16bit.png" "${TARGET}/cancel/${number}.png"
+done

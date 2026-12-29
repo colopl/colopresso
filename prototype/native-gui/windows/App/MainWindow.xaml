@@ -46,6 +46,16 @@
             </StackPanel>
           </Button>
           <Button
+              x:Name="OpenSettings"
+              HorizontalAlignment="Stretch"
+              AutomationProperties.AutomationId="openSettings"
+              Click="OnOpenSettingsClick">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon FontSize="14" Glyph="&#xE713;" />
+              <TextBlock Text="{x:Bind local:Strings.Text('openSettings')}" />
+            </StackPanel>
+          </Button>
+          <Button
               x:Name="ThemeButton"
               HorizontalAlignment="Stretch"
               AutomationProperties.AutomationId="themeButton"
@@ -96,13 +106,19 @@
           <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
             <FontIcon FontSize="34" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE8B9;" />
             <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind local:Strings.Text('dropHint')}" />
-            <Button
-                x:Name="SelectFolder"
-                HorizontalAlignment="Center"
-                AutomationProperties.AutomationId="selectFolder"
-                Click="OnSelectFolderClick"
-                Content="{x:Bind local:Strings.Text('selectFolder')}"
-                Style="{ThemeResource AccentButtonStyle}" />
+            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
+              <Button
+                  x:Name="SelectFolder"
+                  AutomationProperties.AutomationId="selectFolder"
+                  Click="OnSelectFolderClick"
+                  Content="{x:Bind local:Strings.Text('selectFolder')}"
+                  Style="{ThemeResource AccentButtonStyle}" />
+              <Button
+                  x:Name="SelectFiles"
+                  AutomationProperties.AutomationId="selectFiles"
+                  Click="OnSelectFilesClick"
+                  Content="{x:Bind local:Strings.Text('selectFiles')}" />
+            </StackPanel>
           </StackPanel>
         </Grid>
 
@@ -211,7 +227,7 @@
                         AutomationProperties.AutomationId="copyError"
                         Click="OnCopyErrorClick"
                         Tag="{x:Bind Error, Mode=OneWay}"
-                        ToolTipService.ToolTip="{x:Bind local:Strings.Text('copyErrorHint')}"
+                        ToolTipService.ToolTip="{x:Bind CopyHint, Mode=OneWay}"
                         Visibility="{x:Bind local:FileItem.VisibleWhenSet(Error), Mode=OneWay}">
                       <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon FontSize="12" Foreground="{x:Bind BadgeForeground, Mode=OneWay}" Glyph="&#xE8C8;" />
@@ -231,7 +247,7 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
-          <TextBlock x:Name="StatusText" VerticalAlignment="Center" AutomationProperties.AutomationId="statusText" Text="{x:Bind local:Strings.Text('statusReady')}" />
+          <TextBlock x:Name="StatusText" VerticalAlignment="Center" AutomationProperties.AutomationId="statusText" />
           <ProgressBar x:Name="Progress" Grid.Column="1" VerticalAlignment="Center" Visibility="Collapsed" />
           <Button
               x:Name="Cancel"

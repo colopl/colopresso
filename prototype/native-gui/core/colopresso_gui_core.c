@@ -16,13 +16,26 @@
 #include <stdio.h>
 #include <string.h>
 
+#if defined(_WIN32)
+#include <windows.h>
+#elif defined(__APPLE__)
+#include <sys/sysctl.h>
+#include <sys/types.h>
+#endif
+
 #include <colopresso.h>
+#include <colopresso/datetime.h>
 
 #include "colopresso_gui_core.h"
 
 #define PROTECTED_COLORS_MAX            256
 #define ARRAY_COUNT(array)              (sizeof(array) / sizeof((array)[0]))
 #define CONFIG_OPTION(id, member, kind) {id, offsetof(option_state_t, config.member), kind}
+#if defined(_M_ARM64) || defined(__aarch64__)
+#define ARCHITECTURE "arm64"
+#else
+#define ARCHITECTURE "x64"
+#endif
 
 typedef enum {
     OPTION_BOOL,
@@ -243,6 +256,29 @@ static inline void resolve_reduction_type(option_state_t *state)
     }
 }
 
+/* Whether the system emulates another architecture for this process. */
+static inline bool is_emulated(void)
+{
+#if defined(_WIN32)
+    USHORT process_machine, native_machine;
+
+    /* An emulated x64 process is no WOW64 process, so only the machine of the computer tells. */
+    return IsWow64Process2(GetCurrentProcess(), &process_machine, &native_machine) &&
+           native_machine == IMAGE_FILE_MACHINE_ARM64 && strcmp(ARCHITECTURE, "arm64") != 0;
+#elif defined(__APPLE__)
+    size_t size;
+    int translated;
+
+    translated = 0;
+    size = sizeof(translated);
+
+    return sysctlbyname("sysctl.proc_translated", &translated, &size, NULL, 0) == 0 &&
+           translated == 1;
+#else
+    return false;
+#endif
+}
+
 COLOPRESSO_GUI_CORE_API extern int32_t
 cgui_convert(uint8_t format, const cgui_option_t *options, size_t option_count,
              const uint8_t *protected_colors, size_t protected_color_count, uint32_t thread_count,
@@ -382,4 +418,64 @@ COLOPRESSO_GUI_CORE_API extern uint32_t cgui_max_thread_count(void)
     threads = cpres_is_threads_enabled() ? cpres_get_max_thread_count() : 1;
 
     return threads == 0 ? 1 : threads;
+}
+
+COLOPRESSO_GUI_CORE_API extern const char *cgui_architecture(void)
+{
+    return ARCHITECTURE;
+}
+
+COLOPRESSO_GUI_CORE_API extern const char *cgui_native_architecture(void)
+{
+    return is_emulated() ? "arm64" : ARCHITECTURE;
+}
+
+COLOPRESSO_GUI_CORE_API extern void cgui_build_info(char *text, size_t text_size)
+{
+    uint32_t version, webp, png, avif, oxipng, imagequant;
+    char threads[64];
+    cpres_datetime_buildtime_str_t build_time;
+
+    version = cpres_get_version();
+    webp = cpres_get_libwebp_version();
+    png = cpres_get_libpng_version();
+    avif = cpres_get_libavif_version();
+    oxipng = cpres_get_pngx_oxipng_version();
+    imagequant = cpres_get_pngx_libimagequant_version();
+
+    if (cpres_is_threads_enabled()) {
+        snprintf(threads, sizeof(threads), "enabled (default: %u, max: %u)",
+                 (unsigned int)cgui_thread_count(), (unsigned int)cgui_max_thread_count());
+    } else {
+        snprintf(threads, sizeof(threads), "disabled");
+    }
+
+    if (!cpres_datetime_buildtime2str(cpres_get_buildtime(), build_time)) {
+        snprintf(build_time, sizeof(build_time), "unknown");
+    }
+
+    /* Every library packs its version in another way. */
+    snprintf(text, text_size,
+             "libcolopresso: %u.%u.%u\n"
+             "libwebp: %u.%u.%u\n"
+             "libpng: %u.%u.%u\n"
+             "libavif: %u.%u.%u\n"
+             "oxipng: %u.%u.%u\n"
+             "libimagequant: %u.%u.%u\n"
+             "Threads: %s\n"
+             "C / C++: %s\n"
+             "Rust: %s\n"
+             "Architecture: %s\n"
+             "Build time: %s",
+             (unsigned int)(version / 1000000), (unsigned int)(version % 1000000 / 1000),
+             (unsigned int)(version % 1000), (unsigned int)((webp >> 16) & 0xff),
+             (unsigned int)((webp >> 8) & 0xff), (unsigned int)(webp & 0xff),
+             (unsigned int)(png / 10000), (unsigned int)(png % 10000 / 100),
+             (unsigned int)(png % 100), (unsigned int)(avif / 1000000),
+             (unsigned int)(avif % 1000000 / 10000), (unsigned int)(avif % 10000 / 100),
+             (unsigned int)(oxipng / 10000), (unsigned int)(oxipng % 10000 / 100),
+             (unsigned int)(oxipng % 100), (unsigned int)(imagequant / 10000),
+             (unsigned int)(imagequant % 10000 / 100), (unsigned int)(imagequant % 100), threads,
+             cpres_get_compiler_version_string(), cpres_get_rust_version_string(), ARCHITECTURE,
+             build_time);
 }

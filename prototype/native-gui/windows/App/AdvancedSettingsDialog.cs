@@ -92,7 +92,7 @@ internal sealed class AdvancedSettingsDialog
     internal static TextBlock CreateText(string text, string style) =>
         new() { Text = text, Style = FindStyle(style), TextWrapping = TextWrapping.Wrap };
 
-    private static Button CreateButton(string key) => new() { Content = Strings.Text(key) };
+    internal static Button CreateButton(string key) => new() { Content = Strings.Text(key) };
 
     internal static void SetId(FrameworkElement element, string id, string? name)
     {
@@ -179,7 +179,7 @@ internal sealed class AdvancedSettingsDialog
     }
 
     // A dialog cannot open another dialog, so the questions use flyouts.
-    private static Flyout Ask(FrameworkElement target, params FrameworkElement[] elements)
+    internal static Flyout Ask(FrameworkElement target, params FrameworkElement[] elements)
     {
         var panel = new StackPanel { Spacing = 8, MinWidth = 240 };
         var flyout = new Flyout { Content = panel };

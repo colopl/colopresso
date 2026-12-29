@@ -104,9 +104,27 @@ final class App {
         try waitForText(identifier, entry)
     }
 
-    /// Presses a button of the question on the sheet with the settings. SwiftUI drops the identifiers of these buttons.
-    func answer(_ label: String) throws {
-        try find("the answer \(label)") { $0.role == kAXButtonRole && $0.label == label && $0.sheetDepth == 2 }.perform(kAXPressAction)
+    /// Presses a button of a question. It is a sheet, on the one with the settings of a format or on a window. SwiftUI
+    /// drops the identifiers of these buttons.
+    func answer(_ label: String, sheetDepth: Int = 2) throws {
+        try find("the answer \(label)") { $0.role == kAXButtonRole && $0.label == label && $0.sheetDepth == sheetDepth }.perform(kAXPressAction)
+    }
+
+    /// Selects an entry of the file panel, unless there is nothing to select, and confirms the panel.
+    func confirmPanel(_ entry: String? = nil) throws {
+        if let entry {
+            try select(find("\(entry) in the panel", timeout: 90) { $0.role != kAXPopUpButtonRole && $0.text == entry })
+        }
+        try press("OKButton", timeout: 90)
+    }
+
+    /// Expects the same text in one of the languages of the app.
+    func waitForText(_ identifier: String, anyOf expected: [String]) throws {
+        let isReached = poll(30) { search { $0.identifier == identifier && expected.contains($0.text) } }
+
+        if isReached == nil {
+            throw Failure("\(identifier) is \"\(try find(identifier).text)\", expected one of \(expected)")
+        }
     }
 
     func waitForText(_ identifier: String, _ expected: String, timeout: TimeInterval = 30) throws {

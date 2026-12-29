@@ -10,21 +10,26 @@
  */
 
 using Microsoft.UI.Xaml;
+using Microsoft.Windows.Globalization;
 
 namespace Colopresso.Prototype;
 
 public partial class App : Application
 {
+    private readonly SettingsStore _store = new();
     private Window? _window;
 
     public App()
     {
+        Language.Current = _store.Language ?? Language.Preferred;
+        // For the texts that the controls bring along. They follow a change from the next start on.
+        ApplicationLanguages.PrimaryLanguageOverride = Language.Current.Key;
         InitializeComponent();
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        _window = new MainWindow();
+        _window = new MainWindow(_store);
         _window.Activate();
     }
 }

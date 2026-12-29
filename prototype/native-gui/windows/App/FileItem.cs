@@ -20,8 +20,11 @@ namespace Colopresso.Prototype;
 
 public sealed partial class FileItem : INotifyPropertyChanged
 {
-    private string _detail = Strings.Text("fileWaiting");
+    private Func<string> _describe = () => Strings.Text("fileWaiting");
+    private Func<string> _label = () => "";
+    private string _detail = "";
     private string _badge = "";
+    private string _copyHint = "";
     private bool _isProcessing;
     private string? _error;
     private SolidColorBrush _badgeForeground = new(Color.FromArgb(255, 16, 137, 62));
@@ -32,6 +35,7 @@ public sealed partial class FileItem : INotifyPropertyChanged
         FilePath = path;
         Name = Path.GetFileName(path);
         Thumbnail = new BitmapImage { DecodePixelWidth = 80, UriSource = new Uri(path) };
+        ShowTexts();
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -46,6 +50,8 @@ public sealed partial class FileItem : INotifyPropertyChanged
 
     public string Badge { get => _badge; private set => Set(ref _badge, value); }
 
+    public string CopyHint { get => _copyHint; private set => Set(ref _copyHint, value); }
+
     /// <summary>The message that a click on the badge copies.</summary>
     public string? Error { get => _error; private set => Set(ref _error, value); }
 
@@ -59,10 +65,19 @@ public sealed partial class FileItem : INotifyPropertyChanged
 
     public static Visibility VisibleWhenDone(string badge, string? error) => badge.Length > 0 && error is null ? Visibility.Visible : Visibility.Collapsed;
 
+    /// <summary>Also called after the language changed.</summary>
+    public void ShowTexts()
+    {
+        Detail = _describe();
+        Badge = _label();
+        CopyHint = Strings.Text("copyErrorHint");
+    }
+
     public void Begin()
     {
-        Detail = Strings.Text("fileProcessing");
+        _describe = () => Strings.Text("fileProcessing");
         IsProcessing = true;
+        ShowTexts();
     }
 
     public void Complete(long inputSize, long outputSize, long milliseconds)
@@ -71,23 +86,24 @@ public sealed partial class FileItem : INotifyPropertyChanged
 
         IsProcessing = false;
         var (input, output) = (NativeCore.FormatSize(inputSize), NativeCore.FormatSize(outputSize));
-        Detail = Strings.Format("sizeAndTime", ("inputSize", input), ("outputSize", output), ("timeMs", milliseconds));
-        SetBadge(NativeCore.FormatChange(inputSize, outputSize), smaller ? Color.FromArgb(255, 16, 137, 62) : Color.FromArgb(255, 202, 80, 16));
+        _describe = () => Strings.Format("sizeAndTime", ("inputSize", input), ("outputSize", output), ("timeMs", milliseconds));
+        SetBadge(() => NativeCore.FormatChange(inputSize, outputSize), smaller ? Color.FromArgb(255, 16, 137, 62) : Color.FromArgb(255, 202, 80, 16));
     }
 
     public void Fail(string message)
     {
         IsProcessing = false;
-        Detail = message;
+        _describe = () => message;
         Error = message;
-        SetBadge(Strings.Text("fileFailed"), Color.FromArgb(255, 196, 43, 28));
+        SetBadge(() => Strings.Text("fileFailed"), Color.FromArgb(255, 196, 43, 28));
     }
 
-    private void SetBadge(string text, Color color)
+    private void SetBadge(Func<string> label, Color color)
     {
         BadgeForeground = new SolidColorBrush(color);
         BadgeBackground = new SolidColorBrush(Color.FromArgb(38, color.R, color.G, color.B));
-        Badge = text;
+        _label = label;
+        ShowTexts();
     }
 
     private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)

@@ -13,11 +13,12 @@ import SwiftUI
 
 @main
 struct ColopressoPrototypeApp: App {
+    @StateObject private var model = ConversionModel()
     @StateObject private var updater = Updater()
 
     var body: some Scene {
         Window("colopresso", id: "main") {
-            ContentView()
+            ContentView(model: model)
                 .frame(minWidth: 820, minHeight: 600)
         }
         .defaultSize(width: 900, height: 680)
@@ -25,6 +26,9 @@ struct ColopressoPrototypeApp: App {
             CommandGroup(after: .appInfo) {
                 Button(Strings.text("checkForUpdates"), action: updater.check).disabled(!updater.canCheck)
             }
+        }
+        Settings {
+            AppSettingsView(model: model)
         }
     }
 }

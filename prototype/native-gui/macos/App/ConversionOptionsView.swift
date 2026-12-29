@@ -101,8 +101,10 @@ struct ConversionOptionsView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        if panel.runModal() == .OK, let url = panel.url {
-            options.outputFolder = url.path
+        Task {
+            if await panel.isConfirmed(), let url = panel.url {
+                options.outputFolder = url.path
+            }
         }
     }
 }

@@ -25,16 +25,20 @@ SOURCES = {
     "windows": sorted([*(ROOT / "windows/App").glob("*.cs"), *(ROOT / "windows/App").glob("*.xaml")]),
 }
 # ContentDialog names its own buttons, so the Windows app cannot set these. On macOS Sparkle shows the update
-# window, and the check is a command of the app menu.
+# window, and the check is a command of the app menu. No dialog of Windows takes both files and folders, so the Windows
+# app has a second button.
 PLATFORM_ONLY_IDS = {
     "macos": {"settingsApply", "settingsCancel", "settingsReset", "optionsClose"},
-    "windows": {"checkForUpdates", "releaseNotes", "updateMessage"},
+    "windows": {"checkForUpdates", "releaseNotes", "selectFiles", "updateMessage"},
 }
 # tests/check_drop_macos.sh covers the drop on macOS.
 WINDOWS_ONLY_SCENARIOS = {"drop"}
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef\u3000-\u303f]")
 # These helpers take one key, or the keys of a text and its note, and look them up themselves.
-KEY_HELPERS = "CreateButton|CreateSection|ProfileError|ProfileException"
+KEY_HELPERS = "CreateButton|CreateSection|Message|ProfileError|ProfileException|SetStatus"
+LANGUAGES = {"ja", "en"}
+# Every language is written in itself.
+UNTRANSLATED = {"languageJa"}
 STRING_CALL = re.compile(
     rf"""(?:Strings\.(?:text|Text|Format)|{KEY_HELPERS})\(([^,)\[]*)|\.text\((?=")([^,)]*),|\b(?:label|CreateRow)\(("\w+", (?:note: )?"\w+")"""
 )
@@ -52,6 +56,27 @@ def read(path):
 
 def load(name):
     return json.loads(read(ROOT / "shared" / f"{name}.json"))
+
+
+def check_languages(place, value):
+    """A text is an object with one entry per language, unless it is the same in all of them."""
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            check_languages(f"{place}[{item.get('id', index) if isinstance(item, dict) else index}]", item)
+    elif isinstance(value, str):
+        if JAPANESE.search(value) and place.rpartition(".")[2] not in UNTRANSLATED:
+            report(place, "the text has no English version")
+    elif isinstance(value, dict) and value.keys() & LANGUAGES:
+        if value.keys() != LANGUAGES or not all(isinstance(text, str) and text for text in value.values()):
+            report(place, f"the text must have exactly these languages: {sorted(LANGUAGES)}")
+            return
+        if JAPANESE.search(value["en"]):
+            report(place, "the English text contains Japanese")
+        if sorted(re.findall(r"\{\w+\}", value["ja"])) != sorted(re.findall(r"\{\w+\}", value["en"])):
+            report(place, "the placeholders differ between the languages")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            check_languages(f"{place}.{key}", item)
 
 
 def code_lines(path):
@@ -168,6 +193,8 @@ def check_electron(name, fields, path):
 
 
 def main():
+    for name in ("strings", "formats", "settings"):
+        check_languages(f"shared/{name}.json", load(name))
     check_strings()
     check_automation_ids()
     check_scenarios()

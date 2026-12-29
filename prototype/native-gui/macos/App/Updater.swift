@@ -9,6 +9,7 @@
  * Developed with AI (LLM) code assistance. See `NOTICE` for details.
  */
 
+import ColopressoCore
 import Combine
 import Foundation
 import Sparkle
@@ -41,18 +42,6 @@ final class Updater: NSObject, ObservableObject {
     func check() {
         controller?.checkForUpdates(nil)
     }
-
-    /// The architecture of the Mac, also when the x64 build runs under Rosetta.
-    nonisolated private static var architecture: String {
-        #if arch(arm64)
-            return "arm64"
-        #else
-            var isTranslated: Int32 = 0
-            var size = MemoryLayout<Int32>.size
-            sysctlbyname("sysctl.proc_translated", &isTranslated, &size, nil, 0)
-            return isTranslated == 1 ? "arm64" : "x64"
-        #endif
-    }
 }
 
 extension Updater: SPUUpdaterDelegate {
@@ -62,6 +51,6 @@ extension Updater: SPUUpdaterDelegate {
         }
 
         let feed = Bundle.main.object(forInfoDictionaryKey: "UpdateFeed") as? String
-        return feed?.replacingOccurrences(of: "{arch}", with: Self.architecture)
+        return feed?.replacingOccurrences(of: "{arch}", with: String(cString: cgui_native_architecture()))
     }
 }

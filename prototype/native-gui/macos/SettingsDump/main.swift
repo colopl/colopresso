@@ -13,7 +13,7 @@ import Foundation
 
 // Prints the state of the settings after each step of tests/settings_cases.txt, and how the configs of
 // tests/config_cases.json and the files of tests/profile_cases.json are read and written, and where the results of
-// tests/options_cases.json go.
+// tests/options_cases.json go. The texts are Japanese, and the English ones of the settings follow at the end.
 
 func flag(_ value: Bool) -> Int { value ? 1 : 0 }
 
@@ -32,6 +32,7 @@ func dump(_ step: String, _ settings: FormatSettings) {
     }
 }
 
+Language.current = .ja
 var all = Dictionary(uniqueKeysWithValues: OutputFormat.allCases.map { ($0.rawValue, FormatSettings(format: $0)) })
 for format in FormatDefinition.all {
     print("## \(format.id) \(format.name) \(format.summary) \(format.suffix)")
@@ -115,4 +116,15 @@ for bytes in [0, 1, 1023, 1024, 18313, 1_217_261, 12_967_788, 5_000_000_000] {
 }
 for (input, output) in [(18313, 4888), (56616, 231611), (1000, 1000), (1000, 999), (1000, 1004)] {
     print("change \(input) \(output) = \(Strings.change(from: input, to: output))")
+}
+
+Language.current = .en
+for format in OutputFormat.allCases {
+    print("## \(format.rawValue) \(format.definition.summary) | \(FormatSettings(format: format).changedText)")
+    for section in FormatSettings.sections(format) {
+        print("\(section.id): \(section.label) | \(section.note ?? "-")")
+        for field in section.fields {
+            print("\(field.id): \(field.label) | \(field.note ?? "-") | \(field.options?.map(\.label).joined(separator: ", ") ?? "-")")
+        }
+    }
 }

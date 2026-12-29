@@ -38,9 +38,9 @@ targets:
         CFBundleIconFile: colopresso
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(MARKETING_VERSION)
-        # All texts are Japanese, so the menus and the windows of the system and of Sparkle are as well.
-        CFBundleDevelopmentRegion: ja
-        CFBundleLocalizations: [ja]
+        # The languages of shared/, for the menus and the windows of the system and of Sparkle.
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ja]
         LSApplicationCategoryType: public.app-category.productivity
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         SUPublicEDKey: $(UPDATE_PUBLIC_KEY)

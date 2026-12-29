@@ -14,8 +14,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ContentView: View {
-    @StateObject private var model = ConversionModel()
-    @State private var isDark = false
+    @ObservedObject var model: ConversionModel
+    @Environment(\.openSettings) private var openSettings
     @State private var isTargeted = false
     @State private var showsAdvancedSettings = false
     @State private var showsOptions = false
@@ -37,12 +37,12 @@ struct ContentView: View {
         } detail: {
             detail
         }
-        .preferredColorScheme(isDark ? .dark : .light)
+        // Builds the texts again. They are no state that SwiftUI could observe.
+        .id(model.language)
+        .preferredColorScheme(model.isDark ? .dark : .light)
         .tint(model.format.tint)
-        .onAppear {
-            let isSystemDark = NSApplication.shared.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            isDark = model.store.theme.map { $0 == "dark" } ?? isSystemDark
-        }
+        .onAppear(perform: model.applyTheme)
+        .onChange(of: showsAdvancedSettings || showsOptions) { model.isEditing = $1 }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
             model.store.flush()
         }
@@ -102,13 +102,12 @@ struct ContentView: View {
         .navigationSubtitle(model.format.definition.summary)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    isDark.toggle()
-                    model.store.theme = isDark ? "dark" : "light"
-                } label: {
-                    Label(Strings.text("toggleTheme"), systemImage: isDark ? "sun.max" : "moon")
-                }
-                .accessibilityIdentifier("themeButton")
+                Button(Strings.text("toggleTheme"), systemImage: model.isDark ? "sun.max" : "moon", action: model.toggleTheme)
+                    .accessibilityIdentifier("themeButton")
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button(Strings.text("openSettings"), systemImage: "gearshape") { openSettings() }
+                    .accessibilityIdentifier("openSettings")
             }
         }
     }
@@ -201,7 +200,7 @@ struct ContentView: View {
 
     private var statusBar: some View {
         HStack(spacing: 12) {
-            Text(model.status).foregroundStyle(.secondary).accessibilityIdentifier("statusText")
+            Text(model.status.text).foregroundStyle(.secondary).accessibilityIdentifier("statusText")
             if model.isRunning {
                 ProgressView(value: Double(model.completed), total: Double(max(model.items.count, 1)))
                 Button(Strings.text("cancel"), action: model.cancel)
@@ -227,10 +226,8 @@ struct ContentView: View {
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [.png, .folder]
-        // Without a folder, the panel starts where it was closed the last time.
-        panel.directoryURL = ProcessInfo.processInfo.environment["COLOPRESSO_E2E_FOLDER"].map { URL(fileURLWithPath: $0) }
-        panel.begin { response in
-            if response == .OK {
+        Task {
+            if await panel.isConfirmed() {
                 model.start(panel.urls)
             }
         }

@@ -83,7 +83,7 @@ let urls = CommandLine.arguments.dropFirst().map { URL(fileURLWithPath: $0) }
 
 NSApplication.shared.setActivationPolicy(.prohibited)
 let window = NSWindow(contentRect: NSRect(origin: NSPoint(x: -5000, y: -5000), size: size), styleMask: .titled, backing: .buffered, defer: false)
-window.contentView = NSHostingView(rootView: ContentView().frame(width: size.width, height: size.height))
+window.contentView = NSHostingView(rootView: ContentView(model: MainActor.assumeIsolated { ConversionModel() }).frame(width: size.width, height: size.height))
 window.orderBack(nil)
 wait(1)
 

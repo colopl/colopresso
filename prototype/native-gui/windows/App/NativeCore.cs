@@ -74,6 +74,24 @@ internal static unsafe partial class NativeCore
         return Marshal.PtrToStringUTF8((nint)text)!;
     }
 
+    /// <summary>The architecture of the app.</summary>
+    public static string Architecture => Marshal.PtrToStringUTF8(cgui_architecture())!;
+
+    /// <summary>The architecture of the PC, also while the x64 build runs on arm64.</summary>
+    public static string NativeArchitecture => Marshal.PtrToStringUTF8(cgui_native_architecture())!;
+
+    public static string BuildInfo
+    {
+        get
+        {
+            const int Capacity = 1024;
+            var text = stackalloc byte[Capacity];
+
+            cgui_build_info(text, Capacity);
+            return Marshal.PtrToStringUTF8((nint)text)!;
+        }
+    }
+
     public static double OptionDefault(byte format, string id)
     {
         double value;
@@ -107,6 +125,15 @@ internal static unsafe partial class NativeCore
 
     [LibraryImport(Library)]
     private static partial uint cgui_max_thread_count();
+
+    [LibraryImport(Library)]
+    private static partial nint cgui_architecture();
+
+    [LibraryImport(Library)]
+    private static partial nint cgui_native_architecture();
+
+    [LibraryImport(Library)]
+    private static partial void cgui_build_info(byte* text, nuint textSize);
 
     [LibraryImport(Library)]
     private static partial nint cgui_zip_create();

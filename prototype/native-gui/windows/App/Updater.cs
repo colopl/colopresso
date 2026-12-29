@@ -10,7 +10,6 @@
  */
 
 using System.Reflection;
-using System.Runtime.InteropServices;
 using NetSparkleUpdater;
 using NetSparkleUpdater.AssemblyAccessors;
 using NetSparkleUpdater.Configurations;
@@ -49,9 +48,7 @@ public sealed class Updater
             return null;
         }
 
-        // This is the architecture of the PC, also when the x64 build runs on arm64.
-        var architecture = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "arm64" : "x64";
-        var feed = Environment.GetEnvironmentVariable("COLOPRESSO_E2E_FEED") ?? metadata["UpdateFeed"]!.Replace("{arch}", architecture);
+        var feed = Environment.GetEnvironmentVariable("COLOPRESSO_E2E_FEED") ?? metadata["UpdateFeed"]!.Replace("{arch}", NativeCore.NativeArchitecture);
         return new Updater(feed, key, directory, closeApplication);
     }
 

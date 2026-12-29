@@ -70,8 +70,15 @@ run("avif") { try convertFolder("avif", format: "AVIF") }
 run("pngx-palette256") { try convertFolder("pngx-palette256", format: "PNG", mode: "256 色パレット") }
 run("pngx-limited") { try convertFolder("pngx-limited", format: "PNG", mode: "Limited RGBA4444") }
 run("pngx-reduced") { try convertFolder("pngx-reduced", format: "PNG", mode: "Reduced RGBA32") }
+run("cancel", cancel)
 run("real-folder-dialog", realFolderDialog)
+run("files-dialog", filesDialog)
+run("output-folder-dialog", outputFolderDialog)
+run("zip-dialog", zipDialog)
+run("profile-dialogs", profileDialogs)
 run("theme-switch", themeSwitch)
+run("app-settings", appSettings)
+run("reset-everything", resetEverything)
 run("advanced-settings", advancedSettings)
 run("profiles", profiles)
 run("settings-persistence", settingsPersistence)

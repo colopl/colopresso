@@ -86,7 +86,9 @@ public sealed record LosslessDefinition(string Field, double Value);
 /// <param name="HasThreadCount">Whether the number of threads can be chosen.</param>
 public sealed record FormatDefinition(string Id, string Name, string Summary, string Suffix, string FileExtension, bool HasThreadCount, QualityDefinition Quality, LosslessDefinition Lossless)
 {
-    public static FormatDefinition[] All { get; } = SharedResource.Load("formats", SharedJson.Default.FormatDefinitionArray);
+    private static readonly Dictionary<Language, FormatDefinition[]> Definitions = SharedResource.Load("formats", SharedJson.Default.FormatDefinitionArray);
+
+    public static FormatDefinition[] All => Definitions[Language.Current];
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
@@ -95,39 +97,63 @@ public sealed record FormatDefinition(string Id, string Name, string Summary, st
 [JsonSerializable(typeof(FormatDefinition[]))]
 internal sealed partial class SharedJson : JsonSerializerContext;
 
+/// <summary>The languages of the texts in shared/.</summary>
+/// <param name="Key">The name in shared/ and for Windows.</param>
+/// <param name="Code">The name that the Electron app stores.</param>
+public sealed record Language(string Key, string Code)
+{
+    public static readonly Language Ja = new("ja", "ja-jp");
+    public static readonly Language En = new("en", "en-us");
+    public static readonly Language[] All = [Ja, En];
+
+    /// <summary>The language of the texts on screen.</summary>
+    public static Language Current { get; set; } = Preferred;
+
+    /// <summary>The language of Windows, or English if there are no texts in it.</summary>
+    public static Language Preferred => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == Ja.Key ? Ja : En;
+
+    public string Name => Strings.Text(this == Ja ? "languageJa" : "languageEn");
+}
+
 internal static class SharedResource
 {
-    public static T Load<T>(string name, JsonTypeInfo<T> type)
+    public static Dictionary<Language, T> Load<T>(string name, JsonTypeInfo<T> type)
     {
-        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, name + ".json"));
+        var document = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, name + ".json")));
 
-        return JsonSerializer.Deserialize(stream, type) ?? throw new InvalidDataException($"{name}.json is empty");
+        return Language.All.ToDictionary(
+            language => language,
+            language => Translate(document, language).Deserialize(type) ?? throw new InvalidDataException($"{name}.json is empty"));
     }
+
+    // A text is an object with one entry per language, unless it is the same in all of them.
+    private static JsonNode? Translate(JsonNode? node, Language language) => node switch
+    {
+        JsonObject entries when entries[language.Key] is { } text => text.DeepClone(),
+        JsonObject entries => new JsonObject(entries.Select(entry => KeyValuePair.Create(entry.Key, Translate(entry.Value, language)))),
+        JsonArray entries => new JsonArray([.. entries.Select(entry => Translate(entry, language))]),
+        _ => node?.DeepClone(),
+    };
 }
 
 public static class Strings
 {
-    private static readonly Dictionary<string, string> Table = LoadTable();
+    private static readonly Dictionary<Language, Dictionary<string, string>> Tables =
+        SharedResource.Load("strings", SharedJson.Default.DictionaryStringDictionaryStringString)
+            .ToDictionary(entry => entry.Key, entry => entry.Value["common"].Concat(entry.Value["windows"]).ToDictionary());
 
     // XAML binds to this one, so it has no overloads.
-    public static string Text(string key) => Table.GetValueOrDefault(key, key);
+    public static string Text(string key) => Tables[Language.Current].GetValueOrDefault(key, key);
 
     public static string Format(string key, params (string Name, object Value)[] arguments) =>
         arguments.Aggregate(Text(key), (text, argument) => text.Replace("{" + argument.Name + "}", argument.Value.ToString()));
-
-    private static Dictionary<string, string> LoadTable()
-    {
-        var groups = SharedResource.Load("strings", SharedJson.Default.DictionaryStringDictionaryStringString);
-
-        return groups["common"].Concat(groups["windows"]).ToDictionary(entry => entry.Key, entry => entry.Value);
-    }
 }
 
 public sealed class FormatSettings
 {
     public const int MaxProtectedColors = 256;
 
-    private static readonly Dictionary<string, SettingSection[]> Catalog = SharedResource.Load("settings", SharedJson.Default.DictionaryStringSettingSectionArray);
+    private static readonly Dictionary<Language, Dictionary<string, SettingSection[]>> Catalog = SharedResource.Load("settings", SharedJson.Default.DictionaryStringSettingSectionArray);
 
     private const string ReductionType = "pngx_lossy_type";
     private const double LimitedType = 1;
@@ -189,7 +215,7 @@ public sealed class FormatSettings
 
     public FormatDefinition Definition => FormatDefinition.All[Format];
 
-    public SettingSection[] Sections => Catalog[Definition.Id];
+    public SettingSection[] Sections => Catalog[Language.Current][Definition.Id];
 
     public IEnumerable<SettingField> Fields => Sections.SelectMany(section => section.Fields);
 
