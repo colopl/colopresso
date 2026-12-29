@@ -232,6 +232,8 @@ jobs:
             Stop-Process -Id $_.Id -Force
           }
           exit 0
+      # On the arm64 runner, the installers need more than ten minutes. They ask PowerShell for the running apps, which
+      # takes more than a minute each time there and a second on x64.
       - name: E2E
         timeout-minutes: 45
         env:
@@ -245,7 +247,7 @@ jobs:
           node prototype/native-gui/e2e/serve_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" &
           trap "kill $!" EXIT
           status=0
-          build/winui-e2e/ColopressoE2E.exe build/winui/colopresso.exe "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" ${{ matrix.arch.name == 'arm64' && 'migration install-update' || '' }} || status=$?
+          build/winui-e2e/ColopressoE2E.exe build/winui/colopresso.exe "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" || status=$?
           python -I prototype/native-gui/e2e/check_outputs.py "${RUNNER_TEMP}/e2e" || status=$?
           exit "${status}"
       - name: Upload results

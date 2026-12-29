@@ -66,6 +66,8 @@ SwiftUI / WinUI 3 版へ置き換えるときの、自動アップデートの�
 - `install-update`: 入れ替えと再起動まで。macOS はアプリのコピーを、Windows はインストールしたアプリを更新する
 - `migration` (Windows だけ): 公開中の Electron 版を入れ、更新の時と同じ引数でネイティブ版のインストーラーを実行する。設定の引き継ぎ、残ったファイル、ショートカットも確かめる
 
+GitHub の arm64 ランナーでは、`migration` と `install-update` に 20 分ほどかかります。electron-builder のインストーラーは、起動中のアプリを PowerShell で探します。この問い合わせに、このランナーでは 1 回 75〜100 秒かかるためです (x64 は 1 秒以内)。いまの Electron 版のインストーラーも同じ処理です。実際の arm64 の PC での時間は測っていません。
+
 ## 既存の利用者の移行
 
 Electron 版は `latest-mac.yml` / `latest.yml` / `colopl-internal.yml` を見に来ます。移行が終わるまで、appcast と並べてこれらも公開し、ネイティブ版の配布物を指します。
