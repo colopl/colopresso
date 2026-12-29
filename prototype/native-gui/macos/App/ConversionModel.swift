@@ -135,6 +135,10 @@ final class ConversionModel: ObservableObject {
         format = store.selectedFormat ?? .webp
         options = store.options
         settings = Dictionary(uniqueKeysWithValues: OutputFormat.allCases.map { [store] in ($0, store[$0]) })
+        // The settings of the Electron app can bring a language that the Mac does not know yet.
+        if store.language != nil && language != .system {
+            Language.setForSystemParts(language)
+        }
     }
 
     /// Uses the stored theme, or the one of the Mac.

@@ -10,11 +10,12 @@
  */
 
 // Drives the real app through UI Automation. Every action addresses an element of the app instead of a place on the
-// screen, so other windows on top, the mouse and the focus do not matter. Real clicks and drags are not covered. Usage: ColopressoE2E <app.exe> <input root> <screenshot dir>
+// screen, so other windows on top, the mouse and the focus do not matter. Real clicks and drags are not covered. Usage: ColopressoE2E <app.exe> <input root> <screenshot dir> [scenario]...
 // The input root holds one prepared folder per scenario; e2e/check_outputs.py validates the results.
 // E2E_FEED is the address of the appcast that e2e/prepare_update.mjs wrote for the installer of version 99.0.0.
 // E2E_OLD_INSTALLER and E2E_INSTALLER are the installers of the last Electron version and of the app. The scenarios
-// migration and install-update install them for the current user, so they belong on a runner only.
+// migration and install-update install them for the current user, so they belong on a runner only. Without the
+// installers they are skipped.
 
 using System.Diagnostics;
 using System.Drawing;
@@ -33,23 +34,14 @@ const string OpenBox = "1148";
 const string SaveBox = "1001";
 
 var (exe, root, shots) = (Path.GetFullPath(args[0]), Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
+var selected = args.Skip(3).ToHashSet();
+var hasInstallers = Environment.GetEnvironmentVariable("E2E_INSTALLER") is not null;
 var failures = 0;
 var current = "";
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 Directory.CreateDirectory(shots);
 
-foreach (var folder in new[] { "SysWOW64", "System32" })
-{
-    var shell = $@"C:\Windows\{folder}\WindowsPowerShell\v1.0\powershell.exe";
-    foreach (var command in new[] { "exit 0", "exit 0", "Get-CimInstance -ClassName Win32_Process | Out-Null", "Get-CimInstance -ClassName Win32_Process | Out-Null" })
-    {
-        var watch = Stopwatch.StartNew();
-        using var process = Process.Start(shell, ["-NoProfile", "-NonInteractive", "-C", command]);
-        process.WaitForExit();
-        Console.WriteLine($"  {folder} \"{command}\" took {watch.Elapsed.TotalSeconds:0.0}s");
-    }
-}
 Run("webp", () => ConvertFolder("webp", "WebP", null));
 Run("avif", () => ConvertFolder("avif", "AVIF", null));
 Run("pngx-palette256", () => ConvertFolder("pngx-palette256", "PNG", 0));
@@ -69,8 +61,8 @@ Run("profiles", Profiles);
 Run("settings-persistence", SettingsPersistence);
 Run("electron-settings", ElectronSettings);
 Run("update-notes", UpdateNotes);
-Run("migration", Migration);
-Run("install-update", InstallUpdate);
+Run("migration", Migration, hasInstallers);
+Run("install-update", InstallUpdate, hasInstallers);
 Run("output-folder", OutputFolder);
 Run("delete-originals", DeleteOriginals);
 Run("zip", Zip);
@@ -80,10 +72,19 @@ Run("drop", Drop);
 Console.WriteLine(failures == 0 ? "ALL PASSED" : $"{failures} scenario(s) failed");
 return failures == 0 ? 0 : 1;
 
-void Run(string name, Action scenario)
+void Run(string name, Action scenario, bool isPossible = true)
 {
     var watch = Stopwatch.StartNew();
 
+    if (selected.Count > 0 && !selected.Contains(name))
+    {
+        return;
+    }
+    if (!isPossible)
+    {
+        Console.WriteLine($"SKIP {name}");
+        return;
+    }
     current = name;
     try
     {
@@ -518,19 +519,7 @@ void RunInstaller(string installer, params string[] arguments)
     var watch = Stopwatch.StartNew();
     using var process = Process.Start(installer, arguments);
 
-    var line = "";
-    while (watch.Elapsed < TimeSpan.FromMinutes(12) && !process.WaitForExit(1000))
-    {
-        string[] names = ["powershell", "cmd", "tasklist", "old-uninstaller", "MsMpEng", "WmiPrvSE", "colopresso"];
-        var now = string.Join(' ', names.Where(name => Process.GetProcessesByName(name).Length > 0));
-        var size = Directory.Exists(Installed()) ? Directory.EnumerateFiles(Installed(), "*", SearchOption.AllDirectories).Count() : 0;
-        if ($"{now} {size}" != line)
-        {
-            line = $"{now} {size}";
-            Console.WriteLine($"    took {watch.Elapsed.TotalSeconds:0}s: {line}");
-        }
-    }
-    if (!process.HasExited)
+    if (!process.WaitForExit(TimeSpan.FromMinutes(12)))
     {
         ShootFailure();
         throw new InvalidOperationException($"{installer} does not end. Running: {string.Join(", ", Process.GetProcesses().Select(item => item.ProcessName).Order())}");
@@ -545,7 +534,7 @@ void WithInstalledApp(Action<UIA3Automation, Window> action)
     // A process that just started does not know its file yet.
     var process = Retry.WhileNull(
         () => Process.GetProcessesByName("colopresso").FirstOrDefault(item => item.MainModule?.FileName == Installed("colopresso.exe")),
-        TimeSpan.FromSeconds(60), ignoreException: true).Result ?? throw new InvalidOperationException("the installer did not start the app");
+        TimeSpan.FromMinutes(12), ignoreException: true).Result ?? throw new InvalidOperationException("the installer did not start the app");
 
     using var app = Application.Attach(process);
     Drive(app, action);
@@ -597,7 +586,7 @@ void InstallUpdate()
 
     RunInstaller(Installed("Uninstall colopresso.exe"), "/S");
     // The uninstaller goes on in a copy of itself.
-    Expect(Retry.WhileTrue(() => Directory.Exists(Installed()) || InstalledVersions().Count > 0, TimeSpan.FromSeconds(60)).Success, "the app is still installed");
+    Expect(Retry.WhileTrue(() => Directory.Exists(Installed()) || InstalledVersions().Count > 0, TimeSpan.FromMinutes(12)).Success, "the app is still installed");
     Expect(!Shortcuts().Any(File.Exists), "a shortcut is left");
 }
 

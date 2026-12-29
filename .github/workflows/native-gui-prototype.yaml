@@ -233,7 +233,7 @@ jobs:
           }
           exit 0
       - name: E2E
-        timeout-minutes: 30
+        timeout-minutes: 45
         env:
           E2E_FEED: ${{ env.UPDATE_SERVER }}/appcast-windows.xml
           INSTALLER: colopresso_windows_gui_${{ matrix.arch.name }}.exe
@@ -245,7 +245,7 @@ jobs:
           node prototype/native-gui/e2e/serve_update.mjs "${RUNNER_TEMP}/update" "${UPDATE_SERVER}" &
           trap "kill $!" EXIT
           status=0
-          build/winui-e2e/ColopressoE2E.exe build/winui/colopresso.exe "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" || status=$?
+          build/winui-e2e/ColopressoE2E.exe build/winui/colopresso.exe "${RUNNER_TEMP}/e2e" "${RUNNER_TEMP}/shots" ${{ matrix.arch.name == 'arm64' && 'migration install-update' || '' }} || status=$?
           python -I prototype/native-gui/e2e/check_outputs.py "${RUNNER_TEMP}/e2e" || status=$?
           exit "${status}"
       - name: Upload results
